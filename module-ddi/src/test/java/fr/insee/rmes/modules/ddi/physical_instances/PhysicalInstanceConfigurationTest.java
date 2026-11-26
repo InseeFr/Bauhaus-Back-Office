@@ -15,6 +15,7 @@ import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.Col
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.env.MockEnvironment;
 
 class PhysicalInstanceConfigurationTest {
 
@@ -38,6 +39,30 @@ class PhysicalInstanceConfigurationTest {
                 .singleElement()
                 .extracting(Ddi3Response.Ddi3Item::versionResponsibility)
                 .isEqualTo("responsable-configure");
+    }
+
+    @Test
+    void reads_the_hidden_fields_of_the_physical_instance_from_a_yaml_list() {
+        MockEnvironment environment = new MockEnvironment()
+                .withProperty("fr.insee.rmes.bauhaus.hidden-fields.physical-instance[0]", "description");
+
+        assertThat(PhysicalInstanceConfiguration.hiddenPhysicalInstanceFields(environment))
+                .containsExactly("description");
+    }
+
+    @Test
+    void reads_the_hidden_fields_of_the_physical_instance_from_a_comma_separated_value() {
+        MockEnvironment environment = new MockEnvironment()
+                .withProperty("fr.insee.rmes.bauhaus.hidden-fields.physical-instance", "description");
+
+        assertThat(PhysicalInstanceConfiguration.hiddenPhysicalInstanceFields(environment))
+                .containsExactly("description");
+    }
+
+    @Test
+    void hides_no_field_of_the_physical_instance_when_none_is_declared() {
+        assertThat(PhysicalInstanceConfiguration.hiddenPhysicalInstanceFields(new MockEnvironment()))
+                .isEmpty();
     }
 
     private static Ddi4Response physicalInstanceOnly() {

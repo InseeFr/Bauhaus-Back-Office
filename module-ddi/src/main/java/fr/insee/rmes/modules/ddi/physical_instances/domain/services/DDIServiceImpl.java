@@ -77,12 +77,16 @@ public class DDIServiceImpl implements DDIService {
     private final OperationIrisPort operationIrisPort;
     private final Clock clock;
 
+    private final boolean descriptionHidden;
+
     public DDIServiceImpl(
             DDIRepository ddiRepository,
             SeriesCreatorsPort seriesCreatorsPort,
             OperationIrisPort operationIrisPort,
-            Clock clock) {
+            Clock clock,
+            Set<String> hiddenPhysicalInstanceFields) {
         this.ddiRepository = ddiRepository;
+        this.descriptionHidden = hiddenPhysicalInstanceFields.contains("description");
         this.seriesCreatorsPort = seriesCreatorsPort;
         this.operationIrisPort = operationIrisPort;
         this.clock = clock;
@@ -351,7 +355,7 @@ public class DDIServiceImpl implements DDIService {
 
     @Override
     public Ddi4Response updatePhysicalInstance(String agencyId, String id, UpdatePhysicalInstanceRequest request) {
-        ddiRepository.updatePhysicalInstance(agencyId, id, request);
+        ddiRepository.updatePhysicalInstance(agencyId, id, withoutHiddenFields(request));
         return ddiRepository.getPhysicalInstance(agencyId, id);
     }
 
@@ -550,7 +554,33 @@ public class DDIServiceImpl implements DDIService {
         if (logger.isInfoEnabled()) {
             logger.info("Creating new physical instance with label: {}", forLog(request.physicalInstanceLabel()));
         }
-        return ddiRepository.createPhysicalInstance(request);
+        return ddiRepository.createPhysicalInstance(withoutHiddenFields(request));
+    }
+
+    private CreatePhysicalInstanceRequest withoutHiddenFields(CreatePhysicalInstanceRequest request) {
+        if (!descriptionHidden) return request;
+        return new CreatePhysicalInstanceRequest(
+                request.physicalInstanceLabel(),
+                request.dataRelationshipLabel(),
+                request.logicalRecordLabel(),
+                request.studyUnitId(),
+                request.studyUnitAgency(),
+                request.groupId(),
+                request.groupAgency(),
+                null);
+    }
+
+    private UpdatePhysicalInstanceRequest withoutHiddenFields(UpdatePhysicalInstanceRequest request) {
+        if (!descriptionHidden) return request;
+        return new UpdatePhysicalInstanceRequest(
+                request.physicalInstanceLabel(),
+                request.dataRelationshipLabel(),
+                request.logicalRecordLabel(),
+                request.studyUnitId(),
+                request.studyUnitAgency(),
+                request.groupId(),
+                request.groupAgency(),
+                null);
     }
 
     @Override

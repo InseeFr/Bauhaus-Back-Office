@@ -6,6 +6,7 @@ import fr.insee.rmes.modules.clientconfig.domain.port.clientside.ClientConfigSer
 import fr.insee.rmes.modules.shared_kernel.domain.model.AuthenticationMode;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ConfiguredLanguages;
 import java.util.List;
+import java.util.Map;
 
 public class DomainClientConfigService implements ClientConfigService {
 
@@ -20,6 +21,7 @@ public class DomainClientConfigService implements ClientConfigService {
     private final String defaultAgencyId;
     private final List<String> colecticaLangs;
     private final boolean enableDevTools;
+    private final Map<String, List<String>> hiddenFields;
 
     public DomainClientConfigService(
             String appHost,
@@ -32,7 +34,8 @@ public class DomainClientConfigService implements ClientConfigService {
             List<String> extraMandatoryFields,
             String defaultAgencyId,
             List<String> colecticaLangs,
-            boolean enableDevTools) {
+            boolean enableDevTools,
+            Map<String, List<String>> hiddenFields) {
         this.appHost = appHost;
         this.maxLengthScopeNote = maxLengthScopeNote;
         this.defaultContributor = defaultContributor;
@@ -44,6 +47,7 @@ public class DomainClientConfigService implements ClientConfigService {
         this.defaultAgencyId = defaultAgencyId;
         this.colecticaLangs = colecticaLangs;
         this.enableDevTools = enableDevTools;
+        this.hiddenFields = hiddenFields;
     }
 
     @Override
@@ -60,7 +64,8 @@ public class DomainClientConfigService implements ClientConfigService {
                 extraMandatoryFields,
                 defaultAgencyId,
                 colecticaLangs,
-                enableDevTools);
+                enableDevTools,
+                hiddenFields);
     }
 
     private String getAuthType(String env) {

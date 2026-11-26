@@ -34,9 +34,13 @@ import fr.insee.rmes.modules.operation.series.domain.port.serverside.SeriesCreat
 import fr.insee.rmes.modules.operation.series.infrastructure.CachingSeriesCreatorsAdapter;
 import java.time.Clock;
 import java.util.List;
+import java.util.Set;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 
 @Configuration
 public class PhysicalInstanceConfiguration {
@@ -46,11 +50,23 @@ public class PhysicalInstanceConfiguration {
             DDIRepository repository,
             SeriesCreatorsPort seriesCreatorsPort,
             OperationIrisPort operationIrisPort,
-            CacheManager cacheManager) {
+            CacheManager cacheManager,
+            Environment environment) {
         // Cache réservé aux listes : les contrôles d'écriture (GraphDbStampChecker) relisent GraphDB.
         SeriesCreatorsPort cachedCreators = new CachingSeriesCreatorsAdapter(
                 seriesCreatorsPort, cacheManager.getCache(ColecticaCacheNames.SERIES_CREATORS));
-        return new DDIServiceImpl(repository, cachedCreators, operationIrisPort, Clock.systemDefaultZone());
+        return new DDIServiceImpl(
+                repository,
+                cachedCreators,
+                operationIrisPort,
+                Clock.systemDefaultZone(),
+                hiddenPhysicalInstanceFields(environment));
+    }
+
+    static Set<String> hiddenPhysicalInstanceFields(Environment environment) {
+        return Binder.get(environment)
+                .bind("fr.insee.rmes.bauhaus.hidden-fields.physical-instance", Bindable.setOf(String.class))
+                .orElse(Set.of());
     }
 
     @Bean

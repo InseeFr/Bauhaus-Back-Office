@@ -43,6 +43,7 @@ class ClientConfigEndToEndTest {
         assertThat(props.has("defaultAgencyId")).isTrue();
         assertThat(props.has("colecticaLangs")).isTrue();
         assertThat(props.has("enableDevTools")).isTrue();
+        assertThat(props.getJSONObject("hiddenFields").isEmpty()).isTrue();
 
         assertThat(props.getJSONArray("colecticaLangs")).isNotNull();
         assertThat(props.getJSONArray("colecticaLangs").length()).isEqualTo(2);

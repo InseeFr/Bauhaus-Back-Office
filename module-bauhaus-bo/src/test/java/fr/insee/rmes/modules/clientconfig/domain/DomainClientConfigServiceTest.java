@@ -6,6 +6,7 @@ import fr.insee.rmes.modules.clientconfig.domain.model.ClientConfigProperties;
 import fr.insee.rmes.modules.clientconfig.domain.model.ModuleConfig;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ConfiguredLanguages;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -28,7 +29,8 @@ class DomainClientConfigServiceTest {
                 List.of("altLabel"),
                 "fr.insee",
                 List.of("fr-FR", "en-GB"),
-                true);
+                true,
+                Map.of("physical-instance", List.of("description")));
     }
 
     @Test
@@ -49,6 +51,7 @@ class DomainClientConfigServiceTest {
         assertThat(properties.extraMandatoryFields()).containsExactly("altLabel");
         assertThat(properties.colecticaLangs()).containsExactly("fr-FR", "en-GB");
         assertThat(properties.enableDevTools()).isTrue();
+        assertThat(properties.hiddenFields()).containsExactly(Map.entry("physical-instance", List.of("description")));
     }
 
     @ParameterizedTest
@@ -65,7 +68,8 @@ class DomainClientConfigServiceTest {
                 List.of(),
                 "fr.insee",
                 List.of(),
-                true);
+                true,
+                Map.of());
 
         ClientConfigProperties properties = domainClientConfigService.getClientConfigProperties();
 

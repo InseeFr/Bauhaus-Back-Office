@@ -32,6 +32,7 @@ public class ClientConfigConfiguration {
                 extraMandatoryFields,
                 colecticaConfiguration.server().defaultAgencyId(),
                 colecticaConfiguration.langs(),
-                bauhausConfiguration.enableDevTools());
+                bauhausConfiguration.enableDevTools(),
+                bauhausConfiguration.hiddenFields());
     }
 }

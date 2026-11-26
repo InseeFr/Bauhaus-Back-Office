@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import fr.insee.rmes.modules.clientconfig.domain.model.ModuleConfig;
 import fr.insee.rmes.modules.clientconfig.domain.model.ModuleSettings;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -63,8 +64,25 @@ class BauhausConfigurationTest {
                         .hasMessageContaining("fr.insee.rmes.bauhaus.env has an unknown value 'null'"));
     }
 
+    @Test
+    void should_bind_the_hidden_fields_of_each_form() {
+        new ApplicationContextRunner()
+                .withUserConfiguration(TestConfig.class)
+                .withPropertyValues(
+                        "fr.insee.rmes.bauhaus.env=NoAuth",
+                        "fr.insee.rmes.bauhaus.hidden-fields.physical-instance=description")
+                .run(context -> assertThat(
+                                context.getBean(BauhausConfiguration.class).hiddenFields())
+                        .containsExactly(Map.entry("physical-instance", List.of("description"))));
+    }
+
+    @Test
+    void should_hide_no_field_when_none_is_declared() {
+        assertThat(configurationWith(null).hiddenFields()).isEmpty();
+    }
+
     private static BauhausConfiguration configurationWith(Map<String, ModuleSettings> modules) {
-        return new BauhausConfiguration("NoAuth", false, "http://localhost", modules, "1.0.0", "graph");
+        return new BauhausConfiguration("NoAuth", false, "http://localhost", modules, "1.0.0", "graph", null);
     }
 
     @Configuration

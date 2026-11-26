@@ -97,7 +97,7 @@ class DDIServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        ddiService = new DDIServiceImpl(ddiRepository, seriesCreatorsPort, operationIrisPort, FIXED_CLOCK);
+        ddiService = new DDIServiceImpl(ddiRepository, seriesCreatorsPort, operationIrisPort, FIXED_CLOCK, Set.of());
     }
 
     @Test
@@ -977,6 +977,44 @@ class DDIServiceImplTest {
                 new Citation(List.of(new LangString("fr", title))),
                 null);
         return new Ddi4Response(Ddi4Response.SCHEMA_ID, null, List.of(physicalInstance), null, null, null, null, null);
+    }
+
+    @Test
+    void creating_a_physical_instance_ignores_the_description_when_it_is_hidden() {
+        ddiService = new DDIServiceImpl(
+                ddiRepository, seriesCreatorsPort, operationIrisPort, FIXED_CLOCK, Set.of("description"));
+        CreatePhysicalInstanceRequest request = new CreatePhysicalInstanceRequest(
+                "PI", "Structure : PI", "Enregistrement logique : PI", "su", "fr.insee", "g", "fr.insee", "Saisie");
+
+        ddiService.createPhysicalInstance(request);
+
+        verify(ddiRepository)
+                .createPhysicalInstance(new CreatePhysicalInstanceRequest(
+                        "PI",
+                        "Structure : PI",
+                        "Enregistrement logique : PI",
+                        "su",
+                        "fr.insee",
+                        "g",
+                        "fr.insee",
+                        null));
+    }
+
+    @Test
+    void updating_a_physical_instance_keeps_the_stored_description_when_it_is_hidden() {
+        ddiService = new DDIServiceImpl(
+                ddiRepository, seriesCreatorsPort, operationIrisPort, FIXED_CLOCK, Set.of("description"));
+        UpdatePhysicalInstanceRequest request = new UpdatePhysicalInstanceRequest(
+                "PI", "Structure : PI", "Enregistrement logique : PI", null, null, null, null, "Saisie");
+
+        ddiService.updatePhysicalInstance("fr.insee", "pi", request);
+
+        verify(ddiRepository)
+                .updatePhysicalInstance(
+                        "fr.insee",
+                        "pi",
+                        new UpdatePhysicalInstanceRequest(
+                                "PI", "Structure : PI", "Enregistrement logique : PI", null, null, null, null, null));
     }
 
     @Test
