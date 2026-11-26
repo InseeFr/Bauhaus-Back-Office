@@ -22,7 +22,8 @@ public record PhysicalInstanceSearchResponse(
         String groupId,
         String groupLabel,
         List<String> studyUnitAlternateTitles,
-        List<String> groupAlternateTitles) {
+        List<String> groupAlternateTitles,
+        String description) {
     public static PhysicalInstanceSearchResponse fromDomain(PhysicalInstanceSearchRow row) {
         return new PhysicalInstanceSearchResponse(
                 row.agency(),
@@ -36,6 +37,7 @@ public record PhysicalInstanceSearchResponse(
                 row.groupId(),
                 row.groupLabel(),
                 row.studyUnitAlternateTitles(),
-                row.groupAlternateTitles());
+                row.groupAlternateTitles(),
+                row.description());
     }
 }

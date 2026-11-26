@@ -7,4 +7,24 @@ public record CreatePhysicalInstanceRequest(
         String studyUnitId,
         String studyUnitAgency,
         String groupId,
-        String groupAgency) {}
+        String groupAgency,
+        String physicalInstanceDescription) {
+    public CreatePhysicalInstanceRequest(
+            String physicalInstanceLabel,
+            String dataRelationshipLabel,
+            String logicalRecordLabel,
+            String studyUnitId,
+            String studyUnitAgency,
+            String groupId,
+            String groupAgency) {
+        this(
+                physicalInstanceLabel,
+                dataRelationshipLabel,
+                logicalRecordLabel,
+                studyUnitId,
+                studyUnitAgency,
+                groupId,
+                groupAgency,
+                null);
+    }
+}

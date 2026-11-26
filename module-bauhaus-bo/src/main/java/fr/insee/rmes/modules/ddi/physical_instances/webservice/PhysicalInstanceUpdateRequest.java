@@ -22,7 +22,8 @@ public record PhysicalInstanceUpdateRequest(
         String studyUnitId,
         String studyUnitAgency,
         String groupId,
-        String groupAgency) {
+        String groupAgency,
+        String physicalInstanceDescription) {
 
     /** Au moins un caractère non blanc ; {@code @Pattern} laisse passer {@code null}. */
     private static final String NOT_BLANK = "(?s).*\\S.*";
@@ -40,6 +41,7 @@ public record PhysicalInstanceUpdateRequest(
                 studyUnitId,
                 studyUnitAgency,
                 groupId,
-                groupAgency);
+                groupAgency,
+                physicalInstanceDescription);
     }
 }

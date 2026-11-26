@@ -50,6 +50,7 @@ import java.math.BigInteger;
 import java.util.List;
 import javax.xml.namespace.QName;
 import org.apache.xmlbeans.XmlCursor;
+import org.purl.dc.elements.x11.SimpleLiteral;
 
 public class Ddi4ToLifecycle33 {
 
@@ -72,6 +73,7 @@ public class Ddi4ToLifecycle33 {
     }
 
     private static final String DDI_REUSABLE_NS = "ddi:reusable:3_3";
+    private static final QName DC_DESCRIPTION = new QName("http://purl.org/dc/elements/1.1/", "description");
     private static final String DDI_LOGICAL_PRODUCT_NS = "ddi:logicalproduct:3_3";
 
     /** #1592 : représentation Text sans aucun attribut, utilisée comme repli à l'export. */
@@ -100,6 +102,7 @@ public class Ddi4ToLifecycle33 {
             var titleString = piType.addNewCitation().addNewTitle().addNewString();
             titleString.setLang(first.language());
             titleString.setStringValue(first.value());
+            writeDublinCoreDescriptions(piType.getCitation(), citation);
         }
 
         if (pi.dataRelationshipReference() != null) {
@@ -680,6 +683,19 @@ public class Ddi4ToLifecycle33 {
                 var string = target.addNewAlternateTitle().addNewString();
                 string.setLang(value.language());
                 string.setStringValue(value.value());
+            }
+        }
+    }
+
+    private static void writeDublinCoreDescriptions(CitationType target, Citation citation) {
+        if (citation.dublinCoreDescription() == null) return;
+        for (LangString value : citation.dublinCoreDescription()) {
+            SimpleLiteral description =
+                    (SimpleLiteral) target.addNewAny().substitute(DC_DESCRIPTION, SimpleLiteral.type);
+            description.setLang(value.language());
+            try (XmlCursor cursor = description.newCursor()) {
+                cursor.toEndToken();
+                cursor.insertChars(value.value());
             }
         }
     }

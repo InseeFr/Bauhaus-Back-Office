@@ -353,7 +353,8 @@ class DdiResourcesTest {
                         null,
                         null,
                         null,
-                        null));
+                        null,
+                        request.physicalInstanceDescription()));
 
         // Then
         assertOkDdi4Json(result);
@@ -475,7 +476,8 @@ class DdiResourcesTest {
                 request.studyUnitId(),
                 request.studyUnitAgency(),
                 request.groupId(),
-                request.groupAgency()));
+                request.groupAgency(),
+                request.physicalInstanceDescription()));
 
         // Then
         Ddi4Response responseBody = assertOkDdi4Json(result);
@@ -780,6 +782,31 @@ class DdiResourcesTest {
         assertEquals(List.of("SO"), body.getFirst().studyUnitAlternateTitles());
         assertEquals(List.of("G1", "GRP"), body.getFirst().groupAlternateTitles());
         verify(ddiService).searchPhysicalInstances();
+    }
+
+    @Test
+    void search_physical_instances_exposes_the_description_of_each_row() {
+        givenReadStrategy(RBAC.Strategy.ALL);
+        PhysicalInstanceSearchRow row = new PhysicalInstanceSearchRow(
+                "fr.insee",
+                "pi-1",
+                "20260930",
+                new Date(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                List.of(),
+                List.of(),
+                "Fichier de septembre");
+        when(ddiService.searchPhysicalInstances()).thenReturn(List.of(row));
+
+        ResponseEntity<List<PhysicalInstanceSearchResponse>> response = ddiResources.searchPhysicalInstances(null);
+
+        assertEquals(
+                "Fichier de septembre", assertBodyOfSize(response, 1).getFirst().description());
     }
 
     @Test

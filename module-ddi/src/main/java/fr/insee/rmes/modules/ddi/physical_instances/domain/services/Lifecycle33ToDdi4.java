@@ -76,10 +76,12 @@ import javax.xml.namespace.QName;
 import org.apache.xmlbeans.QNameSet;
 import org.apache.xmlbeans.XmlCursor;
 import org.apache.xmlbeans.XmlObject;
+import org.purl.dc.elements.x11.SimpleLiteral;
 
 public class Lifecycle33ToDdi4 {
 
     private static final String DDI_REUSABLE_NS = "ddi:reusable:3_3";
+    private static final QName DC_DESCRIPTION = new QName("http://purl.org/dc/elements/1.1/", "description");
 
     /** {@code r:VersionResponsibility} de l'item, absent des fragments écrits avant sa prise en charge. */
     private static String readVersionResponsibility(AbstractVersionableType item) {
@@ -638,7 +640,18 @@ public class Lifecycle33ToDdi4 {
                 alternateTitles.add(new LangString(s.getLang(), s.getStringValue()));
             }
         }
-        if (titles.isEmpty() && alternateTitles.isEmpty()) return null;
-        return new Citation(titles.isEmpty() ? null : titles, alternateTitles.isEmpty() ? null : alternateTitles);
+        List<LangString> descriptions = new ArrayList<>();
+        for (SimpleLiteral literal : citation.getAnyList()) {
+            try (XmlCursor cursor = literal.newCursor()) {
+                if (DC_DESCRIPTION.equals(cursor.getName())) {
+                    descriptions.add(new LangString(literal.getLang(), cursor.getTextValue()));
+                }
+            }
+        }
+        if (titles.isEmpty() && alternateTitles.isEmpty() && descriptions.isEmpty()) return null;
+        return new Citation(
+                titles.isEmpty() ? null : titles,
+                alternateTitles.isEmpty() ? null : alternateTitles,
+                descriptions.isEmpty() ? null : descriptions);
     }
 }

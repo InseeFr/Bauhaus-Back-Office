@@ -143,6 +143,42 @@ class DdiResourcesPhysicalInstanceValidationTest {
                         "fr.insee"));
     }
 
+    @Test
+    void create_physical_instance_passes_the_description_to_the_service() throws Exception {
+        mockMvc.perform(post("/ddi/physical-instance")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(withValue("physicalInstanceDescription", "Fichier de septembre")
+                                .toString()))
+                .andExpect(status().isOk());
+
+        verify(ddiService)
+                .createPhysicalInstance(new CreatePhysicalInstanceRequest(
+                        "PI",
+                        "Structure : PI",
+                        "Enregistrement logique : PI",
+                        "su-1",
+                        "fr.insee",
+                        "group-1",
+                        "fr.insee",
+                        "Fichier de septembre"));
+    }
+
+    @Test
+    void update_physical_instance_passes_the_description_to_the_service() throws Exception {
+        mockMvc.perform(patch("/ddi/physical-instance/fr.insee/pi-1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new JSONObject()
+                                .put("physicalInstanceDescription", "")
+                                .toString()))
+                .andExpect(status().isOk());
+
+        verify(ddiService)
+                .updatePhysicalInstance(
+                        "fr.insee",
+                        "pi-1",
+                        new UpdatePhysicalInstanceRequest(null, null, null, null, null, null, null, ""));
+    }
+
     /** Un PATCH ne réécrit que les libellés présents : présents, ils ne peuvent pas être vides. */
     static Stream<Arguments> blankUpdateLabels() {
         return UPDATE_LABELS.stream().flatMap(field -> Stream.of(Arguments.of(field, ""), Arguments.of(field, " ")));

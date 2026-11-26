@@ -126,6 +126,32 @@ class DDIServiceImplTest {
     }
 
     @Test
+    void getPhysicalInstances_exposesTheDescriptionOfEachRow() {
+        PhysicalInstanceSearchRow row = searchRow("pi-1", "20260930", "g1");
+        when(ddiRepository.getPhysicalInstanceSearchRows())
+                .thenReturn(List.of(new PhysicalInstanceSearchRow(
+                        row.agency(),
+                        row.id(),
+                        row.label(),
+                        row.versionDate(),
+                        row.studyUnitAgency(),
+                        row.studyUnitId(),
+                        row.studyUnitLabel(),
+                        row.groupAgency(),
+                        row.groupId(),
+                        row.groupLabel(),
+                        row.studyUnitAlternateTitles(),
+                        row.groupAlternateTitles(),
+                        "Fichier de septembre")));
+
+        assertEquals(
+                List.of("Fichier de septembre"),
+                ddiService.getPhysicalInstances().stream()
+                        .map(PartialPhysicalInstance::description)
+                        .toList());
+    }
+
+    @Test
     void getPhysicalInstances_readsTheSameCachedRowsAsTheStampFilteredList() {
         Date versionDate = new Date();
         when(ddiRepository.getPhysicalInstanceSearchRows())

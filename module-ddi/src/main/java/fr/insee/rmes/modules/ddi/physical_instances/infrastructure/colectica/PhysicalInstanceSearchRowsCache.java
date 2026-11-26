@@ -54,10 +54,13 @@ class PhysicalInstanceSearchRowsCache {
             return;
         }
         Date versionDate = versionDateOf(saved);
+        String description = descriptionOf(saved);
         cache.put(
                 KEY,
                 rows.stream()
-                        .map(row -> isRowOf(row, agencyId, id) ? withLabelAndDate(row, label.get(), versionDate) : row)
+                        .map(row -> isRowOf(row, agencyId, id)
+                                ? withLabelDateAndDescription(row, label.get(), versionDate, description)
+                                : row)
                         .toList());
     }
 
@@ -102,7 +105,8 @@ class PhysicalInstanceSearchRowsCache {
                 parents.map(PhysicalInstanceSearchRow::groupId).orElse(null),
                 parents.map(PhysicalInstanceSearchRow::groupLabel).orElse(null),
                 parents.map(PhysicalInstanceSearchRow::studyUnitAlternateTitles).orElse(List.of()),
-                parents.map(PhysicalInstanceSearchRow::groupAlternateTitles).orElse(List.of()));
+                parents.map(PhysicalInstanceSearchRow::groupAlternateTitles).orElse(List.of()),
+                descriptionOf(saved));
         List<PhysicalInstanceSearchRow> updated = new ArrayList<>(rows.stream()
                 .filter(row -> !isRowOf(row, saved.agency(), saved.id()))
                 .toList());
@@ -129,6 +133,22 @@ class PhysicalInstanceSearchRowsCache {
                 .map(LangString::value);
     }
 
+    private String descriptionOf(Ddi4PhysicalInstance saved) {
+        if (saved.citation() == null || saved.citation().dublinCoreDescription() == null) {
+            return null;
+        }
+        List<LangString> descriptions = saved.citation().dublinCoreDescription().stream()
+                .filter(description ->
+                        description.value() != null && !description.value().isBlank())
+                .toList();
+        return descriptions.stream()
+                .filter(description -> defaultLang.equals(description.language()))
+                .findFirst()
+                .or(() -> descriptions.stream().findFirst())
+                .map(LangString::value)
+                .orElse(null);
+    }
+
     private static Date versionDateOf(Ddi4PhysicalInstance saved) {
         CogsDate versionDate = saved.versionDate();
         return versionDate == null ? null : ColecticaDates.parseInstant(versionDate.dateTime());
@@ -138,8 +158,8 @@ class PhysicalInstanceSearchRowsCache {
         return agencyId.equals(row.agency()) && id.equals(row.id());
     }
 
-    private static PhysicalInstanceSearchRow withLabelAndDate(
-            PhysicalInstanceSearchRow row, String label, Date versionDate) {
+    private static PhysicalInstanceSearchRow withLabelDateAndDescription(
+            PhysicalInstanceSearchRow row, String label, Date versionDate, String description) {
         return new PhysicalInstanceSearchRow(
                 row.agency(),
                 row.id(),
@@ -152,6 +172,7 @@ class PhysicalInstanceSearchRowsCache {
                 row.groupId(),
                 row.groupLabel(),
                 row.studyUnitAlternateTitles(),
-                row.groupAlternateTitles());
+                row.groupAlternateTitles(),
+                description);
     }
 }

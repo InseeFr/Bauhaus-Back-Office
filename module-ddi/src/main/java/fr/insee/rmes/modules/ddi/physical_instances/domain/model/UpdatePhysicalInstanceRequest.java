@@ -7,7 +7,27 @@ public record UpdatePhysicalInstanceRequest(
         String studyUnitId,
         String studyUnitAgency,
         String groupId,
-        String groupAgency) {
+        String groupAgency,
+        String physicalInstanceDescription) {
+    public UpdatePhysicalInstanceRequest(
+            String physicalInstanceLabel,
+            String dataRelationshipLabel,
+            String logicalRecordLabel,
+            String studyUnitId,
+            String studyUnitAgency,
+            String groupId,
+            String groupAgency) {
+        this(
+                physicalInstanceLabel,
+                dataRelationshipLabel,
+                logicalRecordLabel,
+                studyUnitId,
+                studyUnitAgency,
+                groupId,
+                groupAgency,
+                null);
+    }
+
     public UpdatePhysicalInstanceRequest(
             String physicalInstanceLabel, String dataRelationshipLabel, String logicalRecordLabel) {
         this(physicalInstanceLabel, dataRelationshipLabel, logicalRecordLabel, null, null, null, null);

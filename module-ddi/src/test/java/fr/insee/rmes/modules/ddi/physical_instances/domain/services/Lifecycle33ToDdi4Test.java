@@ -74,6 +74,20 @@ class Lifecycle33ToDdi4Test {
     }
 
     @Test
+    void shouldParsePhysicalInstanceDublinCoreDescription() throws XmlException {
+        FragmentDocument doc = physicalInstance(VERSION_DATE, """
+                <r:Citation>
+                  <r:Title><r:String xml:lang="fr-FR">20260930</r:String></r:Title>
+                  <description xml:lang="fr-FR" xmlns="http://purl.org/dc/elements/1.1/">Physical Instance</description>
+                </r:Citation>
+                """);
+
+        Ddi4PhysicalInstance pi = converter.toPhysicalInstance(doc);
+
+        assertThat(pi.citation().dublinCoreDescription()).containsExactly(new LangString("fr-FR", "Physical Instance"));
+    }
+
+    @Test
     void shouldParsePhysicalInstanceWithBasedOnObjectAndDataRelationshipReference() throws XmlException {
         FragmentDocument doc = physicalInstance(VERSION_DATE, """
                 <r:BasedOnObject><r:BasedOnReference>

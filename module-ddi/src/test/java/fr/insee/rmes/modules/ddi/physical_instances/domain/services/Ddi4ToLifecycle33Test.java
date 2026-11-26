@@ -82,6 +82,28 @@ class Ddi4ToLifecycle33Test {
     }
 
     @Test
+    void shouldWritePhysicalInstanceDublinCoreDescriptionInTheCitation() {
+        Ddi4PhysicalInstance pi = new Ddi4PhysicalInstance(
+                Ddi4PhysicalInstance.TYPE_NAME,
+                CogsDate.ofDateTime("2025-12-23T09:52:06.355Z"),
+                "urn:ddi:fr.insee:new-pi-id:1",
+                "fr.insee",
+                "new-pi-id",
+                "1",
+                null,
+                new Citation(
+                        LangStrings.of("fr-FR", "20260930"), null, LangStrings.of("fr-FR", "Fichier de septembre")),
+                null);
+
+        String xml = converter.toPhysicalInstance(pi).xmlText(physicalInstanceXmlOptions());
+
+        Assertions.assertThat(xml)
+                .contains("<r:Title><r:String xml:lang=\"fr-FR\">20260930</r:String></r:Title>")
+                .containsPattern(
+                        "<(\\w+:)?description xml:lang=\"fr-FR\"[^>]*xmlns(:\\w+)?=\"http://purl.org/dc/elements/1.1/\"[^>]*>Fichier de septembre</");
+    }
+
+    @Test
     void shouldBuildPhysicalInstanceWithBasedOnObjectAndDataRelationshipReference() {
         Ddi4PhysicalInstance pi = new Ddi4PhysicalInstance(
                 Ddi4PhysicalInstance.TYPE_NAME,

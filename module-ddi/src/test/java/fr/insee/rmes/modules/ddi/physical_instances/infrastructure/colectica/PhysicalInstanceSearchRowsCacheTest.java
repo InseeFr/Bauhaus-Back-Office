@@ -144,6 +144,71 @@ class PhysicalInstanceSearchRowsCacheTest {
     }
 
     @Test
+    void refresh_copiesTheDescriptionInTheDefaultLanguage() {
+        cache.put(SimpleKey.EMPTY, List.of(row("fr.insee", "pi-1", "Old PI")));
+
+        searchRowsCache.refresh(
+                "fr.insee",
+                "pi-1",
+                saved(
+                        CogsDate.ofDateTime("2026-10-02T10:00:00"),
+                        new Citation(
+                                List.of(new LangString("fr-FR", "New PI")),
+                                null,
+                                List.of(
+                                        new LangString("en-GB", "September file"),
+                                        new LangString("fr-FR", "Fichier de septembre")))));
+
+        assertThat(rows()).extracting(PhysicalInstanceSearchRow::description).containsExactly("Fichier de septembre");
+    }
+
+    @Test
+    void refresh_removesTheDescriptionOfARowWhenTheSavedPhysicalInstanceHasNone() {
+        cache.put(SimpleKey.EMPTY, List.of(withDescription(row("fr.insee", "pi-1", "Old PI"), "Ancienne")));
+
+        searchRowsCache.refresh("fr.insee", "pi-1", savedWithTitles(new LangString("fr-FR", "New PI")));
+
+        assertThat(rows()).extracting(PhysicalInstanceSearchRow::description).containsOnlyNulls();
+    }
+
+    @Test
+    void add_carriesTheDescriptionOfTheCreatedPhysicalInstance() {
+        cache.put(SimpleKey.EMPTY, List.of(row("fr.insee", "pi-1", "Sœur")));
+        Ddi4PhysicalInstance created = created("pi-new", "Nouvelle PI");
+        Ddi4PhysicalInstance described = new Ddi4PhysicalInstance(
+                created.type(),
+                created.versionDate(),
+                created.urn(),
+                created.agency(),
+                created.id(),
+                created.version(),
+                null,
+                new Citation(created.citation().title(), null, List.of(new LangString("fr-FR", "Décrite"))),
+                List.of());
+
+        searchRowsCache.add(described, "fr.insee", "su-1");
+
+        assertThat(rows().getLast().description()).isEqualTo("Décrite");
+    }
+
+    private static PhysicalInstanceSearchRow withDescription(PhysicalInstanceSearchRow row, String description) {
+        return new PhysicalInstanceSearchRow(
+                row.agency(),
+                row.id(),
+                row.label(),
+                row.versionDate(),
+                row.studyUnitAgency(),
+                row.studyUnitId(),
+                row.studyUnitLabel(),
+                row.groupAgency(),
+                row.groupId(),
+                row.groupLabel(),
+                row.studyUnitAlternateTitles(),
+                row.groupAlternateTitles(),
+                description);
+    }
+
+    @Test
     void add_leavesAnEmptyRegionEmpty() {
         searchRowsCache.add(created("pi-new", "Nouvelle PI"), "fr.insee", "su-1");
 

@@ -104,6 +104,7 @@ class ColecticaPhysicalInstanceWriter {
                 physicalInstanceId,
                 version,
                 request.physicalInstanceLabel(),
+                request.physicalInstanceDescription(),
                 dataRelationshipId,
                 versionDate);
 
@@ -182,7 +183,12 @@ class ColecticaPhysicalInstanceWriter {
                 currentPI.id(),
                 currentPI.version(),
                 currentPI.basedOnObject(),
-                new Citation(LangStrings.of(currentTitle.language(), newPhysicalInstanceLabel)),
+                new Citation(
+                        LangStrings.of(currentTitle.language(), newPhysicalInstanceLabel),
+                        currentPI.citation().alternateTitle(),
+                        request.physicalInstanceDescription() == null
+                                ? currentPI.citation().dublinCoreDescription()
+                                : descriptionOf(request.physicalInstanceDescription())),
                 currentPI.dataRelationshipReference());
 
         Ddi4Response updatedResponse = new Ddi4Response(
@@ -701,7 +707,13 @@ class ColecticaPhysicalInstanceWriter {
     }
 
     private String buildPhysicalInstanceXml(
-            String agencyId, String id, int version, String label, String dataRelationshipId, String versionDate) {
+            String agencyId,
+            String id,
+            int version,
+            String label,
+            String description,
+            String dataRelationshipId,
+            String versionDate) {
         return String.format(
                 """
             <Fragment xmlns:r="ddi:reusable:3_3" xmlns="ddi:instance:3_3">
@@ -714,7 +726,7 @@ class ColecticaPhysicalInstanceWriter {
                 <r:Citation>
                   <r:Title>
                     <r:String xml:lang="%s">%s</r:String>
-                  </r:Title>
+                  </r:Title>%s
                 </r:Citation>
                 %s
               </PhysicalInstance>
@@ -729,7 +741,21 @@ class ColecticaPhysicalInstanceWriter {
                 versionResponsibilityXml(),
                 labels.defaultLang(),
                 ColecticaXml.escape(label),
+                descriptionXml(description),
                 dataRelationshipReferenceXml(agencyId, dataRelationshipId, version));
+    }
+
+    private String descriptionXml(String description) {
+        if (description == null || description.isBlank()) {
+            return "";
+        }
+        return String.format("""
+
+                  <dc:description xml:lang="%s" xmlns:dc="http://purl.org/dc/elements/1.1/">%s</dc:description>""", labels.defaultLang(), ColecticaXml.escape(description));
+    }
+
+    private List<LangString> descriptionOf(String description) {
+        return description.isBlank() ? null : LangStrings.of(labels.defaultLang(), description);
     }
 
     private String dataRelationshipReferenceXml(String agencyId, String dataRelationshipId, int version) {

@@ -33,6 +33,7 @@ final class ColecticaXml {
     private static final Logger logger = LoggerFactory.getLogger(ColecticaXml.class);
 
     static final String REUSABLE_NS = "ddi:reusable:3_3";
+    private static final String DUBLIN_CORE_NS = "http://purl.org/dc/elements/1.1/";
     static final String GROUP_NS = "ddi:group:3_3";
     static final String STUDY_UNIT_NS = "ddi:studyunit:3_3";
     static final String XML_NS = "http://www.w3.org/XML/1998/namespace";
@@ -120,6 +121,37 @@ final class ColecticaXml {
         } catch (Exception e) {
             logger.warn("Failed to parse XML to extract alternate titles", e);
             return List.of();
+        }
+    }
+
+    static Optional<String> description(String xml, String preferredLanguage) {
+        if (xml == null || xml.isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            NodeList citations = parse(xml).getElementsByTagNameNS(REUSABLE_NS, "Citation");
+            if (citations.getLength() == 0) {
+                return Optional.empty();
+            }
+            NodeList descriptions = ((Element) citations.item(0)).getElementsByTagNameNS(DUBLIN_CORE_NS, "description");
+            String first = null;
+            for (int i = 0; i < descriptions.getLength(); i++) {
+                Element description = (Element) descriptions.item(i);
+                String value = description.getTextContent();
+                if (value == null || value.isBlank()) {
+                    continue;
+                }
+                if (preferredLanguage.equals(description.getAttributeNS(XML_NS, "lang"))) {
+                    return Optional.of(value);
+                }
+                if (first == null) {
+                    first = value;
+                }
+            }
+            return Optional.ofNullable(first);
+        } catch (Exception e) {
+            logger.warn("Failed to parse XML to extract the description", e);
+            return Optional.empty();
         }
     }
 

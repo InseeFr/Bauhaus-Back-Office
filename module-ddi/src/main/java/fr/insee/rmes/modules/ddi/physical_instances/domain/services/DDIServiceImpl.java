@@ -106,7 +106,8 @@ public class DDIServiceImpl implements DDIService {
 
     private static List<PartialPhysicalInstance> toPartialPhysicalInstances(List<PhysicalInstanceSearchRow> rows) {
         return rows.stream()
-                .map(row -> new PartialPhysicalInstance(row.id(), row.label(), row.versionDate(), row.agency()))
+                .map(row -> new PartialPhysicalInstance(
+                        row.id(), row.label(), row.versionDate(), row.agency(), row.description()))
                 .toList();
     }
 

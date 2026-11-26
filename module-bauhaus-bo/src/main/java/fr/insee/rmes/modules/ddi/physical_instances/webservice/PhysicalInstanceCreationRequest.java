@@ -17,7 +17,8 @@ public record PhysicalInstanceCreationRequest(
         @NotBlank(message = "studyUnitId is required") String studyUnitId,
         @NotBlank(message = "studyUnitAgency is required") String studyUnitAgency,
         @NotBlank(message = "groupId is required") String groupId,
-        @NotBlank(message = "groupAgency is required") String groupAgency) {
+        @NotBlank(message = "groupAgency is required") String groupAgency,
+        String physicalInstanceDescription) {
 
     CreatePhysicalInstanceRequest toDomain() {
         return new CreatePhysicalInstanceRequest(
@@ -27,6 +28,7 @@ public record PhysicalInstanceCreationRequest(
                 studyUnitId,
                 studyUnitAgency,
                 groupId,
-                groupAgency);
+                groupAgency,
+                physicalInstanceDescription);
     }
 }
