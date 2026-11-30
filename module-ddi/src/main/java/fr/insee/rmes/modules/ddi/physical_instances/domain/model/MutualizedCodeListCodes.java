@@ -1,5 +1,6 @@
 package fr.insee.rmes.modules.ddi.physical_instances.domain.model;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,7 +13,13 @@ import java.util.Objects;
 public record MutualizedCodeListCodes(String agencyId, String id, String version, String label, List<Entry> codes) {
 
     /** Un code : identifiant, valeur, libellé de sa catégorie. */
-    public record Entry(String id, String value, String label) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Entry(String id, String value, String label, List<Entry> codes) {
+
+        public Entry(String id, String value, String label) {
+            this(id, value, label, null);
+        }
+    }
 
     /**
      * Projette la première CodeList de {@code response} : codes de premier niveau dans leur ordre, et
@@ -32,20 +39,26 @@ public record MutualizedCodeListCodes(String agencyId, String id, String version
             }
         }
 
-        List<Entry> codes = codeList.code() == null
-                ? List.of()
-                : codeList.code().stream()
-                        .map(code -> new Entry(
-                                code.id(),
-                                code.value() == null ? "" : code.value().stringValue(),
-                                code.categoryReference() == null
-                                        ? ""
-                                        : categoryLabelById.getOrDefault(
-                                                code.categoryReference().id(), "")))
-                        .toList();
+        List<Entry> codes = entries(codeList.code(), categoryLabelById);
 
         return new MutualizedCodeListCodes(
                 codeList.agency(), codeList.id(), codeList.version(), labelIn(codeList.label(), language), codes);
+    }
+
+    private static List<Entry> entries(List<Code> codes, Map<String, String> categoryLabelById) {
+        if (codes == null) {
+            return List.of();
+        }
+        return codes.stream()
+                .map(code -> new Entry(
+                        code.id(),
+                        code.value() == null ? "" : code.value().stringValue(),
+                        code.categoryReference() == null
+                                ? ""
+                                : categoryLabelById.getOrDefault(
+                                        code.categoryReference().id(), ""),
+                        code.code() == null || code.code().isEmpty() ? null : entries(code.code(), categoryLabelById)))
+                .toList();
     }
 
     private static String labelIn(List<LangString> labels, String language) {
