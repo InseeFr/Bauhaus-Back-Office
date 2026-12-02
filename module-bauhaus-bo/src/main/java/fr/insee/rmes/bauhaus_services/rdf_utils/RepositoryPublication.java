@@ -2,13 +2,21 @@ package fr.insee.rmes.bauhaus_services.rdf_utils;
 
 import fr.insee.rmes.domain.exceptions.CodedRmesException;
 import fr.insee.rmes.domain.exceptions.RmesException;
+import fr.insee.rmes.freemarker.FreeMarkerUtils;
 import fr.insee.rmes.graphdb.RepositoryUtils;
+import fr.insee.rmes.graphdb.SparqlLiterals;
 import fr.insee.rmes.graphdb.exceptions.GraphDbUnauthorizedException;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.eclipse.rdf4j.model.IRI;
 import org.eclipse.rdf4j.model.Model;
 import org.eclipse.rdf4j.model.Resource;
+import org.eclipse.rdf4j.model.util.Values;
 import org.eclipse.rdf4j.model.vocabulary.DCTERMS;
 import org.eclipse.rdf4j.model.vocabulary.SKOS;
 import org.eclipse.rdf4j.query.QueryLanguage;
@@ -87,6 +95,23 @@ public class RepositoryPublication {
     public JSONArray getResponseAsArray(String query) throws RmesException {
         return repositoryUtils.getResponseAsArray(
                 query, repositoryUtils.initRepository(rdfServerPublicationExt, idRepositoryPublicationExt));
+    }
+
+    public Set<Resource> publishedAmong(Collection<Resource> publishedResources) throws RmesException {
+        if (publishedResources.isEmpty()) {
+            return Set.of();
+        }
+        String iris = publishedResources.stream()
+                .map(resource -> SparqlLiterals.iri(resource.stringValue()))
+                .distinct()
+                .collect(Collectors.joining(" "));
+        JSONArray published = getResponseAsArray(
+                FreeMarkerUtils.buildRequest("common/", "getPublishedResources.ftlh", Map.of("IRIS", iris)));
+        Set<Resource> result = new HashSet<>();
+        for (int i = 0; i < published.length(); i++) {
+            result.add(Values.iri(published.getJSONObject(i).getString("resource")));
+        }
+        return result;
     }
 
     /**

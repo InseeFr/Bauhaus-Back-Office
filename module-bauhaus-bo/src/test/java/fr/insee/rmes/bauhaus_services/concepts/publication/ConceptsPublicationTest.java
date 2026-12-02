@@ -25,6 +25,8 @@ class ConceptsPublicationTest {
     private static final String BASE_URI = "http://baseUri/";
     private static final IRI GRAPH = VF.createIRI("http://rdf.insee.fr/graphes/concepts/definitions");
 
+    private static final Set<Resource> PUBLISHED = Set.of(VF.createIRI(BASE_URI + "concepts/c2"));
+
     private ConceptsPublication conceptsPublication;
 
     @BeforeEach
@@ -43,7 +45,7 @@ class ConceptsPublicationTest {
         Model model = new LinkedHashModel();
 
         conceptsPublication.prepareOneTripleToPublicationAndCheckIfHasBroader(
-                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH);
+                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH, PUBLISHED);
 
         assertTrue(
                 model.contains(a, DCTERMS.REPLACES, b),
@@ -61,7 +63,7 @@ class ConceptsPublicationTest {
         Model model = new LinkedHashModel();
 
         conceptsPublication.prepareOneTripleToPublicationAndCheckIfHasBroader(
-                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH);
+                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH, PUBLISHED);
 
         assertTrue(
                 model.contains(a, DCTERMS.IS_REPLACED_BY, b),
@@ -79,7 +81,7 @@ class ConceptsPublicationTest {
         Model model = new LinkedHashModel();
 
         conceptsPublication.prepareOneTripleToPublicationAndCheckIfHasBroader(
-                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH);
+                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH, PUBLISHED);
 
         assertTrue(model.contains(a, SKOS.RELATED, b));
         assertTrue(model.contains(b, SKOS.RELATED, a), "skos:related is symmetric");
@@ -94,7 +96,7 @@ class ConceptsPublicationTest {
         Model model = new LinkedHashModel();
 
         Boolean hasBroader = conceptsPublication.prepareOneTripleToPublicationAndCheckIfHasBroader(
-                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH);
+                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH, PUBLISHED);
 
         assertTrue(hasBroader);
         assertTrue(model.contains(a, SKOS.BROADER, b));
@@ -111,7 +113,7 @@ class ConceptsPublicationTest {
         List<Resource> topConceptOfToDelete = new ArrayList<>();
 
         conceptsPublication.prepareOneTripleToPublicationAndCheckIfHasBroader(
-                model, new ArrayList<>(), topConceptOfToDelete, null, statement, false, GRAPH);
+                model, new ArrayList<>(), topConceptOfToDelete, null, statement, false, GRAPH, PUBLISHED);
 
         assertTrue(model.contains(a, SKOS.NARROWER, b));
         assertTrue(model.contains(b, SKOS.BROADER, a));
@@ -126,7 +128,7 @@ class ConceptsPublicationTest {
         Model model = new LinkedHashModel();
 
         conceptsPublication.prepareOneTripleToPublicationAndCheckIfHasBroader(
-                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH);
+                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH, PUBLISHED);
 
         assertEquals(1, model.size());
         assertTrue(model.contains(a, SKOS.IN_SCHEME, scheme));
@@ -141,7 +143,7 @@ class ConceptsPublicationTest {
         Model model = new LinkedHashModel();
 
         conceptsPublication.prepareOneTripleToPublicationAndCheckIfHasBroader(
-                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH);
+                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH, PUBLISHED);
 
         assertTrue(model.isEmpty());
     }
@@ -153,7 +155,7 @@ class ConceptsPublicationTest {
         Model model = new LinkedHashModel();
 
         conceptsPublication.prepareOneTripleToPublicationAndCheckIfHasBroader(
-                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH);
+                model, new ArrayList<>(), new ArrayList<>(), null, statement, false, GRAPH, PUBLISHED);
 
         assertTrue(model.contains(a, SKOS.PREF_LABEL, VF.createLiteral("label fr", "fr")));
     }
@@ -167,7 +169,7 @@ class ConceptsPublicationTest {
         Model model = new LinkedHashModel();
 
         conceptsPublication.prepareOneTripleToPublicationAndCheckIfHasBroader(
-                model, new ArrayList<>(), new ArrayList<>(), null, statementWithoutGraph, false, GRAPH);
+                model, new ArrayList<>(), new ArrayList<>(), null, statementWithoutGraph, false, GRAPH, PUBLISHED);
 
         assertEquals(Set.of(GRAPH), model.contexts());
     }

@@ -73,10 +73,10 @@ public class ConceptForExport {
             String typeOfLink = jsonO.getString("typeOfLink");
             String lg1 = jsonO.has(Constants.PREF_LABEL_LG1) ? jsonO.getString(Constants.PREF_LABEL_LG1) : null;
             String lg2 = jsonO.has(Constants.PREF_LABEL_LG2) ? jsonO.getString(Constants.PREF_LABEL_LG2) : null;
-            if (typeOfLink.equals("narrower")) {
+            if (typeOfLink.equals(Constants.NARROWER)) {
                 narrowerLg1.add(lg1);
                 narrowerLg2.add(lg2);
-            } else if (typeOfLink.equals("broader")) {
+            } else if (typeOfLink.equals(Constants.BROADER)) {
                 broaderLg1.add(lg1);
                 broaderLg2.add(lg2);
             } else if (typeOfLink.equals("references")) {
@@ -85,7 +85,7 @@ public class ConceptForExport {
             } else if (typeOfLink.equals("succeed")) {
                 succeedLg1.add(lg1);
                 succeedLg2.add(lg2);
-            } else if (typeOfLink.equals("related")) {
+            } else if (typeOfLink.equals(Constants.RELATED)) {
                 relatedLg1.add(lg1);
                 relatedLg2.add(lg2);
             }

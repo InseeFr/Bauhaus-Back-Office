@@ -47,6 +47,10 @@ interface ConceptsPublicationScenario {
     String PUBLISHED_NOTE = PUBLISHED_CONCEPT + "/definition/1/fr";
     String PUBLISHED_COLLECTION = PUBLICATION_BASE + "concepts/definitions/col9301";
     String PUBLISHED_SCHEME = PUBLICATION_BASE + "concepts/definitions/scheme";
+    String OTHER_CONCEPT = GESTION_BASE + "concepts/definition/c9302";
+    String PUBLISHED_OTHER_CONCEPT = PUBLICATION_BASE + "concepts/definition/c9302";
+    String SKOS_NS = "http://www.w3.org/2004/02/skos/core#";
+    String DCTERMS_NS = "http://purl.org/dc/terms/";
 
     RdfConnectionDetails connectionDetails();
 
@@ -61,9 +65,12 @@ interface ConceptsPublicationScenario {
     @Test
     default void publishes_the_concept_its_note_and_its_collection_link_into_the_concepts_graph() throws RmesException {
         RepositoryGestion gestion = gestion();
+        ConceptsPublication conceptsPublication = conceptsPublication(gestion);
         gestion.executeUpdate(conceptLabelled("Ménage"));
+        gestion.executeUpdate(collectionLabelled("Démographie"));
+        conceptsPublication.publishCollection(new JSONArray().put("col9301"), conceptsGraph());
 
-        conceptsPublication(gestion).publishConcepts(new JSONArray().put("c9301"), conceptsGraph());
+        conceptsPublication.publishConcepts(new JSONArray().put("c9301"), conceptsGraph());
 
         assertThat(publishedLabels(gestion, PUBLISHED_CONCEPT)).isEqualTo("Ménage");
         assertThat(gestion.getResponseAsBoolean("""
@@ -94,15 +101,123 @@ interface ConceptsPublicationScenario {
     @Test
     default void publishes_the_collection_and_its_members_into_the_concepts_graph() throws RmesException {
         RepositoryGestion gestion = gestion();
+        ConceptsPublication conceptsPublication = conceptsPublication(gestion);
+        gestion.executeUpdate(conceptLabelled("Ménage"));
         gestion.executeUpdate(collectionLabelled("Démographie"));
+        conceptsPublication.publishConcepts(new JSONArray().put("c9301"), conceptsGraph());
 
-        conceptsPublication(gestion).publishCollection(new JSONArray().put("col9301"), conceptsGraph());
+        conceptsPublication.publishCollection(new JSONArray().put("col9301"), conceptsGraph());
 
         assertThat(publishedLabels(gestion, PUBLISHED_COLLECTION)).isEqualTo("Démographie");
         assertThat(gestion.getResponseAsBoolean(
                         "ASK { GRAPH <%s> { <%s> <http://www.w3.org/2004/02/skos/core#member> <%s> } }"
                                 .formatted(CONCEPTS_GRAPH, PUBLISHED_COLLECTION, PUBLISHED_CONCEPT)))
                 .isTrue();
+    }
+
+    @Test
+    default void does_not_publish_the_collection_link_of_a_concept_while_the_collection_is_unpublished()
+            throws RmesException {
+        RepositoryGestion gestion = gestion();
+        gestion.executeUpdate(conceptLabelled("Ménage"));
+        gestion.executeUpdate(collectionLabelled("Démographie"));
+
+        conceptsPublication(gestion).publishConcepts(new JSONArray().put("c9301"), conceptsGraph());
+
+        assertThat(publishedLabels(gestion, PUBLISHED_CONCEPT)).isEqualTo("Ménage");
+        assertThat(publishedMemberLink(gestion)).isFalse();
+    }
+
+    @Test
+    default void does_not_publish_the_member_link_of_a_collection_while_the_concept_is_unpublished()
+            throws RmesException {
+        RepositoryGestion gestion = gestion();
+        gestion.executeUpdate(conceptLabelled("Ménage"));
+        gestion.executeUpdate(collectionLabelled("Démographie"));
+
+        conceptsPublication(gestion).publishCollection(new JSONArray().put("col9301"), conceptsGraph());
+
+        assertThat(publishedLabels(gestion, PUBLISHED_COLLECTION)).isEqualTo("Démographie");
+        assertThat(publishedMemberLink(gestion)).isFalse();
+    }
+
+    @Test
+    default void does_not_publish_the_hierarchy_while_the_broader_concept_is_unpublished_and_keeps_the_concept_on_top()
+            throws RmesException {
+        RepositoryGestion gestion = gestion();
+        gestion.executeUpdate(conceptLabelled("Ménage"));
+        gestion.executeUpdate(otherConceptLinked("broader", "narrower"));
+
+        conceptsPublication(gestion).publishConcepts(new JSONArray().put("c9301"), conceptsGraph());
+
+        assertThat(publishedLink(gestion, PUBLISHED_CONCEPT, "broader", PUBLISHED_OTHER_CONCEPT))
+                .isFalse();
+        assertThat(publishedLink(gestion, PUBLISHED_OTHER_CONCEPT, "narrower", PUBLISHED_CONCEPT))
+                .isFalse();
+        assertThat(publishedLink(gestion, PUBLISHED_CONCEPT, "topConceptOf", PUBLISHED_SCHEME))
+                .isTrue();
+    }
+
+    @Test
+    default void publishes_the_hierarchy_when_the_broader_concept_is_published_afterwards() throws RmesException {
+        RepositoryGestion gestion = gestion();
+        ConceptsPublication conceptsPublication = conceptsPublication(gestion);
+        gestion.executeUpdate(conceptLabelled("Ménage"));
+        gestion.executeUpdate(otherConceptLinked("broader", "narrower"));
+        conceptsPublication.publishConcepts(new JSONArray().put("c9301"), conceptsGraph());
+
+        conceptsPublication.publishConcepts(new JSONArray().put("c9302"), conceptsGraph());
+
+        assertThat(publishedLink(gestion, PUBLISHED_CONCEPT, "broader", PUBLISHED_OTHER_CONCEPT))
+                .isTrue();
+        assertThat(publishedLink(gestion, PUBLISHED_OTHER_CONCEPT, "narrower", PUBLISHED_CONCEPT))
+                .isTrue();
+        assertThat(publishedLink(gestion, PUBLISHED_CONCEPT, "topConceptOf", PUBLISHED_SCHEME))
+                .isFalse();
+    }
+
+    @Test
+    default void does_not_publish_any_triple_about_an_unpublished_narrower_concept() throws RmesException {
+        RepositoryGestion gestion = gestion();
+        gestion.executeUpdate(conceptLabelled("Ménage"));
+        gestion.executeUpdate(otherConceptLinked("narrower", null));
+
+        conceptsPublication(gestion).publishConcepts(new JSONArray().put("c9301"), conceptsGraph());
+
+        assertThat(publishedLink(gestion, PUBLISHED_CONCEPT, "narrower", PUBLISHED_OTHER_CONCEPT))
+                .isFalse();
+        assertThat(gestion.getResponseAsBoolean(
+                        "ASK { GRAPH <%s> { <%s> ?p ?o } }".formatted(CONCEPTS_GRAPH, PUBLISHED_OTHER_CONCEPT)))
+                .isFalse();
+    }
+
+    @Test
+    default void does_not_publish_the_related_link_while_the_related_concept_is_unpublished() throws RmesException {
+        RepositoryGestion gestion = gestion();
+        gestion.executeUpdate(conceptLabelled("Ménage"));
+        gestion.executeUpdate(otherConceptLinked("related", "related"));
+
+        conceptsPublication(gestion).publishConcepts(new JSONArray().put("c9301"), conceptsGraph());
+
+        assertThat(publishedLink(gestion, PUBLISHED_CONCEPT, "related", PUBLISHED_OTHER_CONCEPT))
+                .isFalse();
+        assertThat(publishedLink(gestion, PUBLISHED_OTHER_CONCEPT, "related", PUBLISHED_CONCEPT))
+                .isFalse();
+    }
+
+    @Test
+    default void does_not_publish_the_replacement_links_while_the_replaced_concept_is_unpublished()
+            throws RmesException {
+        RepositoryGestion gestion = gestion();
+        gestion.executeUpdate(conceptLabelled("Ménage"));
+        gestion.executeUpdate(otherConceptLinked(DCTERMS_NS + "replaces", DCTERMS_NS + "isReplacedBy"));
+
+        conceptsPublication(gestion).publishConcepts(new JSONArray().put("c9301"), conceptsGraph());
+
+        assertThat(publishedLink(gestion, PUBLISHED_CONCEPT, DCTERMS_NS + "replaces", PUBLISHED_OTHER_CONCEPT))
+                .isFalse();
+        assertThat(publishedLink(gestion, PUBLISHED_OTHER_CONCEPT, DCTERMS_NS + "isReplacedBy", PUBLISHED_CONCEPT))
+                .isFalse();
     }
 
     @Test
@@ -196,6 +311,42 @@ interface ConceptsPublicationScenario {
                 DELETE WHERE { GRAPH <%1$s> { <%2$s> <http://www.w3.org/2004/02/skos/core#prefLabel> ?label } } ;
                 INSERT DATA { GRAPH <%1$s> { <%2$s> <http://www.w3.org/2004/02/skos/core#prefLabel> "%3$s"@fr } }
                 """.formatted(CONCEPTS_GRAPH, subject, label));
+    }
+
+    /**
+     * Un second concept, c9302, lié au premier en gestion par {@code predicate} et, quand
+     * {@code counterpart} est donné, par le lien inverse. Un nom local est pris dans SKOS.
+     */
+    private static String otherConceptLinked(String predicate, String counterpart) {
+        String inverse = counterpart == null
+                ? ""
+                : "<%s> <%s> <%s> .".formatted(OTHER_CONCEPT, predicateIri(counterpart), CONCEPT);
+        return """
+                INSERT DATA { GRAPH <%s> {
+                  <%s> a <http://www.w3.org/2004/02/skos/core#Concept> ;
+                    <http://www.w3.org/2004/02/skos/core#notation> "c9302" ;
+                    <http://www.w3.org/2004/02/skos/core#prefLabel> "Logement"@fr ;
+                    <http://rdf.insee.fr/def/base#validationState> "Unpublished" .
+                  <%s> <%s> <%2$s> .
+                  %s
+                } }
+                """.formatted(CONCEPTS_GRAPH, OTHER_CONCEPT, CONCEPT, predicateIri(predicate), inverse);
+    }
+
+    private static String predicateIri(String predicate) {
+        return predicate.startsWith("http") ? predicate : SKOS_NS + predicate;
+    }
+
+    private static boolean publishedLink(RepositoryGestion gestion, String subject, String predicate, String object)
+            throws RmesException {
+        return gestion.getResponseAsBoolean("ASK { GRAPH <%s> { <%s> <%s> <%s> } }"
+                .formatted(CONCEPTS_GRAPH, subject, predicateIri(predicate), object));
+    }
+
+    private static boolean publishedMemberLink(RepositoryGestion gestion) throws RmesException {
+        return gestion.getResponseAsBoolean(
+                "ASK { GRAPH <%s> { <%s> <http://www.w3.org/2004/02/skos/core#member> <%s> } }"
+                        .formatted(CONCEPTS_GRAPH, PUBLISHED_COLLECTION, PUBLISHED_CONCEPT));
     }
 
     /** Les libellés de l'objet publié lus dans le graphe des concepts, séparés par « | ». */

@@ -14,6 +14,7 @@ import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.utils.IdGenerator;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.apache.http.HttpStatus;
 import org.eclipse.rdf4j.model.Literal;
 import org.eclipse.rdf4j.model.Model;
@@ -61,18 +62,22 @@ public class ConceptsPublication extends RdfService {
             Model model = new LinkedHashModel();
             List<Resource> noteToClear = new ArrayList<>();
             List<Resource> topConceptOfToDelete = new ArrayList<>();
-            checkTopConceptOf(conceptId, model, graph);
             Resource concept = iriFactory.concept(conceptId);
 
             try (RepositoryConnection con = repoGestion.getConnection()) {
-                try (RepositoryResult<Statement> statements = repoGestion.getStatements(con, concept, graph)) {
+                List<Statement> conceptStatements = readStatements(con, concept, graph);
+                List<Statement> memberStatements = readMemberStatements(con, concept, graph);
+                List<String> narrowerIds = narrowerIds(conceptId);
+                Set<Resource> published = publishedLinkedResources(conceptStatements, memberStatements, narrowerIds);
+
+                checkTopConceptOf(narrowerIds, published, model, graph);
+                try {
                     boolean hasBroader = false;
-                    while (statements.hasNext()) {
-                        Statement st = statements.next();
+                    for (Statement st : conceptStatements) {
 
                         // Notes, transform URI and get attributs
                         hasBroader = prepareOneTripleToPublicationAndCheckIfHasBroader(
-                                model, noteToClear, topConceptOfToDelete, con, st, hasBroader, graph);
+                                model, noteToClear, topConceptOfToDelete, con, st, hasBroader, graph, published);
                     }
                     if (!hasBroader) {
                         model.add(
@@ -86,7 +91,7 @@ public class ConceptsPublication extends RdfService {
                             HttpStatus.SC_INTERNAL_SERVER_ERROR, e.getMessage(), Constants.REPOSITORY_EXCEPTION);
                 }
 
-                publishMemberLinks(concept, model, con, graph);
+                publishMemberLinks(memberStatements, published, model, graph);
             }
 
             Resource conceptToPublish = publicationUtils.tranformBaseURIToPublish(concept);
@@ -101,12 +106,17 @@ public class ConceptsPublication extends RdfService {
             RepositoryConnection con,
             Statement st,
             boolean hasBroader,
-            Resource graph)
+            Resource graph,
+            Set<Resource> published)
             throws RmesException {
 
         Resource subject = publicationUtils.tranformBaseURIToPublish(st.getSubject());
         String predicat = st.getPredicate().toString();
 
+        if (isLinkBetweenConcepts(predicat)
+                && !published.contains(publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()))) {
+            return hasBroader;
+        }
         if (PublicationUtils.stringEndsWithItemFromList(predicat, notes)) {
             model.add(
                     subject,
@@ -123,7 +133,7 @@ public class ConceptsPublication extends RdfService {
                     st.getPredicate(),
                     publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
                     graph);
-        } else if (predicat.endsWith("related")) {
+        } else if (predicat.endsWith(Constants.RELATED)) {
             model.add(
                     subject,
                     st.getPredicate(),
@@ -153,7 +163,7 @@ public class ConceptsPublication extends RdfService {
                     DCTERMS.REPLACES,
                     subject,
                     graph);
-        } else if (predicat.endsWith("broader")) {
+        } else if (predicat.endsWith(Constants.BROADER)) {
             hasBroader = true;
             model.add(
                     subject,
@@ -167,7 +177,7 @@ public class ConceptsPublication extends RdfService {
                     graph);
         }
         // Narrower links
-        else if (predicat.endsWith("narrower")) {
+        else if (predicat.endsWith(Constants.NARROWER)) {
             Resource object = publicationUtils.tranformBaseURIToPublish((Resource) st.getObject());
             topConceptOfToDelete.add(object);
             model.add(subject, st.getPredicate(), object, graph);
@@ -183,18 +193,70 @@ public class ConceptsPublication extends RdfService {
         return hasBroader;
     }
 
-    private void checkTopConceptOf(String conceptId, Model model, Resource graph) throws RmesException {
-        JSONArray conceptsToCheck =
-                repositoryPublication.getResponseAsArray(conceptConceptsQueries.getNarrowers(conceptId));
-        for (int i = 0; i < conceptsToCheck.length(); i++) {
-            String id = conceptsToCheck.getJSONObject(i).getString("narrowerId");
-            if (!repoGestion.getResponseAsBoolean(conceptConceptsQueries.hasBroader(id))) {
+    private static boolean isLinkBetweenConcepts(String predicate) {
+        return Constants.LINKS_BETWEEN_CONCEPTS.stream().anyMatch(predicate::endsWith);
+    }
+
+    private List<String> narrowerIds(String conceptId) throws RmesException {
+        JSONArray narrowers = repositoryPublication.getResponseAsArray(conceptConceptsQueries.getNarrowers(conceptId));
+        List<String> ids = new ArrayList<>();
+        for (int i = 0; i < narrowers.length(); i++) {
+            ids.add(narrowers.getJSONObject(i).getString("narrowerId"));
+        }
+        return ids;
+    }
+
+    private Set<Resource> publishedLinkedResources(
+            List<Statement> conceptStatements, List<Statement> memberStatements, List<String> narrowerIds)
+            throws RmesException {
+        List<Resource> linked = new ArrayList<>();
+        for (Statement st : conceptStatements) {
+            if (isLinkBetweenConcepts(st.getPredicate().toString())) {
+                linked.add(publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()));
+            }
+        }
+        for (Statement st : memberStatements) {
+            linked.add(publicationUtils.tranformBaseURIToPublish(st.getSubject()));
+        }
+        for (String id : narrowerIds) {
+            linked.add(publicationUtils.tranformBaseURIToPublish(iriFactory.concept(id)));
+        }
+        return repositoryPublication.publishedAmong(linked);
+    }
+
+    private void checkTopConceptOf(List<String> narrowerIds, Set<Resource> published, Model model, Resource graph)
+            throws RmesException {
+        for (String id : narrowerIds) {
+            Resource narrower = publicationUtils.tranformBaseURIToPublish(iriFactory.concept(id));
+            if (published.contains(narrower)
+                    && !repoGestion.getResponseAsBoolean(conceptConceptsQueries.hasBroader(id))) {
                 model.add(
-                        publicationUtils.tranformBaseURIToPublish(iriFactory.concept(id)),
+                        narrower,
                         SKOS.TOP_CONCEPT_OF,
                         publicationUtils.tranformBaseURIToPublish(iriFactory.conceptScheme()),
                         graph);
             }
+        }
+    }
+
+    private List<Statement> readStatements(RepositoryConnection con, Resource subject, Resource graph)
+            throws RmesException {
+        try (RepositoryResult<Statement> statements = repoGestion.getStatements(con, subject, graph)) {
+            return statements.stream().toList();
+        } catch (RepositoryException e) {
+            throw new RmesException(
+                    HttpStatus.SC_INTERNAL_SERVER_ERROR, e.getMessage(), Constants.REPOSITORY_EXCEPTION);
+        }
+    }
+
+    private List<Statement> readMemberStatements(RepositoryConnection con, Resource concept, Resource graph)
+            throws RmesException {
+        try (RepositoryResult<Statement> statements =
+                repoGestion.getStatementsPredicateObject(con, SKOS.MEMBER, concept, graph)) {
+            return statements.stream().toList();
+        } catch (RepositoryException e) {
+            throw new RmesException(
+                    HttpStatus.SC_INTERNAL_SERVER_ERROR, e.getMessage(), Constants.REPOSITORY_EXCEPTION);
         }
     }
 
@@ -236,21 +298,17 @@ public class ConceptsPublication extends RdfService {
         }
     }
 
-    private void publishMemberLinks(Resource concept, Model model, RepositoryConnection conn, Resource graph)
-            throws RmesException {
-        try (RepositoryResult<Statement> statements =
-                repoGestion.getStatementsPredicateObject(conn, SKOS.MEMBER, concept, graph)) {
-            while (statements.hasNext()) {
-                Statement st = statements.next();
+    private void publishMemberLinks(
+            List<Statement> memberStatements, Set<Resource> published, Model model, Resource graph) {
+        for (Statement st : memberStatements) {
+            Resource collection = publicationUtils.tranformBaseURIToPublish(st.getSubject());
+            if (published.contains(collection)) {
                 model.add(
-                        publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                        collection,
                         st.getPredicate(),
                         publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
                         graph);
             }
-        } catch (RepositoryException e) {
-            throw new RmesException(
-                    HttpStatus.SC_INTERNAL_SERVER_ERROR, e.getMessage(), Constants.REPOSITORY_EXCEPTION);
         }
     }
 
@@ -260,17 +318,23 @@ public class ConceptsPublication extends RdfService {
             String collectionId = collectionsToValidate.getString(i);
             Model model = new LinkedHashModel();
             Resource collection = collectionProperties.getResourceIRI(collectionId);
-            try (RepositoryConnection con = repoGestion.getConnection();
-                    RepositoryResult<Statement> statements = repoGestion.getStatements(con, collection, graph)) {
-                while (statements.hasNext()) {
-                    Statement st = statements.next();
+            try (RepositoryConnection con = repoGestion.getConnection()) {
+                List<Statement> statements = readStatements(con, collection, graph);
+                Set<Resource> publishedMembers = repositoryPublication.publishedAmong(statements.stream()
+                        .filter(st -> st.getPredicate().toString().endsWith("member"))
+                        .map(st -> publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()))
+                        .toList());
+                for (Statement st : statements) {
                     String predicate = st.getPredicate().toString();
                     if (predicate.endsWith("member")) {
-                        model.add(
-                                publicationUtils.tranformBaseURIToPublish(st.getSubject()),
-                                st.getPredicate(),
-                                publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
-                                graph);
+                        Resource member = publicationUtils.tranformBaseURIToPublish((Resource) st.getObject());
+                        if (publishedMembers.contains(member)) {
+                            model.add(
+                                    publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                                    st.getPredicate(),
+                                    member,
+                                    graph);
+                        }
                     } else if (PublicationUtils.stringEndsWithItemFromList(predicate, ignoredCollectionAttrs)) {
                         // not copied: gestion-only metadata, validation status included
                     } else {

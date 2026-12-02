@@ -1,5 +1,6 @@
 package fr.insee.rmes.bauhaus_services.concepts.concepts;
 
+import fr.insee.rmes.Constants;
 import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausIriFactory;
 import fr.insee.rmes.bauhaus_services.rdf_utils.RdfTriples;
 import fr.insee.rmes.model.links.Link;
@@ -24,15 +25,15 @@ public class ConceptLinksRdfMapper {
             return;
         }
         links.forEach(link -> {
-            if (link.getTypeOfLink().equals("narrower")) {
+            if (link.getTypeOfLink().equals(Constants.NARROWER)) {
                 addTripleNarrower(conceptURI, link.getIds(), model);
-            } else if (link.getTypeOfLink().equals("broader")) {
+            } else if (link.getTypeOfLink().equals(Constants.BROADER)) {
                 addTripleBroader(conceptURI, link.getIds(), model);
             } else if (link.getTypeOfLink().equals("references")) {
                 addTripleReferences(conceptURI, link.getIds(), model);
             } else if (link.getTypeOfLink().equals("succeed")) {
                 addTripleSucceed(conceptURI, link.getIds(), model);
-            } else if (link.getTypeOfLink().equals("related")) {
+            } else if (link.getTypeOfLink().equals(Constants.RELATED)) {
                 addTripleRelated(conceptURI, link.getIds(), model);
             } else if (link.getTypeOfLink().equals("closeMatch")) {
                 addTripleCloseMatch(conceptURI, link.getUrn(), model);

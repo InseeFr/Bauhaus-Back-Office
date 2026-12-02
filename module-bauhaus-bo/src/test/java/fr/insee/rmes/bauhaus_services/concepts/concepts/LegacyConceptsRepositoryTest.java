@@ -249,7 +249,6 @@ class LegacyConceptsRepositoryTest {
         when(repoGestion.getConnection()).thenReturn(mockConnection);
         when(repoGestion.getStatements(any(), any(), eq(iriFactory.conceptGraph())))
                 .thenReturn(mockStatements);
-        when(mockStatements.hasNext()).thenReturn(false);
 
         // Mock the incoming skos:member links (for publishMemberLinks)
         when(repoGestion.getStatementsPredicateObject(any(), any(), any(), eq(iriFactory.conceptGraph())))
