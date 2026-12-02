@@ -5,6 +5,7 @@ import fr.insee.rmes.exceptions.ErrorCodes;
 import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
 import fr.insee.rmes.modules.commons.configuration.ConditionalOnModule;
+import fr.insee.rmes.modules.commons.configuration.swagger.model.Id;
 import fr.insee.rmes.modules.commons.security.PublicEndpoint;
 import fr.insee.rmes.modules.operations.documents.domain.exceptions.DocumentNotFoundException;
 import fr.insee.rmes.modules.operations.documents.domain.exceptions.DocumentRuleViolationException;
@@ -105,8 +106,8 @@ public class DocumentsResources {
 
     @PutMapping("/document/{id}")
     @HasAccess(module = RBAC.Module.OPERATION_DOCUMENT, privilege = RBAC.Privilege.UPDATE)
-    public ResponseEntity<String> updateDocument(
-            @PathVariable("id") String id, @Valid @RequestBody DocumentRequest body) throws RmesException {
+    public ResponseEntity<Id> updateDocument(@PathVariable("id") String id, @Valid @RequestBody DocumentRequest body)
+            throws RmesException {
         return ResponseEntity.ok(update(DocumentKind.DOCUMENT, id, body));
     }
 
@@ -128,7 +129,7 @@ public class DocumentsResources {
 
     @DeleteMapping("/document/{id}")
     @HasAccess(module = RBAC.Module.OPERATION_DOCUMENT, privilege = RBAC.Privilege.DELETE)
-    public ResponseEntity<String> deleteDocument(@PathVariable("id") String id) throws RmesException {
+    public ResponseEntity<Id> deleteDocument(@PathVariable("id") String id) throws RmesException {
         return ResponseEntity.ok(delete(DocumentKind.DOCUMENT, id));
     }
 
@@ -150,14 +151,14 @@ public class DocumentsResources {
 
     @PutMapping("/link/{id}")
     @HasAccess(module = RBAC.Module.OPERATION_DOCUMENT, privilege = RBAC.Privilege.UPDATE)
-    public ResponseEntity<String> updateLink(@PathVariable("id") String id, @Valid @RequestBody DocumentRequest body)
+    public ResponseEntity<Id> updateLink(@PathVariable("id") String id, @Valid @RequestBody DocumentRequest body)
             throws RmesException {
         return ResponseEntity.ok(update(DocumentKind.LINK, id, body));
     }
 
     @DeleteMapping("/link/{id}")
     @HasAccess(module = RBAC.Module.OPERATION_DOCUMENT, privilege = RBAC.Privilege.DELETE)
-    public ResponseEntity<String> deleteLink(@PathVariable("id") String id) throws RmesException {
+    public ResponseEntity<Id> deleteLink(@PathVariable("id") String id) throws RmesException {
         return ResponseEntity.ok(delete(DocumentKind.LINK, id));
     }
 
@@ -169,10 +170,10 @@ public class DocumentsResources {
         }
     }
 
-    private String update(DocumentKind kind, String id, DocumentRequest body) throws RmesException {
+    private Id update(DocumentKind kind, String id, DocumentRequest body) throws RmesException {
         try {
             documents.update(kind, checkedId(kind, id), body.toForm());
-            return id;
+            return new Id(id);
         } catch (DocumentNotFoundException _) {
             throw notFound(kind, id);
         } catch (DocumentRuleViolationException e) {
@@ -180,10 +181,10 @@ public class DocumentsResources {
         }
     }
 
-    private String delete(DocumentKind kind, String id) throws RmesException {
+    private Id delete(DocumentKind kind, String id) throws RmesException {
         try {
             documents.delete(kind, checkedId(kind, id));
-            return id;
+            return new Id(id);
         } catch (DocumentNotFoundException _) {
             throw notFound(kind, id);
         } catch (DocumentRuleViolationException e) {
