@@ -7,14 +7,21 @@ import fr.insee.rmes.bauhaus_services.rdf_utils.RdfTriples;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.graphdb.ontologies.INSEE;
+import fr.insee.rmes.graphdb.ontologies.PAV;
+import fr.insee.rmes.graphdb.ontologies.XKOS;
 import fr.insee.rmes.modules.classifications.nomenclatures.model.ClassificationItem;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import fr.insee.rmes.persistance.sparql_queries.classifications.ClassificationItemsQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.apache.commons.lang3.StringUtils;
 import org.eclipse.rdf4j.model.IRI;
 import org.eclipse.rdf4j.model.Model;
 import org.eclipse.rdf4j.model.Resource;
 import org.eclipse.rdf4j.model.impl.LinkedHashModel;
+import org.eclipse.rdf4j.model.vocabulary.DCTERMS;
+import org.eclipse.rdf4j.model.vocabulary.RDF;
 import org.eclipse.rdf4j.model.vocabulary.SKOS;
 import org.eclipse.rdf4j.model.vocabulary.SKOSXL;
 import org.json.JSONObject;
@@ -25,6 +32,8 @@ import org.springframework.stereotype.Repository;
 @Repository()
 public class ClassificationItemRepository {
     private final BauhausIriFactory iriFactory;
+
+    private static final String FIRST_VERSION = "1";
 
     static final Logger logger = LoggerFactory.getLogger(ClassificationItemRepository.class);
 
@@ -132,29 +141,96 @@ public class ClassificationItemRepository {
             });
         }
 
-        this.classificationNoteService.addNotes(graph, item.getDefinitionLg1Uri(), item.getDefinitionLg1(), model);
-        this.classificationNoteService.addNotes(graph, item.getDefinitionLg2Uri(), item.getDefinitionLg2(), model);
-
-        this.classificationNoteService.addNotes(graph, item.getScopeNoteLg1Uri(), item.getScopeNoteLg1(), model);
-        this.classificationNoteService.addNotes(graph, item.getScopeNoteLg2Uri(), item.getScopeNoteLg2(), model);
-
-        this.classificationNoteService.addNotes(
-                graph, item.getCoreContentNoteLg1Uri(), item.getCoreContentNoteLg1(), model);
-        this.classificationNoteService.addNotes(
-                graph, item.getCoreContentNoteLg2Uri(), item.getCoreContentNoteLg2(), model);
-
-        this.classificationNoteService.addNotes(
-                graph, item.getAdditionalContentNoteLg1Uri(), item.getAdditionalContentNoteLg1(), model);
-        this.classificationNoteService.addNotes(
-                graph, item.getAdditionalContentNoteLg2Uri(), item.getAdditionalContentNoteLg2(), model);
-
-        this.classificationNoteService.addNotes(
-                graph, item.getExclusionNoteLg1Uri(), item.getExclusionNoteLg1(), model);
-        this.classificationNoteService.addNotes(
-                graph, item.getExclusionNoteLg2Uri(), item.getExclusionNoteLg2(), model);
-
-        this.classificationNoteService.addNotes(graph, item.getChangeNoteLg1Uri(), item.getChangeNoteLg1(), model);
-        this.classificationNoteService.addNotes(graph, item.getChangeNoteLg2Uri(), item.getChangeNoteLg2(), model);
+        writeNote(
+                graph,
+                classificationItemIri,
+                SKOS.DEFINITION,
+                new NoteLanguage(
+                        item.getDefinitionLg1Uri(),
+                        item.getDefinitionLg1(),
+                        item.getDefinitionLg1ValidFrom(),
+                        item.getDefinitionLg1ValidUntil()),
+                new NoteLanguage(
+                        item.getDefinitionLg2Uri(),
+                        item.getDefinitionLg2(),
+                        item.getDefinitionLg2ValidFrom(),
+                        item.getDefinitionLg2ValidUntil()),
+                model);
+        writeNote(
+                graph,
+                classificationItemIri,
+                SKOS.SCOPE_NOTE,
+                new NoteLanguage(
+                        item.getScopeNoteLg1Uri(),
+                        item.getScopeNoteLg1(),
+                        item.getScopeNoteLg1ValidFrom(),
+                        item.getScopeNoteLg1ValidUntil()),
+                new NoteLanguage(
+                        item.getScopeNoteLg2Uri(),
+                        item.getScopeNoteLg2(),
+                        item.getScopeNoteLg2ValidFrom(),
+                        item.getScopeNoteLg2ValidUntil()),
+                model);
+        writeNote(
+                graph,
+                classificationItemIri,
+                XKOS.CORE_CONTENT_NOTE,
+                new NoteLanguage(
+                        item.getCoreContentNoteLg1Uri(),
+                        item.getCoreContentNoteLg1(),
+                        item.getCoreContentNoteLg1ValidFrom(),
+                        item.getCoreContentNoteLg1ValidUntil()),
+                new NoteLanguage(
+                        item.getCoreContentNoteLg2Uri(),
+                        item.getCoreContentNoteLg2(),
+                        item.getCoreContentNoteLg2ValidFrom(),
+                        item.getCoreContentNoteLg2ValidUntil()),
+                model);
+        writeNote(
+                graph,
+                classificationItemIri,
+                XKOS.ADDITIONAL_CONTENT_NOTE,
+                new NoteLanguage(
+                        item.getAdditionalContentNoteLg1Uri(),
+                        item.getAdditionalContentNoteLg1(),
+                        item.getAdditionalContentNoteLg1ValidFrom(),
+                        item.getAdditionalContentNoteLg1ValidUntil()),
+                new NoteLanguage(
+                        item.getAdditionalContentNoteLg2Uri(),
+                        item.getAdditionalContentNoteLg2(),
+                        item.getAdditionalContentNoteLg2ValidFrom(),
+                        item.getAdditionalContentNoteLg2ValidUntil()),
+                model);
+        writeNote(
+                graph,
+                classificationItemIri,
+                XKOS.EXCLUSION_NOTE,
+                new NoteLanguage(
+                        item.getExclusionNoteLg1Uri(),
+                        item.getExclusionNoteLg1(),
+                        item.getExclusionNoteLg1ValidFrom(),
+                        item.getExclusionNoteLg1ValidUntil()),
+                new NoteLanguage(
+                        item.getExclusionNoteLg2Uri(),
+                        item.getExclusionNoteLg2(),
+                        item.getExclusionNoteLg2ValidFrom(),
+                        item.getExclusionNoteLg2ValidUntil()),
+                model);
+        writeNote(
+                graph,
+                classificationItemIri,
+                SKOS.CHANGE_NOTE,
+                new NoteLanguage(
+                        item.getChangeNoteLg1Uri(),
+                        item.getChangeNoteLg1(),
+                        item.getChangeNoteLg1ValidFrom(),
+                        item.getChangeNoteLg1ValidUntil()),
+                new NoteLanguage(
+                        item.getChangeNoteLg2Uri(),
+                        item.getChangeNoteLg2(),
+                        item.getChangeNoteLg2ValidFrom(),
+                        item.getChangeNoteLg2ValidUntil()),
+                model);
 
         updateValidationState(classificationItemIri, graph, model, previousItem);
 
@@ -187,6 +263,56 @@ public class ClassificationItemRepository {
         }
         return ValidationStatus.VALIDATED.getValue().equalsIgnoreCase(previousState)
                 || ValidationStatus.MODIFIED.getValue().equalsIgnoreCase(previousState);
+    }
+
+    private record NoteLanguage(String uri, String text, String validFrom, String validUntil) {}
+
+    private void writeNote(Resource graph, IRI itemIri, IRI predicate, NoteLanguage lg1, NoteLanguage lg2, Model model)
+            throws RmesException {
+        String lg1Uri = lg1.uri();
+        String lg2Uri = lg2.uri();
+        if (StringUtils.isEmpty(lg1Uri)) {
+            lg1Uri = createMissingLanguage(
+                    graph, itemIri, predicate, lg2Uri, lg1.text(), languages.lg2(), languages.lg1(), model);
+        }
+        if (StringUtils.isEmpty(lg2Uri)) {
+            lg2Uri = createMissingLanguage(
+                    graph, itemIri, predicate, lg1Uri, lg2.text(), languages.lg1(), languages.lg2(), model);
+        }
+        writeLanguage(graph, lg1Uri, lg1, model);
+        writeLanguage(graph, lg2Uri, lg2, model);
+    }
+
+    private void writeLanguage(Resource graph, String uri, NoteLanguage note, Model model) throws RmesException {
+        classificationNoteService.addNotes(graph, uri, note.text(), model);
+        classificationNoteService.addValidity(graph, uri, note.validFrom(), note.validUntil(), model);
+    }
+
+    private String createMissingLanguage(
+            Resource graph,
+            IRI itemIri,
+            IRI predicate,
+            String siblingUri,
+            String text,
+            String siblingLanguage,
+            String language,
+            Model model) {
+        if (StringUtils.isBlank(text) || StringUtils.isEmpty(siblingUri)) {
+            return null;
+        }
+        Matcher matcher = Pattern.compile("^(.+)/v\\d+/" + Pattern.quote(siblingLanguage) + "$")
+                .matcher(siblingUri);
+        if (!matcher.matches()) {
+            return null;
+        }
+        String uri = matcher.group(1) + "/v1/" + language;
+        IRI note = RdfTriples.iriAsIs(uri);
+        model.add(itemIri, predicate, note, graph);
+        model.add(note, RDF.TYPE, XKOS.EXPLANATORY_NOTE, graph);
+        model.add(note, PAV.VERSION, RdfTriples.integer(FIRST_VERSION), graph);
+        model.add(note, INSEE.CONCEPT_VERSION, RdfTriples.integer(FIRST_VERSION), graph);
+        model.add(note, DCTERMS.LANGUAGE, RdfTriples.language(language), graph);
+        return uri;
     }
 
     private void validate(ClassificationItem item) throws RmesBadRequestException {

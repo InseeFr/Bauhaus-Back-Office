@@ -99,7 +99,19 @@ class ClassificationsResourcesValidationTest {
              "exclusionNoteLg1": "Ne comprend pas", "exclusionNoteLg1Uri": "http://bauhaus/notes/exclusion/fr",
              "exclusionNoteLg2": "Excludes", "exclusionNoteLg2Uri": "http://bauhaus/notes/exclusion/en",
              "changeNoteLg1": "Changement", "changeNoteLg1Uri": "http://bauhaus/notes/change/fr",
-             "changeNoteLg2": "Change", "changeNoteLg2Uri": "http://bauhaus/notes/change/en"}""";
+             "changeNoteLg2": "Change", "changeNoteLg2Uri": "http://bauhaus/notes/change/en",
+             "definitionLg1ValidFrom": "2020-01-01", "definitionLg1ValidUntil": "2024-12-31",
+             "definitionLg2ValidFrom": "2021-06-01", "definitionLg2ValidUntil": "2025-06-30",
+             "scopeNoteLg1ValidFrom": "2020-01-01", "scopeNoteLg1ValidUntil": "2024-12-31",
+             "scopeNoteLg2ValidFrom": "2021-06-01", "scopeNoteLg2ValidUntil": "2025-06-30",
+             "coreContentNoteLg1ValidFrom": "2020-01-01", "coreContentNoteLg1ValidUntil": "2024-12-31",
+             "coreContentNoteLg2ValidFrom": "2021-06-01", "coreContentNoteLg2ValidUntil": "2025-06-30",
+             "additionalContentNoteLg1ValidFrom": "2020-01-01", "additionalContentNoteLg1ValidUntil": "2024-12-31",
+             "additionalContentNoteLg2ValidFrom": "2021-06-01", "additionalContentNoteLg2ValidUntil": "2025-06-30",
+             "exclusionNoteLg1ValidFrom": "2020-01-01", "exclusionNoteLg1ValidUntil": "2024-12-31",
+             "exclusionNoteLg2ValidFrom": "2021-06-01", "exclusionNoteLg2ValidUntil": "2025-06-30",
+             "changeNoteLg1ValidFrom": "2020-01-01", "changeNoteLg1ValidUntil": "2024-12-31",
+             "changeNoteLg2ValidFrom": "2021-06-01", "changeNoteLg2ValidUntil": "2025-06-30"}""";
 
     @MockitoBean
     ClassificationsService classificationsService;

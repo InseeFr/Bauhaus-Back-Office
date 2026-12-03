@@ -51,7 +51,31 @@ public record ClassificationItemRequest(
         String changeNoteLg1Uri,
         String changeNoteLg1,
         String changeNoteLg2Uri,
-        String changeNoteLg2) {
+        String changeNoteLg2,
+        String definitionLg1ValidFrom,
+        String definitionLg1ValidUntil,
+        String definitionLg2ValidFrom,
+        String definitionLg2ValidUntil,
+        String scopeNoteLg1ValidFrom,
+        String scopeNoteLg1ValidUntil,
+        String scopeNoteLg2ValidFrom,
+        String scopeNoteLg2ValidUntil,
+        String coreContentNoteLg1ValidFrom,
+        String coreContentNoteLg1ValidUntil,
+        String coreContentNoteLg2ValidFrom,
+        String coreContentNoteLg2ValidUntil,
+        String additionalContentNoteLg1ValidFrom,
+        String additionalContentNoteLg1ValidUntil,
+        String additionalContentNoteLg2ValidFrom,
+        String additionalContentNoteLg2ValidUntil,
+        String exclusionNoteLg1ValidFrom,
+        String exclusionNoteLg1ValidUntil,
+        String exclusionNoteLg2ValidFrom,
+        String exclusionNoteLg2ValidUntil,
+        String changeNoteLg1ValidFrom,
+        String changeNoteLg1ValidUntil,
+        String changeNoteLg2ValidFrom,
+        String changeNoteLg2ValidUntil) {
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
 

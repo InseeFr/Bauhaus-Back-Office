@@ -69,6 +69,54 @@ public class ClassificationItem {
 
     public String changeNoteLg2;
 
+    public String definitionLg1ValidFrom;
+
+    public String definitionLg1ValidUntil;
+
+    public String definitionLg2ValidFrom;
+
+    public String definitionLg2ValidUntil;
+
+    public String scopeNoteLg1ValidFrom;
+
+    public String scopeNoteLg1ValidUntil;
+
+    public String scopeNoteLg2ValidFrom;
+
+    public String scopeNoteLg2ValidUntil;
+
+    public String coreContentNoteLg1ValidFrom;
+
+    public String coreContentNoteLg1ValidUntil;
+
+    public String coreContentNoteLg2ValidFrom;
+
+    public String coreContentNoteLg2ValidUntil;
+
+    public String additionalContentNoteLg1ValidFrom;
+
+    public String additionalContentNoteLg1ValidUntil;
+
+    public String additionalContentNoteLg2ValidFrom;
+
+    public String additionalContentNoteLg2ValidUntil;
+
+    public String exclusionNoteLg1ValidFrom;
+
+    public String exclusionNoteLg1ValidUntil;
+
+    public String exclusionNoteLg2ValidFrom;
+
+    public String exclusionNoteLg2ValidUntil;
+
+    public String changeNoteLg1ValidFrom;
+
+    public String changeNoteLg1ValidUntil;
+
+    public String changeNoteLg2ValidFrom;
+
+    public String changeNoteLg2ValidUntil;
+
     public String validationState;
 
     public String getId() {
@@ -341,5 +389,197 @@ public class ClassificationItem {
 
     public void setValidationState(String validationState) {
         this.validationState = validationState;
+    }
+
+    public String getDefinitionLg1ValidFrom() {
+        return definitionLg1ValidFrom;
+    }
+
+    public void setDefinitionLg1ValidFrom(String definitionLg1ValidFrom) {
+        this.definitionLg1ValidFrom = definitionLg1ValidFrom;
+    }
+
+    public String getDefinitionLg1ValidUntil() {
+        return definitionLg1ValidUntil;
+    }
+
+    public void setDefinitionLg1ValidUntil(String definitionLg1ValidUntil) {
+        this.definitionLg1ValidUntil = definitionLg1ValidUntil;
+    }
+
+    public String getDefinitionLg2ValidFrom() {
+        return definitionLg2ValidFrom;
+    }
+
+    public void setDefinitionLg2ValidFrom(String definitionLg2ValidFrom) {
+        this.definitionLg2ValidFrom = definitionLg2ValidFrom;
+    }
+
+    public String getDefinitionLg2ValidUntil() {
+        return definitionLg2ValidUntil;
+    }
+
+    public void setDefinitionLg2ValidUntil(String definitionLg2ValidUntil) {
+        this.definitionLg2ValidUntil = definitionLg2ValidUntil;
+    }
+
+    public String getScopeNoteLg1ValidFrom() {
+        return scopeNoteLg1ValidFrom;
+    }
+
+    public void setScopeNoteLg1ValidFrom(String scopeNoteLg1ValidFrom) {
+        this.scopeNoteLg1ValidFrom = scopeNoteLg1ValidFrom;
+    }
+
+    public String getScopeNoteLg1ValidUntil() {
+        return scopeNoteLg1ValidUntil;
+    }
+
+    public void setScopeNoteLg1ValidUntil(String scopeNoteLg1ValidUntil) {
+        this.scopeNoteLg1ValidUntil = scopeNoteLg1ValidUntil;
+    }
+
+    public String getScopeNoteLg2ValidFrom() {
+        return scopeNoteLg2ValidFrom;
+    }
+
+    public void setScopeNoteLg2ValidFrom(String scopeNoteLg2ValidFrom) {
+        this.scopeNoteLg2ValidFrom = scopeNoteLg2ValidFrom;
+    }
+
+    public String getScopeNoteLg2ValidUntil() {
+        return scopeNoteLg2ValidUntil;
+    }
+
+    public void setScopeNoteLg2ValidUntil(String scopeNoteLg2ValidUntil) {
+        this.scopeNoteLg2ValidUntil = scopeNoteLg2ValidUntil;
+    }
+
+    public String getCoreContentNoteLg1ValidFrom() {
+        return coreContentNoteLg1ValidFrom;
+    }
+
+    public void setCoreContentNoteLg1ValidFrom(String coreContentNoteLg1ValidFrom) {
+        this.coreContentNoteLg1ValidFrom = coreContentNoteLg1ValidFrom;
+    }
+
+    public String getCoreContentNoteLg1ValidUntil() {
+        return coreContentNoteLg1ValidUntil;
+    }
+
+    public void setCoreContentNoteLg1ValidUntil(String coreContentNoteLg1ValidUntil) {
+        this.coreContentNoteLg1ValidUntil = coreContentNoteLg1ValidUntil;
+    }
+
+    public String getCoreContentNoteLg2ValidFrom() {
+        return coreContentNoteLg2ValidFrom;
+    }
+
+    public void setCoreContentNoteLg2ValidFrom(String coreContentNoteLg2ValidFrom) {
+        this.coreContentNoteLg2ValidFrom = coreContentNoteLg2ValidFrom;
+    }
+
+    public String getCoreContentNoteLg2ValidUntil() {
+        return coreContentNoteLg2ValidUntil;
+    }
+
+    public void setCoreContentNoteLg2ValidUntil(String coreContentNoteLg2ValidUntil) {
+        this.coreContentNoteLg2ValidUntil = coreContentNoteLg2ValidUntil;
+    }
+
+    public String getAdditionalContentNoteLg1ValidFrom() {
+        return additionalContentNoteLg1ValidFrom;
+    }
+
+    public void setAdditionalContentNoteLg1ValidFrom(String additionalContentNoteLg1ValidFrom) {
+        this.additionalContentNoteLg1ValidFrom = additionalContentNoteLg1ValidFrom;
+    }
+
+    public String getAdditionalContentNoteLg1ValidUntil() {
+        return additionalContentNoteLg1ValidUntil;
+    }
+
+    public void setAdditionalContentNoteLg1ValidUntil(String additionalContentNoteLg1ValidUntil) {
+        this.additionalContentNoteLg1ValidUntil = additionalContentNoteLg1ValidUntil;
+    }
+
+    public String getAdditionalContentNoteLg2ValidFrom() {
+        return additionalContentNoteLg2ValidFrom;
+    }
+
+    public void setAdditionalContentNoteLg2ValidFrom(String additionalContentNoteLg2ValidFrom) {
+        this.additionalContentNoteLg2ValidFrom = additionalContentNoteLg2ValidFrom;
+    }
+
+    public String getAdditionalContentNoteLg2ValidUntil() {
+        return additionalContentNoteLg2ValidUntil;
+    }
+
+    public void setAdditionalContentNoteLg2ValidUntil(String additionalContentNoteLg2ValidUntil) {
+        this.additionalContentNoteLg2ValidUntil = additionalContentNoteLg2ValidUntil;
+    }
+
+    public String getExclusionNoteLg1ValidFrom() {
+        return exclusionNoteLg1ValidFrom;
+    }
+
+    public void setExclusionNoteLg1ValidFrom(String exclusionNoteLg1ValidFrom) {
+        this.exclusionNoteLg1ValidFrom = exclusionNoteLg1ValidFrom;
+    }
+
+    public String getExclusionNoteLg1ValidUntil() {
+        return exclusionNoteLg1ValidUntil;
+    }
+
+    public void setExclusionNoteLg1ValidUntil(String exclusionNoteLg1ValidUntil) {
+        this.exclusionNoteLg1ValidUntil = exclusionNoteLg1ValidUntil;
+    }
+
+    public String getExclusionNoteLg2ValidFrom() {
+        return exclusionNoteLg2ValidFrom;
+    }
+
+    public void setExclusionNoteLg2ValidFrom(String exclusionNoteLg2ValidFrom) {
+        this.exclusionNoteLg2ValidFrom = exclusionNoteLg2ValidFrom;
+    }
+
+    public String getExclusionNoteLg2ValidUntil() {
+        return exclusionNoteLg2ValidUntil;
+    }
+
+    public void setExclusionNoteLg2ValidUntil(String exclusionNoteLg2ValidUntil) {
+        this.exclusionNoteLg2ValidUntil = exclusionNoteLg2ValidUntil;
+    }
+
+    public String getChangeNoteLg1ValidFrom() {
+        return changeNoteLg1ValidFrom;
+    }
+
+    public void setChangeNoteLg1ValidFrom(String changeNoteLg1ValidFrom) {
+        this.changeNoteLg1ValidFrom = changeNoteLg1ValidFrom;
+    }
+
+    public String getChangeNoteLg1ValidUntil() {
+        return changeNoteLg1ValidUntil;
+    }
+
+    public void setChangeNoteLg1ValidUntil(String changeNoteLg1ValidUntil) {
+        this.changeNoteLg1ValidUntil = changeNoteLg1ValidUntil;
+    }
+
+    public String getChangeNoteLg2ValidFrom() {
+        return changeNoteLg2ValidFrom;
+    }
+
+    public void setChangeNoteLg2ValidFrom(String changeNoteLg2ValidFrom) {
+        this.changeNoteLg2ValidFrom = changeNoteLg2ValidFrom;
+    }
+
+    public String getChangeNoteLg2ValidUntil() {
+        return changeNoteLg2ValidUntil;
+    }
+
+    public void setChangeNoteLg2ValidUntil(String changeNoteLg2ValidUntil) {
+        this.changeNoteLg2ValidUntil = changeNoteLg2ValidUntil;
     }
 }
