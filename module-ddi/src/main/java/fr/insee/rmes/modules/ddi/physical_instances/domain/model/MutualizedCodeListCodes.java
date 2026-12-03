@@ -1,6 +1,5 @@
 package fr.insee.rmes.modules.ddi.physical_instances.domain.model;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +12,6 @@ import java.util.Objects;
 public record MutualizedCodeListCodes(String agencyId, String id, String version, String label, List<Entry> codes) {
 
     /** Un code : identifiant, valeur, libellé de sa catégorie. */
-    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Entry(String id, String value, String label, List<Entry> codes) {
 
         public Entry(String id, String value, String label) {

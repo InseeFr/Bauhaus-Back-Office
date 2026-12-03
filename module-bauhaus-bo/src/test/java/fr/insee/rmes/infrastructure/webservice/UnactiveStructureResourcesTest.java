@@ -48,7 +48,7 @@ class UnactiveModulesTest {
     SeriesResources seriesResources;
 
     @Test
-    void shouldReturnAnErrorIfTheClassificationsModuleIsNotActive() {
+    void should_return_an_error_if_the_classifications_module_is_not_active() {
         Assertions.assertNull(classificationsResources);
     }
 

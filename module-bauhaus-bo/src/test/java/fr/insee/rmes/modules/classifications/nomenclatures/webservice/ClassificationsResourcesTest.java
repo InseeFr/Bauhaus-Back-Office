@@ -1,271 +1,102 @@
 package fr.insee.rmes.modules.classifications.nomenclatures.webservice;
 
-import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.AppSpringBootTest;
-import fr.insee.rmes.bauhaus_services.classifications.ClassificationsService;
-import fr.insee.rmes.bauhaus_services.classifications.item.ClassificationItemService;
-import fr.insee.rmes.domain.exceptions.RmesException;
-import fr.insee.rmes.modules.classifications.families.model.PartialClassificationFamily;
-import fr.insee.rmes.modules.classifications.nomenclatures.model.PartialClassification;
-import fr.insee.rmes.modules.classifications.series.model.PartialClassificationSeries;
-import fr.insee.rmes.modules.commons.configuration.swagger.model.Id;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.exceptions.ClassificationAlreadyPublishedException;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.exceptions.ClassificationNotFoundException;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.PartialClassification;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.PartialClassificationLevel;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.clientside.ClassificationItemsService;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.clientside.ClassificationLevelsService;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.clientside.ClassificationsService;
+import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import java.util.List;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import tools.jackson.databind.json.JsonMapper;
+import org.springframework.test.web.servlet.MockMvc;
 
-@ExtendWith(MockitoExtension.class)
-@AppSpringBootTest
+@WebMvcTest(
+        value = ClassificationsResources.class,
+        excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = LogRequestFilter.class),
+        excludeAutoConfiguration = OAuth2ResourceServerAutoConfiguration.class,
+        properties = "fr.insee.rmes.bauhaus.modules.classifications.enabled=true")
+@AutoConfigureMockMvc(addFilters = false)
 class ClassificationsResourcesTest {
 
     @MockitoBean
     ClassificationsService classificationsService;
 
     @MockitoBean
-    ClassificationItemService classificationItemService;
+    ClassificationLevelsService classificationLevelsService;
 
-    private static final JsonMapper MAPPER = JsonMapper.builder().build();
+    @MockitoBean
+    ClassificationItemsService classificationItemsService;
 
-    private static final String LABELS_BODY = "{\"prefLabelLg1\": \"Libellé\", \"prefLabelLg2\": \"Label\"}";
-
-    final Id id = new Id("mocked Id");
+    @Autowired
+    MockMvc mockMvc;
 
     @Test
-    void shouldReturnFamiliesWithHateoasLinks() throws RmesException {
-        ClassificationsResources classificationsResources = resources();
+    void the_classifications_are_listed_with_a_link_to_each_of_them() throws Exception {
+        when(classificationsService.getClassifications())
+                .thenReturn(List.of(new PartialClassification("naf2025", "NAF 2025", "NAF")));
 
-        PartialClassificationFamily family1 = new PartialClassificationFamily("family-1", "Family 1");
-        PartialClassificationFamily family2 = new PartialClassificationFamily("family-2", "Family 2");
-        List<PartialClassificationFamily> families = List.of(family1, family2);
-
-        when(classificationsService.getFamilies()).thenReturn(families);
-
-        var response = classificationsResources.getFamilies();
-
-        assertOkWithTwoItems(response);
+        mockMvc.perform(get("/classifications"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("naf2025"))
+                .andExpect(jsonPath("$[0].altLabels").value("NAF"))
+                .andExpect(jsonPath("$[0]._links.self.href")
+                        .value("http://localhost/classifications/classification/naf2025"));
     }
 
     @Test
-    void shouldReturnSeriesWithHateoasLinks() throws RmesException {
-        ClassificationsResources classificationsResources = resources();
+    void the_absent_values_of_a_level_are_left_out() throws Exception {
+        when(classificationLevelsService.getLevels("naf2025"))
+                .thenReturn(List.of(new PartialClassificationLevel("section", "Section", null)));
 
-        PartialClassificationSeries series1 = new PartialClassificationSeries("series-1", "Series 1", "altLabels");
-        PartialClassificationSeries series2 = new PartialClassificationSeries("series-2", "Series 2", "altLabels");
-        List<PartialClassificationSeries> series = List.of(series1, series2);
-
-        when(classificationsService.getSeries()).thenReturn(series);
-
-        var response = classificationsResources.getSeries();
-
-        assertOkWithTwoItems(response);
+        mockMvc.perform(get("/classifications/classification/{id}/levels", "naf2025"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[{\"id\":\"section\",\"labelLg1\":\"Section\"}]", true));
     }
 
     @Test
-    void shouldReturnClassificationsWithHateoasLinks() throws RmesException {
-        ClassificationsResources classificationsResources = resources();
+    void publishing_an_unknown_classification_answers_not_found() throws Exception {
+        doThrow(new ClassificationNotFoundException("naf2025"))
+                .when(classificationsService)
+                .publishClassification("naf2025");
 
-        PartialClassification classification1 = new PartialClassification("class-1", "Classification 1", "altLabels");
-        PartialClassification classification2 = new PartialClassification("class-2", "Classification 2", "altLabels");
-        List<PartialClassification> classifications = List.of(classification1, classification2);
-
-        when(classificationsService.getClassifications()).thenReturn(classifications);
-
-        var response = classificationsResources.getClassifications();
-
-        assertOkWithTwoItems(response);
+        mockMvc.perform(put("/classifications/classification/{id}/validate", "naf2025"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("1141"));
     }
 
     @Test
-    void shouldReturnResponseWhenGetFamily() throws RmesException {
-        ClassificationsResources classificationsResources = resources();
-        when(classificationsService.getFamily(id.identifier())).thenReturn("mocked result");
-        String actual = classificationsResources.getFamily(id.identifier()).toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
+    void publishing_an_already_published_classification_answers_bad_request() throws Exception {
+        doThrow(new ClassificationAlreadyPublishedException("naf2025"))
+                .when(classificationsService)
+                .publishClassification("naf2025");
+
+        mockMvc.perform(put("/classifications/classification/{id}/validate", "naf2025"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("1301"))
+                .andExpect(jsonPath("$.message").value("This classification is already published"));
     }
 
     @Test
-    void shouldReturnResponseWhenGetFamilyMembers() throws RmesException {
-        ClassificationsResources classificationsResources = resources();
-        when(classificationsService.getFamilyMembers(id.identifier())).thenReturn("mocked result");
-        String actual =
-                classificationsResources.getFamilyMembers(id.identifier()).toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenGetOneSeries() throws RmesException {
-        ClassificationsResources classificationsResources = resources();
-        when(classificationsService.getOneSeries(id.identifier())).thenReturn("mocked result");
-        String actual = classificationsResources.getOneSeries(id.identifier()).toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenGetSeriesMembers() throws RmesException {
-        ClassificationsResources classificationsResources = resources();
-        when(classificationsService.getSeriesMembers(id.identifier())).thenReturn("mocked result");
-        String actual =
-                classificationsResources.getSeriesMembers(id.identifier()).toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenGetClassification() throws RmesException {
-        ClassificationsResources classificationsResources = resources();
-        when(classificationsService.getClassification(id.identifier())).thenReturn("mocked result");
-        String actual =
-                classificationsResources.getClassification(id.identifier()).toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenUpdateClassification() throws RmesException {
-        ClassificationRequest classification = MAPPER.readValue(LABELS_BODY, ClassificationRequest.class);
-        doNothing().when(classificationsService).updateClassification(id.identifier(), classification.toLegacyJson());
-        ClassificationsResources classificationsResources = resources();
-        String actual = classificationsResources
-                .updateClassification(id, classification)
-                .toString();
-        Assertions.assertEquals("<200 OK OK,Id[identifier=mocked Id],[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenPublishClassification() throws RmesException {
-        doNothing().when(classificationsService).setClassificationValidation(id.identifier());
-        ClassificationsResources classificationsResources = resources();
-        String actual = classificationsResources.publishClassification(id).toString();
-        Assertions.assertEquals("<200 OK OK,Id[identifier=mocked Id],[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenGetClassificationItems() throws RmesException {
-        when(classificationItemService.getClassificationItems(id.identifier())).thenReturn("mocked result");
-        ClassificationsResources classificationsResources = resources();
-        String actual =
-                classificationsResources.getClassificationItems(id.identifier()).toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenGetClassificationLevels() throws RmesException {
-        when(classificationsService.getClassificationLevels(id.identifier())).thenReturn("mocked result");
-        ClassificationsResources classificationsResources = resources();
-        String actual = classificationsResources
-                .getClassificationLevels(id.identifier())
-                .toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenGetClassificationLevel() throws RmesException {
-        when(classificationsService.getClassificationLevel(id.identifier(), "mocked Level"))
-                .thenReturn("mocked result");
-        ClassificationsResources classificationsResources = resources();
-        String actual = classificationsResources
-                .getClassificationLevel(id.identifier(), "mocked Level")
-                .toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenGetClassificationLevelMembers() throws RmesException {
-        when(classificationsService.getClassificationLevelMembers(id.identifier(), "mocked Level"))
-                .thenReturn("mocked result");
-        ClassificationsResources classificationsResources = resources();
-        String actual = classificationsResources
-                .getClassificationLevelMembers(id.identifier(), "mocked Level")
-                .toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenGetClassificationItem() throws RmesException {
-        when(classificationItemService.getClassificationItem(id.identifier(), "mocked item"))
-                .thenReturn("mocked result");
-        ClassificationsResources classificationsResources = resources();
-        String actual = classificationsResources
-                .getClassificationItem(id.identifier(), "mocked item")
-                .toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenUpdateClassificationItem() throws RmesException {
-        ClassificationItemRequest item = MAPPER.readValue(LABELS_BODY, ClassificationItemRequest.class);
-        doNothing()
-                .when(classificationItemService)
-                .updateClassificationItem(id.identifier(), "mocked item", item.toLegacyJson());
-        ClassificationsResources classificationsResources = resources();
-        String actual = classificationsResources
-                .updateClassificationItem(id.identifier(), "mocked item", item)
-                .toString();
-        Assertions.assertEquals("<200 OK OK,mocked item,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenGetClassificationItemNarrowers() throws RmesException {
-        when(classificationItemService.getClassificationItemNarrowers(id.identifier(), "mocked item"))
-                .thenReturn("mocked result");
-        ClassificationsResources classificationsResources = resources();
-        String actual = classificationsResources
-                .getClassificationItemNarrowers(id.identifier(), "mocked item")
-                .toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenGetCorrespondences() throws RmesException {
-        when(classificationsService.getCorrespondences()).thenReturn("mocked result");
-        ClassificationsResources classificationsResources = resources();
-        String actual = classificationsResources.getCorrespondences().toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenGetCorrespondence() throws RmesException {
-        when(classificationsService.getCorrespondence(id.identifier())).thenReturn("mocked result");
-        ClassificationsResources classificationsResources = resources();
-        String actual =
-                classificationsResources.getCorrespondence(id.identifier()).toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenGetCorrespondenceAssociations() throws RmesException {
-        when(classificationsService.getCorrespondenceAssociations(id.identifier()))
-                .thenReturn("mocked result");
-        ClassificationsResources classificationsResources = resources();
-        String actual = classificationsResources
-                .getCorrespondenceAssociations(id.identifier())
-                .toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    @Test
-    void shouldReturnResponseWhenGetCorrespondenceItem() throws RmesException {
-        when(classificationsService.getCorrespondenceAssociation(id.identifier(), "mocked associationId"))
-                .thenReturn("mocked result");
-        ClassificationsResources classificationsResources = resources();
-        String actual = classificationsResources
-                .getCorrespondenceItem(id.identifier(), "mocked associationId")
-                .toString();
-        Assertions.assertEquals("<200 OK OK,mocked result,[]>", actual);
-    }
-
-    private ClassificationsResources resources() {
-        return new ClassificationsResources(classificationsService, classificationItemService);
-    }
-
-    private static void assertOkWithTwoItems(ResponseEntity<? extends List<?>> response) {
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        Assertions.assertNotNull(response.getBody());
-        Assertions.assertEquals(2, response.getBody().size());
+    void publishing_a_classification_answers_its_identifier() throws Exception {
+        mockMvc.perform(put("/classifications/classification/{id}/validate", "naf2025"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.identifier").value("naf2025"));
     }
 }

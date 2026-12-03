@@ -6,7 +6,7 @@ import fr.insee.rmes.BauhausLanguagesProperties;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.RepositoryInitiator;
 import fr.insee.rmes.graphdb.RepositoryUtils;
-import fr.insee.rmes.persistance.sparql_queries.classifications.ClassificationItemsQueries;
+import fr.insee.rmes.modules.classifications.nomenclatures.infrastructure.graphdb.ClassificationItemsQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.testcontainers.WithGraphDBContainer;
 import org.json.JSONObject;
@@ -29,7 +29,7 @@ class ClassificationItemNotesQueriesIntegrationTest extends WithGraphDBContainer
     }
 
     @Test
-    void itemNotesQuery_returns_the_validity_dates_of_each_language_of_a_note() throws RmesException {
+    void item_notes_query_returns_the_validity_dates_of_each_language_of_a_note() throws RmesException {
         JSONObject notes = repositoryGestion.getResponseAsObject(queries.itemNotesQuery("clsValidity-it", "01", 1));
 
         assertThat(notes.getString("definitionLg1")).isEqualTo("Définition");
@@ -40,7 +40,7 @@ class ClassificationItemNotesQueriesIntegrationTest extends WithGraphDBContainer
     }
 
     @Test
-    void itemNotesQuery_omits_the_validity_dates_of_a_note_that_has_none() throws RmesException {
+    void item_notes_query_omits_the_validity_dates_of_a_note_that_has_none() throws RmesException {
         JSONObject notes = repositoryGestion.getResponseAsObject(queries.itemNotesQuery("clsValidity-it", "01", 1));
 
         assertThat(notes.getString("scopeNoteLg1")).isEqualTo("Note sans dates");

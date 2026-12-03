@@ -7,7 +7,7 @@ import fr.insee.rmes.config.GraphsPropertiesStub;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.RepositoryInitiator;
 import fr.insee.rmes.graphdb.RepositoryUtils;
-import fr.insee.rmes.persistance.sparql_queries.classifications.ClassificationSeriesQueries;
+import fr.insee.rmes.modules.classifications.series.infrastructure.graphdb.ClassificationSeriesQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.testcontainers.WithGraphDBContainer;
 import org.json.JSONArray;
@@ -42,7 +42,7 @@ class ClassificationSeriesQueriesIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void oneSeriesQuery_returns_labels_altlabels_metadata_and_parent_family() throws RmesException {
+    void one_series_query_returns_labels_altlabels_metadata_and_parent_family() throws RmesException {
         JSONObject series = repositoryGestion.getResponseAsObject(queries.oneSeriesQuery(SERIES_ID));
 
         assertThat(series.getString("id")).isEqualTo(SERIES_ID);
@@ -71,14 +71,14 @@ class ClassificationSeriesQueriesIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void oneSeriesQuery_returns_nothing_for_an_unknown_series() throws RmesException {
+    void one_series_query_returns_nothing_for_an_unknown_series() throws RmesException {
         JSONObject series = repositoryGestion.getResponseAsObject(queries.oneSeriesQuery("serInconnue"));
 
         assertThat(series.isEmpty()).isTrue();
     }
 
     @Test
-    void seriesMembersQuery_returns_the_classifications_attached_to_the_series() throws RmesException {
+    void series_members_query_returns_the_classifications_attached_to_the_series() throws RmesException {
         JSONArray result = repositoryGestion.getResponseAsArray(queries.seriesMembersQuery(SERIES_ID));
 
         assertThat(result.length()).isEqualTo(1);
@@ -91,7 +91,7 @@ class ClassificationSeriesQueriesIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void seriesMembersQuery_returns_nothing_for_an_unknown_series() throws RmesException {
+    void series_members_query_returns_nothing_for_an_unknown_series() throws RmesException {
         JSONArray result = repositoryGestion.getResponseAsArray(queries.seriesMembersQuery("serInconnue"));
 
         assertThat(result.length()).isZero();

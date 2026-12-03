@@ -37,7 +37,6 @@ class ValidatedStatusWriteTest {
             "module-bauhaus-bo/src/main/java/fr/insee/rmes/modules/shared_kernel/infrastructure/publication/ValidationStatusListener.java";
 
     private static final Set<String> FROZEN = Set.of(
-            "module-bauhaus-bo/src/main/java/fr/insee/rmes/bauhaus_services/classifications/ClassificationsServiceImpl.java",
             "module-bauhaus-bo/src/main/java/fr/insee/rmes/bauhaus_services/concepts/concepts/LegacyConceptsRepository.java",
             "module-bauhaus-bo/src/main/java/fr/insee/rmes/bauhaus_services/operations/documentations/DocumentationsUtils.java",
             "module-bauhaus-bo/src/main/java/fr/insee/rmes/bauhaus_services/structures/persistence/StructureComponentRepository.java",

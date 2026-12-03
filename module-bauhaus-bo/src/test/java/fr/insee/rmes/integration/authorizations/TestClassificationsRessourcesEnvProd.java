@@ -8,11 +8,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.classifications.ClassificationsService;
-import fr.insee.rmes.bauhaus_services.classifications.item.ClassificationItemService;
 import fr.insee.rmes.config.auth.UserAuthTestConfiguration;
 import fr.insee.rmes.integration.AbstractResourcesEnvProd;
+import fr.insee.rmes.modules.classifications.correspondences.domain.port.clientside.ClassificationCorrespondencesService;
+import fr.insee.rmes.modules.classifications.correspondences.webservice.ClassificationCorrespondencesResources;
+import fr.insee.rmes.modules.classifications.families.domain.port.clientside.ClassificationFamiliesService;
+import fr.insee.rmes.modules.classifications.families.webservice.ClassificationFamiliesResources;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.clientside.ClassificationItemsService;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.clientside.ClassificationLevelsService;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.clientside.ClassificationsService;
 import fr.insee.rmes.modules.classifications.nomenclatures.webservice.ClassificationsResources;
+import fr.insee.rmes.modules.classifications.series.domain.port.clientside.ClassificationSeriesService;
+import fr.insee.rmes.modules.classifications.series.webservice.ClassificationSeriesResources;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;
 import java.util.Arrays;
@@ -32,13 +39,24 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 @WebMvcTest(
-        controllers = ClassificationsResources.class,
+        controllers = {
+            ClassificationsResources.class,
+            ClassificationFamiliesResources.class,
+            ClassificationSeriesResources.class,
+            ClassificationCorrespondencesResources.class
+        },
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = LogRequestFilter.class),
         properties = {
             "fr.insee.rmes.bauhaus.modules.classifications.enabled=true",
             "fr.insee.rmes.bauhaus.extensions=pdf,odt"
         })
-@Import({ClassificationsResources.class, UserAuthTestConfiguration.class})
+@Import({
+    ClassificationsResources.class,
+    ClassificationFamiliesResources.class,
+    ClassificationSeriesResources.class,
+    ClassificationCorrespondencesResources.class,
+    UserAuthTestConfiguration.class
+})
 class TestClassificationsRessourcesEnvProd extends AbstractResourcesEnvProd {
 
     @Configuration
@@ -51,7 +69,19 @@ class TestClassificationsRessourcesEnvProd extends AbstractResourcesEnvProd {
     private ClassificationsService classificationsService;
 
     @MockitoBean
-    private ClassificationItemService classificationItemService;
+    private ClassificationLevelsService classificationLevelsService;
+
+    @MockitoBean
+    private ClassificationItemsService classificationItemsService;
+
+    @MockitoBean
+    private ClassificationFamiliesService classificationFamiliesService;
+
+    @MockitoBean
+    private ClassificationSeriesService classificationSeriesService;
+
+    @MockitoBean
+    private ClassificationCorrespondencesService classificationCorrespondencesService;
 
     static String familyId = "10";
     static String levelId = "12";

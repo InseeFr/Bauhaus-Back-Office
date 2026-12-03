@@ -8,7 +8,7 @@ import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.RepositoryInitiator;
 import fr.insee.rmes.graphdb.RepositoryUtils;
 import fr.insee.rmes.json.JSONUtils;
-import fr.insee.rmes.persistance.sparql_queries.classifications.ClassificationsQueries;
+import fr.insee.rmes.modules.classifications.nomenclatures.infrastructure.graphdb.ClassificationsQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.testcontainers.WithGraphDBContainer;
 import java.util.ArrayList;
@@ -69,7 +69,7 @@ class ClassificationsCrudIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void classificationQuery_returns_the_seeded_classification_with_its_validation_state() throws RmesException {
+    void classification_query_returns_the_seeded_classification_with_its_validation_state() throws RmesException {
         JSONObject result =
                 repositoryGestion.getResponseAsObject(classificationsQueries.classificationQuery(CLASSIF_ID));
 
@@ -81,14 +81,14 @@ class ClassificationsCrudIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void classificationsQuery_lists_the_seeded_classification() throws RmesException {
+    void classifications_query_lists_the_seeded_classification() throws RmesException {
         JSONArray result = repositoryGestion.getResponseAsArray(classificationsQueries.classificationsQuery());
 
         assertThat(valuesOf(result, "id")).contains(CLASSIF_ID);
     }
 
     @Test
-    void classificationItemsQuery_returns_the_seeded_item() throws RmesException {
+    void classification_items_query_returns_the_seeded_item() throws RmesException {
         JSONArray items =
                 repositoryGestion.getResponseAsArray(classificationsQueries.classificationItemsQuery(CLASSIF_ID));
 
@@ -98,7 +98,7 @@ class ClassificationsCrudIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void item_written_via_repositoryGestion_becomes_visible_through_the_items_query() throws RmesException {
+    void item_written_via_repository_gestion_becomes_visible_through_the_items_query() throws RmesException {
         IRI newItem = VF.createIRI("http://rdf.insee.fr/codes/" + CLASSIF_ID + "/02/");
         Model model = new LinkedHashModel();
         model.add(newItem, RDF.TYPE, SKOS.CONCEPT, CODES_GRAPH);

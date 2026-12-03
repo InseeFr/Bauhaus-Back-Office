@@ -1,5 +1,6 @@
 package fr.insee.rmes.modules.classifications.nomenclatures.webservice;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -8,8 +9,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.classifications.ClassificationsService;
-import fr.insee.rmes.bauhaus_services.classifications.item.ClassificationItemService;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.Classification;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.ClassificationItem;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.clientside.ClassificationItemsService;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.clientside.ClassificationLevelsService;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.clientside.ClassificationsService;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -25,6 +30,7 @@ import org.springframework.context.annotation.FilterType;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Contrat du corps des requêtes de modification d'une nomenclature et d'un de ses postes : un corps
@@ -117,13 +123,20 @@ class ClassificationsResourcesValidationTest {
     ClassificationsService classificationsService;
 
     @MockitoBean
-    ClassificationItemService classificationItemService;
+    ClassificationLevelsService classificationLevelsService;
+
+    @MockitoBean
+    ClassificationItemsService classificationItemService;
+
+    private static final JsonMapper MAPPER = JsonMapper.builder()
+            .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(JsonInclude.Include.NON_NULL))
+            .build();
 
     @Autowired
     MockMvc mockMvc;
 
     @Test
-    void putClassification_whenTheBodyIsEmpty_shouldReturnBadRequest() throws Exception {
+    void put_classification_when_the_body_is_empty_should_return_bad_request() throws Exception {
         mockMvc.perform(put("/classifications/classification/{id}", "nafr2")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
@@ -131,11 +144,11 @@ class ClassificationsResourcesValidationTest {
                 .andExpect(jsonPath("$.errors[*].field")
                         .value(Matchers.containsInAnyOrder("prefLabelLg1", "prefLabelLg2")));
 
-        verify(classificationsService, never()).updateClassification(anyString(), anyString());
+        verify(classificationsService, never()).updateClassification(any());
     }
 
     @Test
-    void putClassification_whenALabelIsBlank_shouldReturnBadRequest() throws Exception {
+    void put_classification_when_a_label_is_blank_should_return_bad_request() throws Exception {
         mockMvc.perform(put("/classifications/classification/{id}", "nafr2")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CLASSIFICATION_REQUIRED_FIELDS_BODY.replace(
@@ -143,11 +156,11 @@ class ClassificationsResourcesValidationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field").value(Matchers.contains("prefLabelLg2")));
 
-        verify(classificationsService, never()).updateClassification(anyString(), anyString());
+        verify(classificationsService, never()).updateClassification(any());
     }
 
     @Test
-    void putClassification_whenALinkIsNotAnUrl_shouldReturnBadRequest() throws Exception {
+    void put_classification_when_a_link_is_not_an_url_should_return_bad_request() throws Exception {
         mockMvc.perform(put("/classifications/classification/{id}", "nafr2")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -160,32 +173,32 @@ class ClassificationsResourcesValidationTest {
                 .andExpect(jsonPath("$.errors[*].field")
                         .value(Matchers.containsInAnyOrder("additionalMaterial", "legalMaterial", "homepage")));
 
-        verify(classificationsService, never()).updateClassification(anyString(), anyString());
+        verify(classificationsService, never()).updateClassification(any());
     }
 
     @Test
-    void putClassification_whenALinkIsEmpty_shouldForwardIt() throws Exception {
+    void put_classification_when_a_link_is_empty_should_forward_it() throws Exception {
         // Un lien vidé à l'écran part en chaîne vide : le service ne l'écrit pas.
         mockMvc.perform(put("/classifications/classification/{id}", "nafr2")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CLASSIFICATION_REQUIRED_FIELDS_BODY.replace("{", "{\"homepage\": \"\",")))
                 .andExpect(status().isOk());
 
-        verify(classificationsService).updateClassification(eq("nafr2"), anyString());
+        verify(classificationsService).updateClassification(any());
     }
 
     @Test
-    void putClassification_whenTheBodyIsNotValidJson_shouldReturnBadRequest() throws Exception {
+    void put_classification_when_the_body_is_not_valid_json_should_return_bad_request() throws Exception {
         mockMvc.perform(put("/classifications/classification/{id}", "nafr2")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{not json"))
                 .andExpect(status().isBadRequest());
 
-        verify(classificationsService, never()).updateClassification(anyString(), anyString());
+        verify(classificationsService, never()).updateClassification(any());
     }
 
     @Test
-    void putClassification_whenTheBodyIsComplete_shouldForwardEveryFieldToTheService() throws Exception {
+    void put_classification_when_the_body_is_complete_should_forward_every_field_to_the_service() throws Exception {
         mockMvc.perform(put("/classifications/classification/{id}", "nafr2")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CLASSIFICATION_COMPLETE_BODY))
@@ -193,13 +206,16 @@ class ClassificationsResourcesValidationTest {
 
         // Le service réécrit la nomenclature à partir du corps : un champ omis ici serait effacé en
         // base. validationState en fait partie : il décide entre « Modifiée » et « Provisoire ».
-        ArgumentCaptor<String> forwarded = ArgumentCaptor.forClass(String.class);
-        verify(classificationsService).updateClassification(eq("nafr2"), forwarded.capture());
-        JSONAssert.assertEquals(CLASSIFICATION_COMPLETE_BODY, forwarded.getValue(), JSONCompareMode.STRICT);
+        ArgumentCaptor<Classification> forwarded = ArgumentCaptor.forClass(Classification.class);
+        verify(classificationsService).updateClassification(forwarded.capture());
+        JSONAssert.assertEquals(
+                withId(CLASSIFICATION_COMPLETE_BODY, "nafr2"),
+                MAPPER.writeValueAsString(forwarded.getValue()),
+                JSONCompareMode.STRICT);
     }
 
     @Test
-    void putClassification_shouldForwardOnlyTheFieldsTheServiceWrites() throws Exception {
+    void put_classification_should_forward_only_the_fields_the_service_writes() throws Exception {
         // Le front renvoie la nomenclature telle qu'il l'a lue (identifiant, dates, libellés des
         // nomenclatures liées...) : rien de cela n'est écrit. L'identifiant vient du chemin.
         mockMvc.perform(put("/classifications/classification/{id}", "nafr2")
@@ -209,13 +225,16 @@ class ClassificationsResourcesValidationTest {
                                  "seriesLg1": "NAF", "idBeforeLg1": "NAF rév. 1",""")))
                 .andExpect(status().isOk());
 
-        ArgumentCaptor<String> forwarded = ArgumentCaptor.forClass(String.class);
-        verify(classificationsService).updateClassification(eq("nafr2"), forwarded.capture());
-        JSONAssert.assertEquals(CLASSIFICATION_REQUIRED_FIELDS_BODY, forwarded.getValue(), JSONCompareMode.STRICT);
+        ArgumentCaptor<Classification> forwarded = ArgumentCaptor.forClass(Classification.class);
+        verify(classificationsService).updateClassification(forwarded.capture());
+        JSONAssert.assertEquals(
+                withId(CLASSIFICATION_REQUIRED_FIELDS_BODY, "nafr2"),
+                MAPPER.writeValueAsString(forwarded.getValue()),
+                JSONCompareMode.STRICT);
     }
 
     @Test
-    void putClassificationItem_whenTheBodyIsEmpty_shouldReturnBadRequest() throws Exception {
+    void put_classification_item_when_the_body_is_empty_should_return_bad_request() throws Exception {
         mockMvc.perform(put("/classifications/classification/{id}/item/{itemId}", "nafr2", "01.11Z")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
@@ -223,22 +242,22 @@ class ClassificationsResourcesValidationTest {
                 .andExpect(jsonPath("$.errors[*].field")
                         .value(Matchers.containsInAnyOrder("prefLabelLg1", "prefLabelLg2")));
 
-        verify(classificationItemService, never()).updateClassificationItem(anyString(), anyString(), anyString());
+        verify(classificationItemService, never()).updateItem(anyString(), any());
     }
 
     @Test
-    void putClassificationItem_whenALabelIsBlank_shouldReturnBadRequest() throws Exception {
+    void put_classification_item_when_a_label_is_blank_should_return_bad_request() throws Exception {
         mockMvc.perform(put("/classifications/classification/{id}/item/{itemId}", "nafr2", "01.11Z")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ITEM_REQUIRED_FIELDS_BODY.replace("\"Culture de céréales\"", "\"\"")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field").value(Matchers.contains("prefLabelLg1")));
 
-        verify(classificationItemService, never()).updateClassificationItem(anyString(), anyString(), anyString());
+        verify(classificationItemService, never()).updateItem(anyString(), any());
     }
 
     @Test
-    void putClassificationItem_whenAShortLabelHasNoIri_shouldReturnBadRequest() throws Exception {
+    void put_classification_item_when_a_short_label_has_no_iri_should_return_bad_request() throws Exception {
         mockMvc.perform(put("/classifications/classification/{id}/item/{itemId}", "nafr2", "01.11Z")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ITEM_REQUIRED_FIELDS_BODY.replace(
@@ -246,23 +265,27 @@ class ClassificationsResourcesValidationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field").value(Matchers.contains("altLabels[0].shortLabelUri")));
 
-        verify(classificationItemService, never()).updateClassificationItem(anyString(), anyString(), anyString());
+        verify(classificationItemService, never()).updateItem(anyString(), any());
     }
 
     @Test
-    void putClassificationItem_whenTheBodyIsComplete_shouldForwardEveryFieldToTheService() throws Exception {
+    void put_classification_item_when_the_body_is_complete_should_forward_every_field_to_the_service()
+            throws Exception {
         mockMvc.perform(put("/classifications/classification/{id}/item/{itemId}", "nafr2", "01.11Z")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ITEM_COMPLETE_BODY))
                 .andExpect(status().isOk());
 
-        ArgumentCaptor<String> forwarded = ArgumentCaptor.forClass(String.class);
-        verify(classificationItemService).updateClassificationItem(eq("nafr2"), eq("01.11Z"), forwarded.capture());
-        JSONAssert.assertEquals(ITEM_COMPLETE_BODY, forwarded.getValue(), JSONCompareMode.STRICT);
+        ArgumentCaptor<ClassificationItem> forwarded = ArgumentCaptor.forClass(ClassificationItem.class);
+        verify(classificationItemService).updateItem(eq("nafr2"), forwarded.capture());
+        JSONAssert.assertEquals(
+                withId(ITEM_COMPLETE_BODY, "01.11Z"),
+                MAPPER.writeValueAsString(forwarded.getValue()),
+                JSONCompareMode.STRICT);
     }
 
     @Test
-    void putClassificationItem_shouldForwardOnlyTheFieldsTheServiceWrites() throws Exception {
+    void put_classification_item_should_forward_only_the_fields_the_service_writes() throws Exception {
         // Le front renvoie le poste tel qu'il l'a lu : identifiant, poste parent, postes enfants et
         // statut de publication (recalculé par le service à partir de l'état en base) ne sont pas
         // écrits. L'identifiant vient du chemin.
@@ -273,8 +296,15 @@ class ClassificationsResourcesValidationTest {
                                  "narrowers": [{"id": "01.11Za"}], "validationState": "Validated",""")))
                 .andExpect(status().isOk());
 
-        ArgumentCaptor<String> forwarded = ArgumentCaptor.forClass(String.class);
-        verify(classificationItemService).updateClassificationItem(eq("nafr2"), eq("01.11Z"), forwarded.capture());
-        JSONAssert.assertEquals(ITEM_REQUIRED_FIELDS_BODY, forwarded.getValue(), JSONCompareMode.STRICT);
+        ArgumentCaptor<ClassificationItem> forwarded = ArgumentCaptor.forClass(ClassificationItem.class);
+        verify(classificationItemService).updateItem(eq("nafr2"), forwarded.capture());
+        JSONAssert.assertEquals(
+                withId(ITEM_REQUIRED_FIELDS_BODY, "01.11Z"),
+                MAPPER.writeValueAsString(forwarded.getValue()),
+                JSONCompareMode.STRICT);
+    }
+
+    private static String withId(String body, String id) {
+        return body.replaceFirst("\\{", "{\"id\": \"" + id + "\", ");
     }
 }
