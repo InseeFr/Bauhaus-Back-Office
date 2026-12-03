@@ -822,6 +822,96 @@ class DDIRepositoryImplTest {
     }
 
     @Test
+    void shouldNotReferenceThePhysicalInstanceTwiceWhenTheStudyUnitAlreadyReferencesIt() {
+        String instanceId = "pi-already-attached";
+        String agencyId = "fr.insee";
+        String studyUnitId = "su-target";
+        String studyUnitType = "30ea0200-7121-4f01-8d21-a931a182b86d";
+        stubPatchablePhysicalInstance(agencyId, instanceId);
+
+        String studyUnitXml = "<Fragment xmlns:r=\"ddi:reusable:3_3\" xmlns=\"ddi:instance:3_3\">"
+                + "<StudyUnit xmlns=\"ddi:studyunit:3_3\" isUniversallyUnique=\"true\">"
+                + "<r:PhysicalInstanceReference><r:Agency>" + agencyId + "</r:Agency><r:ID>" + instanceId
+                + "</r:ID><r:Version>1</r:Version><r:TypeOfObject>PhysicalInstance</r:TypeOfObject>"
+                + "</r:PhysicalInstanceReference>"
+                + "</StudyUnit></Fragment>";
+        when(colecticaClient.getItem(anyString(), anyString(), any()))
+                .thenReturn(new ColecticaItemResponse(
+                        studyUnitType,
+                        agencyId,
+                        2,
+                        studyUnitId,
+                        studyUnitXml,
+                        "2025-01-01T00:00:00",
+                        null,
+                        false,
+                        false,
+                        false,
+                        null));
+        when(instanceConfiguration.itemTypes())
+                .thenReturn(ColecticaTestItemTypes.configuredWith(Map.of("StudyUnit", studyUnitType)));
+        when(colecticaClient.createOrUpdateItems(any())).thenReturn("{}");
+
+        ddiRepository.updatePhysicalInstance(
+                agencyId,
+                instanceId,
+                new UpdatePhysicalInstanceRequest("PI", "DR", "LR", studyUnitId, agencyId, "group-1", agencyId));
+
+        ArgumentCaptor<ColecticaCreateItemRequest> bodyCaptor =
+                ArgumentCaptor.forClass(ColecticaCreateItemRequest.class);
+        verify(colecticaClient).createOrUpdateItems(bodyCaptor.capture());
+        List<Long> referencesPerSentStudyUnit = bodyCaptor.getValue().items().stream()
+                .filter(item -> studyUnitType.equals(item.itemType()))
+                .map(item -> Pattern.compile("<r:ID>" + instanceId + "</r:ID>")
+                        .matcher(item.item())
+                        .results()
+                        .count())
+                .toList();
+        assertThat(referencesPerSentStudyUnit).allMatch(count -> count <= 1);
+    }
+
+    private void stubPatchablePhysicalInstance(String agencyId, String instanceId) {
+        stubPhysicalInstanceSet(new ColecticaSetItem[] {
+            new ColecticaSetItem(instanceId, 1, agencyId), new ColecticaSetItem("dr-123", 1, agencyId)
+        });
+        Ddi4PhysicalInstance physicalInstance = new Ddi4PhysicalInstance(
+                Ddi4PhysicalInstance.TYPE_NAME,
+                CogsDate.ofDateTime("2025-01-01T00:00:00"),
+                "urn:ddi:fr.insee:" + instanceId + ":1",
+                agencyId,
+                instanceId,
+                "1",
+                null,
+                new Citation(LangStrings.of("fr-FR", "Old Label")),
+                List.of(Reference.of(agencyId, "dr-123", "1", "DataRelationship")));
+        when(ddi3ToDdi4Converter.convertDdi3ToDdi4(any(Ddi3Response.class), eq("ddi:4.0")))
+                .thenReturn(new Ddi4Response(
+                        "ddi:4.0",
+                        List.of(Reference.of(agencyId, instanceId, "1", "PhysicalInstance")),
+                        List.of(physicalInstance),
+                        List.of(),
+                        List.of(),
+                        List.of(),
+                        List.of(),
+                        null));
+        when(ddi4ToDdi3Converter.convertDdi4ToDdi3(any()))
+                .thenReturn(new Ddi3Response(
+                        null,
+                        List.of(new Ddi3Response.Ddi3Item(
+                                "a51e85bb-6259-4488-8df2-f08cb43485f8",
+                                agencyId,
+                                "1",
+                                instanceId,
+                                "<PhysicalInstance>PI</PhysicalInstance>",
+                                "2025-01-01T00:00:00",
+                                null,
+                                false,
+                                false,
+                                false,
+                                "DDI"))));
+    }
+
+    @Test
     void getPhysicalInstanceCodeLists_keepsOnlyCodeListAndCategoryItems() {
         // L'endpoint /codeslists doit fonctionner sans repasser par getPhysicalInstance
         // (qui n'inclut plus les CodeList). On filtre côté repo pour ne convertir que

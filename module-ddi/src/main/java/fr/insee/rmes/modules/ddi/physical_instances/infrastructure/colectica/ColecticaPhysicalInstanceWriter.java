@@ -655,12 +655,14 @@ class ColecticaPhysicalInstanceWriter {
                 throw new RuntimeException("No StudyUnit element found in XML for id=" + studyUnitId);
             }
 
-            Element piRef = doc.createElementNS(REUSABLE_NS, "r:PhysicalInstanceReference");
-            appendTextElement(doc, piRef, "r:Agency", physicalInstanceAgency);
-            appendTextElement(doc, piRef, "r:ID", physicalInstanceId);
-            appendTextElement(doc, piRef, "r:Version", "1");
-            appendTextElement(doc, piRef, "r:TypeOfObject", PHYSICAL_INSTANCE);
-            studyUnitNodes.item(0).appendChild(piRef);
+            if (!referencesPhysicalInstance(doc, physicalInstanceAgency, physicalInstanceId)) {
+                Element piRef = doc.createElementNS(REUSABLE_NS, "r:PhysicalInstanceReference");
+                appendTextElement(doc, piRef, "r:Agency", physicalInstanceAgency);
+                appendTextElement(doc, piRef, "r:ID", physicalInstanceId);
+                appendTextElement(doc, piRef, "r:Version", "1");
+                appendTextElement(doc, piRef, "r:TypeOfObject", PHYSICAL_INSTANCE);
+                studyUnitNodes.item(0).appendChild(piRef);
+            }
 
             return new ColecticaItemResponse(
                     instanceConfiguration.itemTypes().get(STUDY_UNIT),
@@ -679,6 +681,24 @@ class ColecticaPhysicalInstanceWriter {
         } catch (Exception e) {
             throw new RuntimeException("Failed to add PhysicalInstanceReference to StudyUnit id=" + studyUnitId, e);
         }
+    }
+
+    private static boolean referencesPhysicalInstance(Document doc, String agency, String id) {
+        NodeList references = doc.getElementsByTagNameNS(REUSABLE_NS, "PhysicalInstanceReference");
+        for (int i = 0; i < references.getLength(); i++) {
+            Element reference = (Element) references.item(i);
+            if (id.equals(childText(reference, "ID")) && agency.equals(childText(reference, "Agency"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String childText(Element parent, String localName) {
+        NodeList children = parent.getElementsByTagNameNS(REUSABLE_NS, localName);
+        return children.getLength() == 0
+                ? null
+                : children.item(0).getTextContent().trim();
     }
 
     private static void appendTextElement(Document doc, Element parent, String qualifiedName, String text) {
