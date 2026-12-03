@@ -557,6 +557,43 @@ class Ddi4ToLifecycle33Test {
     }
 
     @Test
+    void shouldWriteCodeLevelNumber() {
+        Ddi4CodeList cl = new Ddi4CodeList(
+                Ddi4CodeList.TYPE_NAME,
+                CogsDate.ofDateTime("2025-12-23T09:52:06.355Z"),
+                "urn:ddi:fr.insee:cl-id:1",
+                "fr.insee",
+                "cl-id",
+                "1",
+                LangStrings.of("fr-FR", "NUTS"),
+                null,
+                List.of(new Code(
+                        Code.TYPE_NAME,
+                        "urn:ddi:fr.insee:code-at:1",
+                        "fr.insee",
+                        "code-at",
+                        "1",
+                        Reference.of("fr.insee", "cat-at", "1", "Category"),
+                        ValueType.of("AT"),
+                        List.of(new Code(
+                                Code.TYPE_NAME,
+                                "urn:ddi:fr.insee:code-at2:1",
+                                "fr.insee",
+                                "code-at2",
+                                "1",
+                                Reference.of("fr.insee", "cat-at2", "1", "Category"),
+                                ValueType.of("AT2"),
+                                null,
+                                2)),
+                        1)));
+
+        var at = converter.toCodeList(cl).getFragment().getCodeList().getCodeArray(0);
+
+        Assertions.assertThat(at.getLevelNumber()).isEqualTo(BigInteger.ONE);
+        Assertions.assertThat(at.getCodeArray(0).getLevelNumber()).isEqualTo(BigInteger.TWO);
+    }
+
+    @Test
     void shouldBuildCodeListSchemeWithCodeListReferences() {
         Ddi4CodeListScheme scheme = new Ddi4CodeListScheme(
                 Ddi4CodeListScheme.TYPE_NAME,

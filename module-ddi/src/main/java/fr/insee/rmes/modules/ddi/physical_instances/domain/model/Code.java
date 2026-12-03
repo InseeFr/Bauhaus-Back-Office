@@ -13,7 +13,20 @@ public record Code(
         @JsonProperty("Version") String version,
         @JsonProperty("CategoryReference") Reference categoryReference,
         @JsonProperty("Value") ValueType value,
-        @JsonProperty("Code") List<Code> code) {
+        @JsonProperty("Code") List<Code> code,
+        @JsonProperty("LevelNumber") Integer levelNumber) {
 
     public static final String TYPE_NAME = "CodeType";
+
+    public Code(
+            String type,
+            String urn,
+            String agency,
+            String id,
+            String version,
+            Reference categoryReference,
+            ValueType value,
+            List<Code> code) {
+        this(type, urn, agency, id, version, categoryReference, value, code, null);
+    }
 }

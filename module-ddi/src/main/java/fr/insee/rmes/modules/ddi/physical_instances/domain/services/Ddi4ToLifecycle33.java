@@ -289,6 +289,10 @@ public class Ddi4ToLifecycle33 {
         codeType.addNewID().setStringValue(code.id());
         codeType.addVersion(code.version());
 
+        if (code.levelNumber() != null) {
+            codeType.setLevelNumber(BigInteger.valueOf(code.levelNumber()));
+        }
+
         if (code.categoryReference() != null) {
             populateReference(codeType.addNewCategoryReference(), code.categoryReference());
         }

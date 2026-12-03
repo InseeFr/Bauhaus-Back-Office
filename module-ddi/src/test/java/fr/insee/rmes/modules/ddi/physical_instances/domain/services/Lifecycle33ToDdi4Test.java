@@ -390,6 +390,33 @@ class Lifecycle33ToDdi4Test {
         assertThat(cl.code().get(0).value().stringValue()).isEqualTo("01");
     }
 
+    @Test
+    void shouldParseCodeLevelNumber() throws XmlException {
+        FragmentDocument doc = logicalProductItem("CodeList", "cl-id", """
+                <Code isUniversallyUnique="true" levelNumber="1">
+                    <r:URN>urn:ddi:fr.insee:code-at:1</r:URN>
+                    <r:Agency>fr.insee</r:Agency><r:ID>code-at</r:ID><r:Version>1</r:Version>
+                    <r:Value>AT</r:Value>
+                    <Code isUniversallyUnique="true" levelNumber="2">
+                        <r:URN>urn:ddi:fr.insee:code-at2:1</r:URN>
+                        <r:Agency>fr.insee</r:Agency><r:ID>code-at2</r:ID><r:Version>1</r:Version>
+                        <r:Value>AT2</r:Value>
+                    </Code>
+                </Code>
+                <Code isUniversallyUnique="true">
+                    <r:URN>urn:ddi:fr.insee:code-be:1</r:URN>
+                    <r:Agency>fr.insee</r:Agency><r:ID>code-be</r:ID><r:Version>1</r:Version>
+                    <r:Value>BE</r:Value>
+                </Code>
+                """);
+
+        Ddi4CodeList cl = converter.toCodeList(doc);
+
+        assertThat(cl.code().get(0).levelNumber()).isEqualTo(1);
+        assertThat(cl.code().get(0).code().get(0).levelNumber()).isEqualTo(2);
+        assertThat(cl.code().get(1).levelNumber()).isNull();
+    }
+
     /**
      * L'URN est facultative en DDI 3.3 quand agence/id/version sont présents : l'init des listes
      * volumineuses l'omet sur les codes pour rester sous la limite de taille de Colectica.

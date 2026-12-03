@@ -196,7 +196,8 @@ public class Lifecycle33ToDdi4 {
                 version,
                 readReference(c.getCategoryReference()),
                 c.getValue() != null ? ValueType.of(c.getValue().getStringValue()) : null,
-                children.isEmpty() ? null : children);
+                children.isEmpty() ? null : children,
+                c.getLevelNumber() != null ? c.getLevelNumber().intValue() : null);
     }
 
     public Ddi4CodeListScheme toCodeListScheme(FragmentDocument doc) {
