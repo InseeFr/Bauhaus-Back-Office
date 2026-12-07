@@ -162,6 +162,9 @@ public class GraphDbStampChecker implements StampChecker {
                         case OPERATION_FAMILY ->
                             contributorsQueries.getContributors(
                                     graphs.operationsGraph(), iriFactory.objectIri(ObjectType.FAMILY, id));
+                        case OPERATION_SERIES_GROUP ->
+                            contributorsQueries.getContributors(
+                                    graphs.operationsGraph(), iriFactory.objectIri(ObjectType.SERIES_GROUP, id));
                         case STRUCTURE_STRUCTURE ->
                             contributorsQueries.getContributors(
                                     graphs.structuresGraph(), iriFactory.objectIri(ObjectType.STRUCTURE, id));

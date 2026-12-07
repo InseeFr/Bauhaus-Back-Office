@@ -4,6 +4,7 @@ import static fr.insee.rmes.PropertiesKeys.CONCEPTS_BASE_URI;
 import static fr.insee.rmes.PropertiesKeys.OPERATIONS_BASE_URI;
 import static fr.insee.rmes.PropertiesKeys.OP_FAMILIES_BASE_URI;
 import static fr.insee.rmes.PropertiesKeys.OP_SERIES_BASE_URI;
+import static fr.insee.rmes.PropertiesKeys.OP_SERIES_GROUPS_BASE_URI;
 import static fr.insee.rmes.PropertiesKeys.PRODUCTS_BASE_URI;
 import static fr.insee.rmes.PropertiesKeys.STRUCTURES_BASE_URI;
 import static fr.insee.rmes.PropertiesKeys.STRUCTURES_COMPONENTS_BASE_URI;
@@ -100,6 +101,7 @@ class GraphDbStampCheckerTest {
                 case CONCEPTS_BASE_URI -> Optional.of("concepts/definition");
                 case OP_FAMILIES_BASE_URI -> Optional.of("operations/famille");
                 case OP_SERIES_BASE_URI -> Optional.of("operations/serie");
+                case OP_SERIES_GROUPS_BASE_URI -> Optional.of("operations/groupe");
                 case OPERATIONS_BASE_URI -> Optional.of("operations/operation");
                 case PRODUCTS_BASE_URI -> Optional.of("produits/indicateur");
                 case STRUCTURES_BASE_URI -> Optional.of("structures/structure");
@@ -305,6 +307,18 @@ class GraphDbStampCheckerTest {
         givenContributorsOf(GraphsPropertiesStub.stub().operationsGraph(), familyIri.toString(), "DG75-L201");
 
         assertThat(checker.getContributorsStamps(RBAC.Module.OPERATION_FAMILY, "s1"))
+                .containsExactly("DG75-L201");
+    }
+
+    @Test
+    void get_contributors_stamps_of_a_series_group_reads_its_dc_contributor_in_the_operations_graph()
+            throws StampFetchException, UnsupportedModuleException, RmesException {
+        givenContributorsOf(
+                GraphsPropertiesStub.stub().operationsGraph(),
+                "http://bauhaus/operations/groupe/enquetes-menages",
+                "DG75-L201");
+
+        assertThat(checker.getContributorsStamps(RBAC.Module.OPERATION_SERIES_GROUP, "enquetes-menages"))
                 .containsExactly("DG75-L201");
     }
 

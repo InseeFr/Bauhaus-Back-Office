@@ -22,6 +22,8 @@ public record PropertiesKeys() {
 
     public static final String OP_SERIES_BASE_URI = "fr.insee.rmes.bauhaus.operations.series.baseURI";
 
+    public static final String OP_SERIES_GROUPS_BASE_URI = "fr.insee.rmes.bauhaus.operations.seriesGroups.baseURI";
+
     public static final String PRODUCTS_BASE_URI = "fr.insee.rmes.bauhaus.products.baseURI";
 
     public static final String DOCUMENTATIONS_BASE_URI = "fr.insee.rmes.bauhaus.documentations.baseURI";

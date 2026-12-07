@@ -17,6 +17,7 @@ import org.eclipse.rdf4j.model.IRI;
 import org.eclipse.rdf4j.model.vocabulary.DCAT;
 import org.eclipse.rdf4j.model.vocabulary.FOAF;
 import org.eclipse.rdf4j.model.vocabulary.ORG;
+import org.eclipse.rdf4j.model.vocabulary.RDF;
 import org.eclipse.rdf4j.model.vocabulary.SKOS;
 
 public enum ObjectType {
@@ -24,6 +25,7 @@ public enum ObjectType {
     COLLECTION(Constants.COLLECTION, SKOS.COLLECTION, COLLECTIONS_BASE_URI, identity()),
     FAMILY(Constants.FAMILY, INSEE.FAMILY, OP_FAMILIES_BASE_URI, identity()),
     SERIES("series", INSEE.SERIES, OP_SERIES_BASE_URI, identity()),
+    SERIES_GROUP("seriesGroup", RDF.BAG, OP_SERIES_GROUPS_BASE_URI, identity()),
     OPERATION("operation", INSEE.OPERATION, OPERATIONS_BASE_URI, identity()),
     INDICATOR("indicator", INSEE.INDICATOR, PRODUCTS_BASE_URI, identity()),
     DOCUMENTATION("documentation", SDMX_MM.METADATA_REPORT, DOCUMENTATIONS_BASE_URI, identity()),
