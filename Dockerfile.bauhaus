@@ -1,4 +1,4 @@
-FROM eclipse-temurin:25-jdk-jammy AS builder
+FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS builder
 
 WORKDIR /opt/app
 
@@ -20,7 +20,7 @@ RUN ./mvnw -T 1C clean install -Dmaven.test.skip=true --no-transfer-progress --b
 RUN cp module-bauhaus-bo/target/module-bauhaus-bo-*.jar bauhaus.jar \
  && java -Djarmode=tools -jar bauhaus.jar extract --layers --destination extracted
 
-FROM eclipse-temurin:25-jre-jammy
+FROM eclipse-temurin:25.0.5.1_2-jre-noble
 
 # Changer la version impose de changer l'empreinte : celle publiée par Maven Central à côté du
 # jar (même URL suffixée de .sha256). Un fichier altéré ou une empreinte périmée fait échouer
