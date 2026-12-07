@@ -15,8 +15,10 @@ import java.io.Reader;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -35,6 +37,7 @@ class ArchUnitStoreTest {
 
     private static final Path STORE = Path.of("archunit_store");
     private static final String STORED_RULES_FILE = "stored.rules";
+    private static final String CEILINGS_FILE = "ceilings.properties";
 
     @Test
     void store_should_not_contain_obsolete_rules() {
@@ -58,6 +61,7 @@ class ArchUnitStoreTest {
         try (Stream<Path> files = Files.list(STORE)) {
             orphans = files.map(file -> file.getFileName().toString())
                     .filter(name -> !STORED_RULES_FILE.equals(name))
+                    .filter(name -> !CEILINGS_FILE.equals(name))
                     .filter(name -> !referencedFiles.contains(name))
                     .collect(Collectors.toCollection(TreeSet::new));
         }
@@ -69,13 +73,55 @@ class ArchUnitStoreTest {
                 .isEmpty();
     }
 
+    @Test
+    void violation_files_should_not_exceed_their_ceiling() throws IOException {
+        Properties ceilings = loadProperties(STORE.resolve(CEILINGS_FILE));
+
+        Map<String, String> exceeded = new TreeMap<>();
+        try (Stream<Path> files = Files.list(STORE)) {
+            for (Path file : files.toList()) {
+                String name = file.getFileName().toString();
+                if (STORED_RULES_FILE.equals(name) || CEILINGS_FILE.equals(name)) {
+                    continue;
+                }
+                long violations = countViolations(file);
+                int ceiling = ceilingOf(ceilings, name);
+                if (violations > ceiling) {
+                    exceeded.put(name, violations + " > " + ceiling);
+                }
+            }
+        }
+
+        assertThat(exceeded).describedAs("""
+                        Ces fichiers de violations dépassent leur plafond déclaré dans %s/%s \
+                        (absent = 0) : la dette gelée a augmenté. Corriger les nouvelles violations, \
+                        ou relever explicitement le plafond.""", STORE, CEILINGS_FILE).isEmpty();
+    }
+
+    private static long countViolations(Path violationFile) throws IOException {
+        try (Stream<String> lines = Files.lines(violationFile)) {
+            return lines.filter(line -> !line.isBlank()).count();
+        }
+    }
+
+    private static int ceilingOf(Properties ceilings, String violationFileName) {
+        return ceilings.stringPropertyNames().stream()
+                .filter(violationFileName::startsWith)
+                .map(prefix -> Integer.parseInt(ceilings.getProperty(prefix).trim()))
+                .findFirst()
+                .orElse(0);
+    }
+
     private static Properties storedRules() {
-        Path storedRulesPath = STORE.resolve(STORED_RULES_FILE);
+        return loadProperties(STORE.resolve(STORED_RULES_FILE));
+    }
+
+    private static Properties loadProperties(Path path) {
         Properties properties = new Properties();
-        try (Reader reader = Files.newBufferedReader(storedRulesPath)) {
+        try (Reader reader = Files.newBufferedReader(path)) {
             properties.load(reader);
         } catch (IOException e) {
-            throw new IllegalStateException("Impossible de lire " + storedRulesPath, e);
+            throw new IllegalStateException("Impossible de lire " + path, e);
         }
         return properties;
     }
