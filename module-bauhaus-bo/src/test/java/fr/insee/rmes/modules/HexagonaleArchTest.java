@@ -1,6 +1,8 @@
 package fr.insee.rmes.modules;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.codeUnits;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.base.DescribedPredicate;
@@ -13,6 +15,7 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.library.freeze.FreezingArchRule;
+import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.commons.hexagonal.ClientSidePort;
 import fr.insee.rmes.modules.commons.hexagonal.ServerSideAdaptor;
 import fr.insee.rmes.modules.commons.hexagonal.ServerSidePort;
@@ -198,4 +201,13 @@ public class HexagonaleArchTest {
             .should()
             .beInterfaces()
             .because("All ports should be interfaces to define contracts"));
+
+    @ArchTest
+    public static final ArchRule domainShouldNotThrowRmesException = FreezingArchRule.freeze(codeUnits()
+            .that()
+            .areDeclaredInClassesThat()
+            .resideInAPackage("fr.insee.rmes.modules..domain..")
+            .should()
+            .notDeclareThrowableOfType(assignableTo(RmesException.class))
+            .because("The domain should expose unchecked domain exceptions, not the legacy checked RmesException"));
 }
