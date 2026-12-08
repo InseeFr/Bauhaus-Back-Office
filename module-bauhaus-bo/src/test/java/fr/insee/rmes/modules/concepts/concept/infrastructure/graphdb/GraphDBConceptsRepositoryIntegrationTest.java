@@ -38,7 +38,7 @@ import org.springframework.test.context.DynamicPropertySource;
  */
 @SpringBootTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class GraphDBConceptsRepositoryIT extends WithGraphDBContainer {
+class GraphDBConceptsRepositoryIntegrationTest extends WithGraphDBContainer {
 
     private static final String DISSEMINATION_STATUS = "http://id.insee.fr/codes/base/statutDiffusion/Prive";
     private static final ConceptId SEEDED = new ConceptId("c0042");
