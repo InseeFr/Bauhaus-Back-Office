@@ -1,5 +1,6 @@
 package fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside;
 
+import fr.insee.rmes.modules.commons.hexagonal.ClientSidePort;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4StudyUnit;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.PartialStudyUnit;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Reference;
@@ -10,6 +11,7 @@ import java.util.Optional;
 /**
  * Client-side port for managing DDI StudyUnit items.
  */
+@ClientSidePort
 public interface StudyUnitService extends DdiItemService<Ddi4StudyUnit> {
 
     List<PartialStudyUnit> getAll();
