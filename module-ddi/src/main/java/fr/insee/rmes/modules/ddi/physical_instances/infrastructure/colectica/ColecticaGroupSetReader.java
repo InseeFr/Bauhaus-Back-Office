@@ -1,5 +1,6 @@
 package fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica;
 
+import static fr.insee.rmes.domain.logging.LogSanitizer.forLog;
 import static fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.ColecticaXml.GROUP_NS;
 import static fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.ColecticaXml.REUSABLE_NS;
 import static fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.ColecticaXml.STUDY_UNIT_NS;
@@ -56,13 +57,13 @@ class ColecticaGroupSetReader {
      * @return {@code null} si l'item du Group est vide ; un 404 remonte tel quel
      */
     Ddi4GroupResponse getGroup(String agencyId, String id) {
-        logger.info("Fetching DDI4 Group {}/{} and its study units from Colectica items", agencyId, id);
+        logger.info("Fetching DDI4 Group {}/{} and its study units from Colectica items", forLog(agencyId), forLog(id));
         try {
             ColecticaItemResponse groupItem = colecticaClient.getItem(agencyId, id, null);
             if (groupItem == null
                     || groupItem.item() == null
                     || groupItem.item().isBlank()) {
-                logger.error("Received empty item from Colectica API for group {}/{}", agencyId, id);
+                logger.error("Received empty item from Colectica API for group {}/{}", forLog(agencyId), forLog(id));
                 return null;
             }
             Ddi4Group group = parseGroupElement(firstElement(groupItem.item(), GROUP_NS, "Group"));
@@ -75,7 +76,11 @@ class ColecticaGroupSetReader {
         } catch (HttpClientErrorException.NotFound e) {
             throw e;
         } catch (Exception e) {
-            logger.error("Error processing Colectica API response for Group agencyId: {}, id: {}", agencyId, id, e);
+            logger.error(
+                    "Error processing Colectica API response for Group agencyId: {}, id: {}",
+                    forLog(agencyId),
+                    forLog(id),
+                    e);
             throw new RuntimeException("Failed to process DDI Group response", e);
         }
     }
