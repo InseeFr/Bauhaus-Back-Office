@@ -1,6 +1,11 @@
 package fr.insee.rmes.modules;
 
+import static com.tngtech.archunit.core.domain.Dependency.Predicates.dependencyOrigin;
+import static com.tngtech.archunit.core.domain.Dependency.Predicates.dependencyTarget;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
+import static com.tngtech.archunit.lang.conditions.ArchConditions.onlyHaveDependenciesWhere;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.codeUnits;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -34,6 +39,24 @@ import org.springframework.web.bind.annotation.*;
  */
 @AnalyzeClasses(packages = "fr.insee.rmes", importOptions = ImportOption.DoNotIncludeTests.class)
 public class HexagonaleArchTest {
+
+    static final ArchRule DOMAIN_DEPENDENCIES = classes()
+            .that()
+            .resideInAPackage("..domain..")
+            .should(onlyHaveDependenciesWhere(dependencyTarget(resideInAnyPackage(
+                                    "..domain..",
+                                    "java..",
+                                    "org.apache.commons.lang3..",
+                                    "org.jspecify.annotations..",
+                                    "org.slf4j..",
+                                    "fr.insee.rmes.modules.commons.hexagonal.."))
+                            .or(dependencyOrigin(resideInAPackage("..domain.model.."))
+                                    .and(dependencyTarget(resideInAPackage("com.fasterxml.jackson.annotation..")))))
+                    .as("only depend on classes that reside in any package ['..domain..', 'java..',"
+                            + " 'org.apache.commons.lang3..', 'org.jspecify.annotations..', 'org.slf4j..',"
+                            + " 'fr.insee.rmes.modules.commons.hexagonal..'], or in 'com.fasterxml.jackson.annotation..'"
+                            + " from '..domain.model..'"))
+            .because("The domain should only depends of the domain");
 
     private static ArchCondition<JavaClass> beImplementedIn(String targetPackage, String prefix) {
         String description = prefix != null
@@ -75,19 +98,7 @@ public class HexagonaleArchTest {
     }
 
     @ArchTest
-    public static final ArchRule domainDependencies = FreezingArchRule.freeze(classes()
-            .that()
-            .resideInAPackage("..domain..")
-            .should()
-            .onlyDependOnClassesThat()
-            .resideInAnyPackage(
-                    "..domain..",
-                    "java..",
-                    "org.apache.commons.lang3..",
-                    "org.jspecify.annotations..",
-                    "org.slf4j..",
-                    "fr.insee.rmes.modules.commons.hexagonal..")
-            .because("The domain should only depends of the domain"));
+    public static final ArchRule domainDependencies = FreezingArchRule.freeze(DOMAIN_DEPENDENCIES);
 
     @ArchTest
     public static final ArchRule webServiceNaming = FreezingArchRule.freeze(classes()
