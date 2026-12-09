@@ -45,7 +45,7 @@ class DdiApiErrorContractTest {
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(
-                        new DdiResources(ddiService, null, null, null, null, null, null, ddi4SchemaService))
+                        new DdiResources(ddiService, null, null, null, null, null, ddi4SchemaService))
                 .setControllerAdvice(new DdiExceptionHandler(), new UnexpectedErrorHandler())
                 .build();
     }

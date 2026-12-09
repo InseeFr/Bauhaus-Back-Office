@@ -16,7 +16,7 @@ import fr.insee.rmes.modules.datasets.distributions.model.PatchDistribution;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Roles;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;
 import fr.insee.rmes.modules.users.domain.model.RBAC;
-import fr.insee.rmes.modules.users.domain.port.serverside.UserDecoder;
+import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
 import fr.insee.rmes.modules.users.webservice.HasCreateAccessUnder;
 import jakarta.validation.Valid;
@@ -35,13 +35,13 @@ public class DistributionResources {
     final DistributionService distributionService;
     final DatasetService datasetService;
 
-    final UserDecoder userDecoder;
+    final UserService userService;
 
     public DistributionResources(
-            DistributionService distributionService, DatasetService datasetService, UserDecoder userDecoder) {
+            DistributionService distributionService, DatasetService datasetService, UserService userService) {
         this.distributionService = distributionService;
         this.datasetService = datasetService;
-        this.userDecoder = userDecoder;
+        this.userService = userService;
     }
 
     @GetMapping
@@ -76,7 +76,7 @@ public class DistributionResources {
     @HasAccess(module = RBAC.Module.DATASET_DISTRIBUTION, privilege = RBAC.Privilege.READ)
     public List<PartialDataset> getDatasetsForDistributionCreation(@AuthenticationPrincipal Object principal)
             throws RmesException, MissingUserInformationException {
-        var user = userDecoder.fromPrincipal(principal).get();
+        var user = userService.getUser(principal);
 
         if (user.hasRole(Roles.ADMIN)) {
             return this.datasetService.getDatasets();

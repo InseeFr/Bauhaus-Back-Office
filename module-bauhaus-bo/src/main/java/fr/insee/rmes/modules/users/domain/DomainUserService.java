@@ -8,6 +8,7 @@ import fr.insee.rmes.modules.users.domain.model.User;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
 import fr.insee.rmes.modules.users.domain.port.serverside.RbacFetcher;
 import fr.insee.rmes.modules.users.domain.port.serverside.UserDecoder;
+import java.util.Optional;
 import java.util.Set;
 
 public class DomainUserService implements UserService {
@@ -27,6 +28,11 @@ public class DomainUserService implements UserService {
     @Override
     public User getUser(Object principal) throws MissingUserInformationException {
         return userDecoder.fromPrincipal(principal).get();
+    }
+
+    @Override
+    public Optional<User> findUser(Object principal) throws MissingUserInformationException {
+        return userDecoder.fromPrincipal(principal);
     }
 
     @Override

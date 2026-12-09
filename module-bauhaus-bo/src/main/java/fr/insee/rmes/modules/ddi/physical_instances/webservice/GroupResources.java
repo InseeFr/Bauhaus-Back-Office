@@ -4,7 +4,6 @@ import static fr.insee.rmes.domain.logging.LogSanitizer.forLog;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 
 import fr.insee.rmes.Constants;
-import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Group;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4GroupResponse;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.PartialCodeListScheme;
@@ -19,7 +18,6 @@ import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationExcep
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.domain.model.User;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
 import java.util.List;
 import java.util.Set;
@@ -30,6 +28,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -52,14 +51,11 @@ public class GroupResources {
 
     private final GroupService groupService;
     private final DDIService ddiService;
-    private final UserProvider userProvider;
     private final UserService userService;
 
-    public GroupResources(
-            GroupService groupService, DDIService ddiService, UserProvider userProvider, UserService userService) {
+    public GroupResources(GroupService groupService, DDIService ddiService, UserService userService) {
         this.groupService = groupService;
         this.ddiService = ddiService;
-        this.userProvider = userProvider;
         this.userService = userService;
     }
 
@@ -83,8 +79,8 @@ public class GroupResources {
 
     @GetMapping("/group")
     @HasAccess(module = RBAC.Module.DDI_PHYSICALINSTANCE, privilege = RBAC.Privilege.READ)
-    public ResponseEntity<List<PartialGroupResponse>> getGroupResponses() {
-        List<PartialGroup> groups = resolveGroups();
+    public ResponseEntity<List<PartialGroupResponse>> getGroupResponses(@AuthenticationPrincipal Object principal) {
+        List<PartialGroup> groups = resolveGroups(principal);
 
         List<PartialGroupResponse> responses = groups.stream()
                 .map(group -> {
@@ -222,8 +218,8 @@ public class GroupResources {
         return ResponseEntity.ok(representations);
     }
 
-    private List<PartialGroup> resolveGroups() {
-        return resolveByReadStampStrategy(ddiService::getGroupsFilteredByStamp, ddiService::getGroups);
+    private List<PartialGroup> resolveGroups(Object principal) {
+        return resolveByReadStampStrategy(principal, ddiService::getGroupsFilteredByStamp, ddiService::getGroups);
     }
 
     /**
@@ -233,9 +229,9 @@ public class GroupResources {
      * {@code @HasAccess} : un agent de source INSEE lit tout. Faute d'utilisateur résolu, la liste est vide.
      */
     private <T> List<T> resolveByReadStampStrategy(
-            Function<Set<String>, List<T>> filteredByStamp, Supplier<List<T>> unfiltered) {
+            Object principal, Function<Set<String>, List<T>> filteredByStamp, Supplier<List<T>> unfiltered) {
         try {
-            User user = userProvider.findUser().orElse(User.EMPTY_USER);
+            User user = userService.findUser(principal).orElse(User.EMPTY_USER);
             RBAC.Strategy strategy =
                     userService.computeStrategy(user, RBAC.Module.DDI_PHYSICALINSTANCE, RBAC.Privilege.READ);
             return switch (strategy) {
@@ -243,7 +239,7 @@ public class GroupResources {
                 case STAMP -> filteredByStamp.apply(user.getStamps());
                 case NONE -> List.of();
             };
-        } catch (MissingUserInformationException | RmesException _) {
+        } catch (MissingUserInformationException _) {
             return List.of();
         }
     }

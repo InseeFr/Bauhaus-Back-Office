@@ -21,7 +21,6 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.Ddi4S
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
 import fr.insee.rmes.modules.users.domain.port.serverside.RbacFetcher;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import java.util.Collections;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -58,9 +57,6 @@ class DdiResourcesCacheEvictionHasAccessIntegrationTest extends AbstractResource
 
     @MockitoBean
     private DDIItemConvertService ddiItemConvertService;
-
-    @MockitoBean
-    private UserProvider userProvider;
 
     @MockitoBean
     private RbacFetcher rbacFetcher;

@@ -21,7 +21,6 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIIt
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.Ddi4SchemaService;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,9 +48,6 @@ class DdiExceptionHandlerTest {
     private DDIItemConvertService ddiItemConvertService;
 
     @Mock
-    private UserProvider userProvider;
-
-    @Mock
     private UserService userService;
 
     @Mock
@@ -66,7 +62,6 @@ class DdiExceptionHandlerTest {
                 ddi4toDdi3ConverterService,
                 ddi3toDdi4ConverterService,
                 ddiItemConvertService,
-                userProvider,
                 userService,
                 bauhausUriBuilder,
                 mock(Ddi4SchemaService.class));

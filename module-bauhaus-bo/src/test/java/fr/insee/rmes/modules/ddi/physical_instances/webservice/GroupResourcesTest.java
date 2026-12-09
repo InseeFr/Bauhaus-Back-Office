@@ -19,7 +19,6 @@ import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationExcep
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.domain.model.User;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -42,9 +41,6 @@ class GroupResourcesTest {
 
     @Mock
     private DDIService ddiService;
-
-    @Mock
-    private UserProvider userProvider;
 
     @Mock
     private UserService userService;
@@ -99,12 +95,12 @@ class GroupResourcesTest {
                 new PartialGroup("group-1", "Base permanente des équipements", new Date(), "fr.insee", List.of()));
         expectedGroups.add(
                 new PartialGroup("group-2", "Recensement de la population", new Date(), "fr.insee", List.of()));
-        when(userProvider.findUser()).thenReturn(Optional.empty());
+        when(userService.findUser(any())).thenReturn(Optional.empty());
         when(userService.computeStrategy(any(), eq(RBAC.Module.DDI_PHYSICALINSTANCE), eq(RBAC.Privilege.READ)))
                 .thenReturn(RBAC.Strategy.ALL);
         when(ddiService.getGroups()).thenReturn(expectedGroups);
 
-        ResponseEntity<List<PartialGroupResponse>> response = groupResources.getGroupResponses();
+        ResponseEntity<List<PartialGroupResponse>> response = groupResources.getGroupResponses(null);
 
         List<PartialGroupResponse> result = assertOkListOfSize(response, 2);
 
@@ -128,10 +124,10 @@ class GroupResourcesTest {
         String iri = "http://id.insee.fr/operations/serie/s1001";
         List<PartialGroup> filteredGroups = List.of(
                 new PartialGroup("group-1", "Base permanente des équipements", new Date(), "fr.insee", List.of(iri)));
-        givenStampUserReadingPhysicalInstances(userProvider, userService);
+        givenStampUserReadingPhysicalInstances(userService);
         when(ddiService.getGroupsFilteredByStamp(Set.of("stamp-A"))).thenReturn(filteredGroups);
 
-        ResponseEntity<List<PartialGroupResponse>> response = groupResources.getGroupResponses();
+        ResponseEntity<List<PartialGroupResponse>> response = groupResources.getGroupResponses(null);
 
         List<PartialGroupResponse> result = assertOkListOfSize(response, 1);
         assertEquals("group-1", result.getFirst().getId());
@@ -143,13 +139,13 @@ class GroupResourcesTest {
     void getGroupResponses_returnsAllGroups_forAnInseeUserWhoseRoleIsStamp()
             throws Exception, MissingUserInformationException {
         User inseeManager = new User("user-1", List.of("Gestionnaire_variables_RMESGNCS"), Set.of("stamp-A"), "insee");
-        when(userProvider.findUser()).thenReturn(Optional.of(inseeManager));
+        when(userService.findUser(any())).thenReturn(Optional.of(inseeManager));
         when(userService.computeStrategy(inseeManager, RBAC.Module.DDI_PHYSICALINSTANCE, RBAC.Privilege.READ))
                 .thenReturn(RBAC.Strategy.ALL);
         when(ddiService.getGroups())
                 .thenReturn(List.of(new PartialGroup("group-1", "Group 1", new Date(), "fr.insee", List.of())));
 
-        ResponseEntity<List<PartialGroupResponse>> response = groupResources.getGroupResponses();
+        ResponseEntity<List<PartialGroupResponse>> response = groupResources.getGroupResponses(null);
 
         assertThat(response.getBody()).hasSize(1);
         verify(ddiService, never()).getGroupsFilteredByStamp(any());
@@ -158,11 +154,11 @@ class GroupResourcesTest {
     @Test
     void getGroupResponses_returnsEmptyList_whenReadStrategyIsNone() throws Exception, MissingUserInformationException {
         User userWithoutDdiRole = new User("user-1", List.of("Utilisateur_RMESGNCS"), Set.of("stamp-A"));
-        when(userProvider.findUser()).thenReturn(Optional.of(userWithoutDdiRole));
+        when(userService.findUser(any())).thenReturn(Optional.of(userWithoutDdiRole));
         when(userService.computeStrategy(any(), eq(RBAC.Module.DDI_PHYSICALINSTANCE), eq(RBAC.Privilege.READ)))
                 .thenReturn(RBAC.Strategy.NONE);
 
-        ResponseEntity<List<PartialGroupResponse>> response = groupResources.getGroupResponses();
+        ResponseEntity<List<PartialGroupResponse>> response = groupResources.getGroupResponses(null);
 
         assertThat(response.getBody()).isEmpty();
         verify(ddiService, never()).getGroups();
@@ -171,9 +167,9 @@ class GroupResourcesTest {
     @Test
     void getGroupResponses_returnsEmptyList_whenUserCannotBeResolved()
             throws Exception, MissingUserInformationException {
-        when(userProvider.findUser()).thenThrow(new MissingUserInformationException("no user"));
+        when(userService.findUser(any())).thenThrow(new MissingUserInformationException("no user"));
 
-        ResponseEntity<List<PartialGroupResponse>> response = groupResources.getGroupResponses();
+        ResponseEntity<List<PartialGroupResponse>> response = groupResources.getGroupResponses(null);
 
         assertThat(response.getBody()).isEmpty();
         verify(ddiService, never()).getGroups();

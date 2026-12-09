@@ -4,7 +4,6 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 
 import fr.insee.rmes.Constants;
 import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausUriBuilder;
-import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.commons.security.PublicEndpoint;
 import fr.insee.rmes.modules.commons.webservice.ApiError;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.InvalidDdi4JsonException;
@@ -29,7 +28,6 @@ import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationExcep
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.domain.model.User;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
@@ -44,6 +42,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -72,7 +71,6 @@ public class DdiResources {
     private final DDI4toDDI3ConverterService ddi4toDdi3ConverterService;
     private final DDI3toDDI4ConverterService ddi3toDdi4ConverterService;
     private final DDIItemConvertService ddiItemConvertService;
-    private final UserProvider userProvider;
     private final UserService userService;
     private final BauhausUriBuilder bauhausUriBuilder;
     private final Ddi4SchemaService ddi4SchemaService;
@@ -82,7 +80,6 @@ public class DdiResources {
             DDI4toDDI3ConverterService ddi4toDdi3ConverterService,
             DDI3toDDI4ConverterService ddi3toDdi4ConverterService,
             DDIItemConvertService ddiItemConvertService,
-            UserProvider userProvider,
             UserService userService,
             BauhausUriBuilder bauhausUriBuilder,
             Ddi4SchemaService ddi4SchemaService) {
@@ -90,7 +87,6 @@ public class DdiResources {
         this.ddi4toDdi3ConverterService = ddi4toDdi3ConverterService;
         this.ddi3toDdi4ConverterService = ddi3toDdi4ConverterService;
         this.ddiItemConvertService = ddiItemConvertService;
-        this.userProvider = userProvider;
         this.userService = userService;
         this.bauhausUriBuilder = bauhausUriBuilder;
         this.ddi4SchemaService = ddi4SchemaService;
@@ -98,8 +94,9 @@ public class DdiResources {
 
     @GetMapping("/physical-instance")
     @HasAccess(module = RBAC.Module.DDI_PHYSICALINSTANCE, privilege = RBAC.Privilege.READ)
-    public ResponseEntity<List<PartialPhysicalInstanceResponse>> getPhysicalInstances() {
-        List<PartialPhysicalInstance> instances = resolvePhysicalInstances();
+    public ResponseEntity<List<PartialPhysicalInstanceResponse>> getPhysicalInstances(
+            @AuthenticationPrincipal Object principal) {
+        List<PartialPhysicalInstance> instances = resolvePhysicalInstances(principal);
 
         List<PartialPhysicalInstanceResponse> responses = instances.stream()
                 .map(instance -> {
@@ -148,16 +145,18 @@ public class DdiResources {
     @GetMapping("/physical-instance/search")
     @HasAccess(module = RBAC.Module.DDI_PHYSICALINSTANCE, privilege = RBAC.Privilege.READ)
     public ResponseEntity<List<PhysicalInstanceSearchResponse>> searchPhysicalInstances(
-            @RequestHeader(value = HttpHeaders.CACHE_CONTROL, required = false) String cacheControl) {
+            @RequestHeader(value = HttpHeaders.CACHE_CONTROL, required = false) String cacheControl,
+            @AuthenticationPrincipal Object principal) {
         if (requestsCacheBypass(cacheControl)) {
             ddiService.evictPhysicalInstanceSearchRowsCache();
         }
-        List<PhysicalInstanceSearchResponse> responses =
-                resolveByReadStampStrategy(
-                                ddiService::searchPhysicalInstancesFilteredByStamp, ddiService::searchPhysicalInstances)
-                        .stream()
-                        .map(PhysicalInstanceSearchResponse::fromDomain)
-                        .toList();
+        List<PhysicalInstanceSearchResponse> responses = resolveByReadStampStrategy(
+                        principal,
+                        ddiService::searchPhysicalInstancesFilteredByStamp,
+                        ddiService::searchPhysicalInstances)
+                .stream()
+                .map(PhysicalInstanceSearchResponse::fromDomain)
+                .toList();
 
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(responses);
     }
@@ -228,9 +227,9 @@ public class DdiResources {
         return codes == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(codes);
     }
 
-    private List<PartialPhysicalInstance> resolvePhysicalInstances() {
+    private List<PartialPhysicalInstance> resolvePhysicalInstances(Object principal) {
         return resolveByReadStampStrategy(
-                ddiService::getPhysicalInstancesFilteredByStamp, ddiService::getPhysicalInstances);
+                principal, ddiService::getPhysicalInstancesFilteredByStamp, ddiService::getPhysicalInstances);
     }
 
     /**
@@ -240,9 +239,9 @@ public class DdiResources {
      * {@code @HasAccess} : un agent de source INSEE lit tout. Faute d'utilisateur résolu, la liste est vide.
      */
     private <T> List<T> resolveByReadStampStrategy(
-            Function<Set<String>, List<T>> filteredByStamp, Supplier<List<T>> unfiltered) {
+            Object principal, Function<Set<String>, List<T>> filteredByStamp, Supplier<List<T>> unfiltered) {
         try {
-            User user = userProvider.findUser().orElse(User.EMPTY_USER);
+            User user = userService.findUser(principal).orElse(User.EMPTY_USER);
             RBAC.Strategy strategy =
                     userService.computeStrategy(user, RBAC.Module.DDI_PHYSICALINSTANCE, RBAC.Privilege.READ);
             return switch (strategy) {
@@ -250,7 +249,7 @@ public class DdiResources {
                 case STAMP -> filteredByStamp.apply(user.getStamps());
                 case NONE -> List.of();
             };
-        } catch (MissingUserInformationException | RmesException _) {
+        } catch (MissingUserInformationException _) {
             return List.of();
         }
     }

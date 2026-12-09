@@ -15,7 +15,6 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIIt
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.Ddi4SchemaService;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import java.util.List;
 import java.util.stream.Stream;
 import org.json.JSONArray;
@@ -58,9 +57,6 @@ class DdiResourcesRolloverValidationTest {
 
     @MockitoBean
     private DDIItemConvertService ddiItemConvertService;
-
-    @MockitoBean
-    private UserProvider userProvider;
 
     @MockitoBean
     private UserService userService;

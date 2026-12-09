@@ -34,7 +34,6 @@ import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.schema.Classp
 import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.schema.NetworkntDdi4SchemaValidator;
 import fr.insee.rmes.modules.ddi.physical_instances.webservice.response.ValidationResponse;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,9 +66,6 @@ class DdiResourcesSchemaValidationTest {
 
     @Mock
     private DDIItemConvertService ddiItemConvertService;
-
-    @Mock
-    private UserProvider userProvider;
 
     @Mock
     private UserService userService;
@@ -172,7 +168,6 @@ class DdiResourcesSchemaValidationTest {
                 ddi4toDdi3ConverterService,
                 ddi3toDdi4ConverterService,
                 ddiItemConvertService,
-                userProvider,
                 userService,
                 bauhausUriBuilder,
                 new DomainDdi4SchemaService(schemaRepository, new NetworkntDdi4SchemaValidator(schemaRepository)));

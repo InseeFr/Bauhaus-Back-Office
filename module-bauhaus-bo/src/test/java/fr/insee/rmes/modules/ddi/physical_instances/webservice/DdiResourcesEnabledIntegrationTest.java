@@ -9,7 +9,6 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIIt
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.Ddi4SchemaService;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -39,9 +38,6 @@ class DdiResourcesEnabledIntegrationTest {
 
     @MockitoBean
     private DDIItemConvertService ddiItemConvertService;
-
-    @MockitoBean
-    private UserProvider userProvider;
 
     @MockitoBean
     private UserService userService;
