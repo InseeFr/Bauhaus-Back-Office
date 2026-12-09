@@ -57,7 +57,7 @@ class PublishedDocumentFilesResourcesTest {
 
     @Test
     void should_serve_a_published_file_to_anonymous_users_with_its_media_type() throws Exception {
-        mvc.perform(get("/documents/fichier/Note_technique.pdf"))
+        mvc.perform(get("/public/documents/fichier/Note_technique.pdf"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Type", "application/pdf"))
                 .andExpect(
@@ -67,7 +67,7 @@ class PublishedDocumentFilesResourcesTest {
 
     @Test
     void should_serve_html_in_a_sandbox_so_that_it_cannot_run_scripts_on_the_api_origin() throws Exception {
-        mvc.perform(get("/documents/fichier/page.html"))
+        mvc.perform(get("/public/documents/fichier/page.html"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Type", "text/html"))
                 .andExpect(header().string("Content-Security-Policy", "sandbox"))
@@ -76,7 +76,7 @@ class PublishedDocumentFilesResourcesTest {
 
     @Test
     void should_answer_404_for_a_file_that_is_not_published() throws Exception {
-        mvc.perform(get("/documents/fichier/Brouillon.pdf"))
+        mvc.perform(get("/public/documents/fichier/Brouillon.pdf"))
                 .andExpect(status().isNotFound())
                 .andExpect(apiError())
                 .andExpect(jsonPath("$.message").value("File Brouillon.pdf is not published"))
@@ -85,7 +85,7 @@ class PublishedDocumentFilesResourcesTest {
 
     @Test
     void should_answer_500_rather_than_404_when_the_storage_cannot_tell_whether_the_file_exists() throws Exception {
-        mvc.perform(get("/documents/fichier/" + UNREACHABLE_FILE))
+        mvc.perform(get("/public/documents/fichier/" + UNREACHABLE_FILE))
                 .andExpect(status().isInternalServerError())
                 .andExpect(apiError())
                 .andExpect(jsonPath("$.message").value("The file storage could not be read"))
