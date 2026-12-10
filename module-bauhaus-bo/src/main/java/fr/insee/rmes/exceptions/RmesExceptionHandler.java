@@ -1,7 +1,10 @@
 package fr.insee.rmes.exceptions;
 
 import fr.insee.rmes.domain.exceptions.RmesException;
+import fr.insee.rmes.modules.commons.domain.GenericInternalServerException;
 import fr.insee.rmes.modules.commons.webservice.ApiError;
+import fr.insee.rmes.modules.operations.msd.domain.NotFoundAttributeException;
+import fr.insee.rmes.modules.operations.msd.domain.OperationDocumentationRubricWithoutRangeException;
 import java.nio.file.NoSuchFileException;
 import java.util.Map;
 import java.util.Set;
@@ -70,6 +73,37 @@ public class RmesExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(ApiError.of(HttpStatus.NOT_FOUND, "The requested file does not exist."));
+    }
+
+    @ExceptionHandler(RmesRuntimeBadRequestException.class)
+    public ResponseEntity<ApiError> handleBadRequestException(RmesRuntimeBadRequestException ex) {
+        return ResponseEntity.badRequest()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(ApiError.of(HttpStatus.BAD_REQUEST, ex.getMessage()));
+    }
+
+    /** Les détails sont ceux d'une cause technique : ils ne partent que dans les logs. */
+    @ExceptionHandler({GenericInternalServerException.class})
+    public final ResponseEntity<ApiError> genericInternalServerException(GenericInternalServerException exception) {
+        logger.error("GenericInternalServerException: {}", exception.getDetails(), exception);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(ApiError.of(HttpStatus.INTERNAL_SERVER_ERROR));
+    }
+
+    @ExceptionHandler({NotFoundAttributeException.class})
+    public final ResponseEntity<ApiError> notFoundAttributeException(NotFoundAttributeException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(ApiError.of(HttpStatus.NOT_FOUND, "The attribute " + exception.getId() + " does not exist."));
+    }
+
+    @ExceptionHandler({OperationDocumentationRubricWithoutRangeException.class})
+    public final ResponseEntity<ApiError> operationDocumentationRubricWithoutRangeException(
+            OperationDocumentationRubricWithoutRangeException exception) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(ApiError.of(HttpStatus.BAD_REQUEST, "At least one attribute has no range: " + exception.getId()));
     }
 
     /** Un statut hors des erreurs HTTP (0, 200…) ne peut pas décrire un échec : c'est une panne. */

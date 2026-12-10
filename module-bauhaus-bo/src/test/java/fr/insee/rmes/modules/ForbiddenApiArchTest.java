@@ -14,8 +14,10 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.library.freeze.FreezingArchRule;
+import fr.insee.rmes.exceptions.RmesExceptionHandler;
 import fr.insee.rmes.modules.commons.webservice.UnexpectedErrorHandler;
 import fr.insee.rmes.modules.commons.webservice.ValidationExceptionHandler;
+import fr.insee.rmes.modules.ddi.physical_instances.webservice.DdiExceptionHandler;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -42,6 +44,10 @@ public class ForbiddenApiArchTest {
                     .areNotAssignableTo(ValidationExceptionHandler.class)
                     .and()
                     .areNotAssignableTo(UnexpectedErrorHandler.class)
+                    .and()
+                    .areNotAssignableTo(RmesExceptionHandler.class)
+                    .and()
+                    .areNotAssignableTo(DdiExceptionHandler.class)
                     .should()
                     .beMetaAnnotatedWith(ControllerAdvice.class)
                     .because(
