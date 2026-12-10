@@ -75,6 +75,7 @@ public class DocumentsResources {
             StoredFile file = documents.download(checkedId(DocumentKind.DOCUMENT, id));
             return ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.name() + "\"")
+                    .header(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, HttpHeaders.CONTENT_DISPOSITION)
                     .contentType(MediaType.APPLICATION_OCTET_STREAM)
                     .body(new InputStreamResource(file.content()));
         } catch (DocumentNotFoundException _) {
