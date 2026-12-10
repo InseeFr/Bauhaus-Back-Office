@@ -21,6 +21,8 @@ public interface GroupService extends DdiItemService<Ddi4Group> {
      */
     Optional<Ddi4Group> find(String agencyId, String id);
 
+    Optional<Ddi4Group> findMirroring(Collection<String> seriesIris);
+
     /**
      * Deprecates only the existing groups whose identifier is in {@code groupIds}.
      */

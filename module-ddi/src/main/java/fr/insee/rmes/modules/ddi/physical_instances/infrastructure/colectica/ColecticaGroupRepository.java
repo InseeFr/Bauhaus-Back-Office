@@ -45,6 +45,7 @@ public class ColecticaGroupRepository extends AbstractColecticaItemRepository im
             logger.error("Unexpected error creating group in Colectica: id={}", group.id(), e);
             throw new RuntimeException("Failed to create group: " + group.id(), e);
         }
+        ddiRepository.invalidateGroupsBySeriesCache();
     }
 
     @Override
@@ -56,6 +57,11 @@ public class ColecticaGroupRepository extends AbstractColecticaItemRepository im
     @Override
     public Optional<Ddi4Group> find(String agencyId, String id) {
         return ddiRepository.findGroup(agencyId, id);
+    }
+
+    @Override
+    public Optional<Ddi4Group> findMirroring(Collection<String> seriesIris) {
+        return ddiRepository.findGroupMirroring(seriesIris);
     }
 
     @Override

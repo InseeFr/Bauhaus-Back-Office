@@ -2531,6 +2531,115 @@ class DDIRepositoryImplTest {
         assertThat(ddiRepository.refreshStudyUnitsByOperationCache()).isEqualTo(1);
     }
 
+    @Test
+    void findStudyUnitMirroring_readsTheStudyUnitWhoseUserIdIsOneOfTheIrisFromTheCache() {
+        String managementIri = "http://bauhaus/operations/operation/op1";
+        String xml = studyUnitFragment(managementIri, "");
+        when(colecticaClient.query(anyList())).thenReturn(studyUnitQueryResponse("int.legacy", "su-legacy"));
+        when(colecticaClient.getDescriptions(anyList()))
+                .thenReturn(new ColecticaItemResponse[] {studyUnitItemResponse("int.legacy", "su-legacy", xml)});
+        Ddi4StudyUnit legacy = new Ddi4StudyUnit(
+                Ddi4StudyUnit.TYPE_NAME, null, null, "int.legacy", "su-legacy", "1", null, managementIri, null);
+        when(ddi3ToDdi4Converter.toStudyUnit(xml)).thenReturn(legacy);
+
+        Optional<Ddi4StudyUnit> found = ddiRepository.findStudyUnitMirroring(
+                List.of("http://id.insee.fr/operations/operation/op1", managementIri));
+        ddiRepository.findStudyUnitMirroring(List.of(managementIri));
+
+        assertThat(found).contains(legacy);
+        verify(colecticaClient, times(1)).getDescriptions(anyList());
+    }
+
+    @Test
+    void findStudyUnitMirroring_isEmptyWhenNoStudyUnitCarriesTheIris() {
+        when(colecticaClient.query(anyList())).thenReturn(studyUnitQueryResponse("fr.insee", "su-abc"));
+        when(colecticaClient.getDescriptions(anyList())).thenReturn(new ColecticaItemResponse[] {
+            studyUnitItemResponse("fr.insee", "su-abc", studyUnitFragment("http://id.insee.fr/other", ""))
+        });
+
+        assertThat(ddiRepository.findStudyUnitMirroring(List.of("http://id.insee.fr/op1")))
+                .isEmpty();
+    }
+
+    private static final String LEGACY_GROUP_XML = """
+            <Fragment xmlns="ddi:instance:3_3" xmlns:r="ddi:reusable:3_3" xmlns:g="ddi:group:3_3">
+              <g:Group>
+                <r:Agency>int.legacy</r:Agency>
+                <r:ID>grp-legacy</r:ID>
+                <r:UserID typeOfUserID="URI">http://bauhaus/operations/serie/s1001</r:UserID>
+              </g:Group>
+            </Fragment>""";
+
+    private void givenALegacyGroupMirroringSeriesS1001() {
+        when(colecticaClient.query(List.of(GROUP_ITEM_TYPE)))
+                .thenReturn(new ColecticaResponse(
+                        List.of(labelItem(GROUP_ITEM_TYPE, "int.legacy", "grp-legacy", "Recensement")),
+                        1,
+                        1,
+                        null,
+                        null,
+                        null));
+        when(colecticaClient.getDescriptions(anyList())).thenReturn(new ColecticaItemResponse[] {
+            new ColecticaItemResponse(
+                    GROUP_ITEM_TYPE,
+                    "int.legacy",
+                    1,
+                    "grp-legacy",
+                    LEGACY_GROUP_XML,
+                    "2025-01-01T00:00:00",
+                    null,
+                    false,
+                    false,
+                    false,
+                    null)
+        });
+    }
+
+    @Test
+    void findGroupMirroring_readsTheGroupWhoseUserIdIsOneOfTheIrisFromTheCache() {
+        givenALegacyGroupMirroringSeriesS1001();
+        Ddi4Group legacy = new Ddi4Group(
+                Ddi4Group.TYPE_NAME,
+                null,
+                null,
+                "int.legacy",
+                "grp-legacy",
+                "1",
+                null,
+                null,
+                null,
+                List.of("http://bauhaus/operations/serie/s1001"),
+                null,
+                null);
+        when(ddi3ToDdi4Converter.toGroup(LEGACY_GROUP_XML)).thenReturn(legacy);
+
+        Optional<Ddi4Group> found = ddiRepository.findGroupMirroring(
+                List.of("http://id.insee.fr/operations/serie/s1001", "http://bauhaus/operations/serie/s1001"));
+        ddiRepository.findGroupMirroring(List.of("http://bauhaus/operations/serie/s1001"));
+
+        assertThat(found).contains(legacy);
+        verify(colecticaClient, times(1)).getDescriptions(anyList());
+    }
+
+    @Test
+    void findGroupMirroring_isEmptyWhenNoGroupCarriesTheIris() {
+        givenALegacyGroupMirroringSeriesS1001();
+
+        assertThat(ddiRepository.findGroupMirroring(List.of("http://id.insee.fr/operations/serie/s9999")))
+                .isEmpty();
+    }
+
+    @Test
+    void invalidateGroupsBySeriesCache_makesTheNextLookupReadColecticaAgain() {
+        givenALegacyGroupMirroringSeriesS1001();
+        ddiRepository.findGroupMirroring(List.of("http://bauhaus/operations/serie/s1001"));
+
+        ddiRepository.invalidateGroupsBySeriesCache();
+        ddiRepository.findGroupMirroring(List.of("http://bauhaus/operations/serie/s1001"));
+
+        verify(colecticaClient, times(2)).getDescriptions(anyList());
+    }
+
     private void stubPhysicalInstanceCreation() {
         when(instanceConfiguration.defaultAgencyId()).thenReturn("fr.insee");
         when(instanceConfiguration.itemFormat()).thenReturn("dc337820-af3a-4c0b-82f9-cf02535cde83");

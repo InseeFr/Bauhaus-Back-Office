@@ -18,6 +18,7 @@ import fr.insee.rmes.colectica.client.dto.ColecticaResponse;
 import fr.insee.rmes.colectica.client.dto.GetDescriptionsRequest;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.StudyUnitNotFoundException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi3Response;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Group;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4PhysicalInstance;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Response;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4StudyUnit;
@@ -80,6 +81,7 @@ class ColecticaCatalogRepository {
     private final ColecticaLabels labels;
     private final DDI3toDDI4ConverterService ddi3ToDdi4Converter;
     private final StudyUnitsByOperationIndex studyUnitsByOperation;
+    private final GroupsBySeriesIndex groupsBySeries;
 
     ColecticaCatalogRepository(
             ColecticaConfiguration.ColecticaInstanceConfiguration instanceConfiguration,
@@ -92,6 +94,36 @@ class ColecticaCatalogRepository {
         this.labels = labels;
         this.ddi3ToDdi4Converter = ddi3ToDdi4Converter;
         this.studyUnitsByOperation = new StudyUnitsByOperationIndex(this::loadStudyUnits, refreshExecutor);
+        this.groupsBySeries = new GroupsBySeriesIndex(this::loadGroups);
+    }
+
+    Optional<Ddi4StudyUnit> findStudyUnitMirroring(Collection<String> operationIris) {
+        return studyUnitsByOperation.studyUnitsMirroring(operationIris).stream()
+                .findFirst()
+                .map(item -> ddi3ToDdi4Converter.toStudyUnit(item.item()));
+    }
+
+    Optional<Ddi4Group> findGroupMirroring(Collection<String> seriesIris) {
+        return groupsBySeries.groupMirroring(seriesIris).map(item -> ddi3ToDdi4Converter.toGroup(item.item()));
+    }
+
+    void invalidateGroupsBySeries() {
+        groupsBySeries.invalidate();
+    }
+
+    private List<GroupsBySeriesIndex.IndexedGroup> loadGroups() {
+        List<ColecticaItem> groups = latestItemsOfType(itemType(GROUP));
+        if (groups.isEmpty()) {
+            return List.of();
+        }
+        ColecticaItemResponse[] items = colecticaClient.getDescriptions(ColecticaItems.identifiersOf(groups));
+        if (items == null) {
+            return List.of();
+        }
+        return Arrays.stream(items)
+                .filter(Objects::nonNull)
+                .map(item -> new GroupsBySeriesIndex.IndexedGroup(item, Set.copyOf(ColecticaXml.userIds(item.item()))))
+                .toList();
     }
 
     /** Calcule le cache opération → StudyUnits (au démarrage) ; les erreurs de Colectica remontent. */

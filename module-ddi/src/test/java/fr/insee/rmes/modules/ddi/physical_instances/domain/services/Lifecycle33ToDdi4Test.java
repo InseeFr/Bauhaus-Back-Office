@@ -699,6 +699,24 @@ class Lifecycle33ToDdi4Test {
         assertThat(su.physicalInstanceReferences().get(0).id()).isEqualTo("pi-id");
     }
 
+    @Test
+    void shouldParseTheLogicalProductReferencesOfAStudyUnit() throws XmlException {
+        FragmentDocument doc = parse("StudyUnit", STUDY_UNIT_NS, SCHEME_VERSION_DATE, "su-id", """
+                <r:UserID typeOfUserID="URI">http://id.insee.fr/operations/operation/op1</r:UserID>
+                <r:Citation><r:Title><r:String xml:lang="fr-FR">Test SU</r:String></r:Title></r:Citation>
+                <r:LogicalProductReference>
+                    <r:Agency>fr.insee</r:Agency><r:ID>lp-id</r:ID><r:Version>2</r:Version>
+                    <r:TypeOfObject>LogicalProduct</r:TypeOfObject>
+                </r:LogicalProductReference>
+                """);
+
+        Ddi4StudyUnit su = converter.toStudyUnit(doc);
+
+        assertThat(su.logicalProductReferences())
+                .extracting(Reference::agency, Reference::id, Reference::version)
+                .containsExactly(tuple("fr.insee", "lp-id", "2"));
+    }
+
     /** Parses a Fragment holding the fr.insee item {@code id} (URN {@code urn:ddi:fr.insee:<id>:1}). */
     private static FragmentDocument parse(String element, String namespace, String versionDate, String id, String body)
             throws XmlException {

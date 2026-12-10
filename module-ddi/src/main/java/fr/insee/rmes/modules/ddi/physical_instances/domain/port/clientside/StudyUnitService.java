@@ -20,6 +20,8 @@ public interface StudyUnitService extends DdiItemService<Ddi4StudyUnit> {
      */
     Optional<Ddi4StudyUnit> find(String agencyId, String id);
 
+    Optional<Ddi4StudyUnit> findMirroring(Collection<String> operationIris);
+
     void addPhysicalInstance(Ddi4StudyUnit studyUnit, Reference physicalInstanceReference);
 
     /**

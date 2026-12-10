@@ -188,6 +188,7 @@ class OperationsRepositoryTest {
                         "http://id.insee.fr/operations/operation/o1500",
                         "o1500",
                         "http://id.insee.fr/operations/operation/s1001",
+                        "s1001",
                         new BilingualLabel("Enquête emploi", "Labour survey"),
                         new BilingualLabel("EEC", "LFS")));
     }
