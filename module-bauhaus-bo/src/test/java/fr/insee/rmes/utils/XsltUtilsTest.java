@@ -11,7 +11,7 @@ import java.nio.file.*;
 import java.nio.file.FileSystem;
 import java.util.*;
 import javax.xml.transform.TransformerException;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.xmlunit.builder.DiffBuilder;
@@ -32,7 +32,7 @@ class XsltUtilsTest {
 
         Path tempDir = new Path() {
             @Override
-            public @NotNull FileSystem getFileSystem() {
+            public @NonNull FileSystem getFileSystem() {
                 return null;
             }
 
@@ -62,65 +62,65 @@ class XsltUtilsTest {
             }
 
             @Override
-            public @NotNull Path getName(int index) {
+            public @NonNull Path getName(int index) {
                 return null;
             }
 
             @Override
-            public @NotNull Path subpath(int beginIndex, int endIndex) {
+            public @NonNull Path subpath(int beginIndex, int endIndex) {
                 return null;
             }
 
             @Override
-            public boolean startsWith(@NotNull Path other) {
+            public boolean startsWith(@NonNull Path other) {
                 return false;
             }
 
             @Override
-            public boolean endsWith(@NotNull Path other) {
+            public boolean endsWith(@NonNull Path other) {
                 return false;
             }
 
             @Override
-            public @NotNull Path normalize() {
+            public @NonNull Path normalize() {
                 return null;
             }
 
             @Override
-            public @NotNull Path resolve(@NotNull Path other) {
+            public @NonNull Path resolve(@NonNull Path other) {
                 return null;
             }
 
             @Override
-            public @NotNull Path relativize(@NotNull Path other) {
+            public @NonNull Path relativize(@NonNull Path other) {
                 return null;
             }
 
             @Override
-            public @NotNull URI toUri() {
+            public @NonNull URI toUri() {
                 return null;
             }
 
             @Override
-            public @NotNull Path toAbsolutePath() {
+            public @NonNull Path toAbsolutePath() {
                 return null;
             }
 
             @Override
-            public @NotNull Path toRealPath(@NotNull LinkOption... options) {
+            public @NonNull Path toRealPath(@NonNull LinkOption... options) {
                 return null;
             }
 
             @Override
-            public @NotNull WatchKey register(
-                    @NotNull WatchService watcher,
-                    WatchEvent.@NotNull Kind<?>[] events,
-                    @NotNull WatchEvent.Modifier... modifiers) {
+            public @NonNull WatchKey register(
+                    @NonNull WatchService watcher,
+                    WatchEvent.@NonNull Kind<?>[] events,
+                    WatchEvent.@NonNull Modifier... modifiers) {
                 return null;
             }
 
             @Override
-            public int compareTo(@NotNull Path other) {
+            public int compareTo(@NonNull Path other) {
                 return 0;
             }
         };
