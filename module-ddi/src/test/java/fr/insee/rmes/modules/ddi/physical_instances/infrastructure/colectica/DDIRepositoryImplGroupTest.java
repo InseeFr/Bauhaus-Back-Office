@@ -91,6 +91,15 @@ class DDIRepositoryImplGroupTest {
         }
 
         @Test
+        void findMirroring_shouldDelegateToTheGroupsBySeriesLookup() {
+            List<String> iris = List.of("http://bauhaus/operations/serie/s1001");
+
+            groupRepository.findMirroring(iris);
+
+            verify(ddiRepository).findGroupMirroring(iris);
+        }
+
+        @Test
         void deprecate_shouldDeprecateOnlyTheRequestedExistingGroups() {
             when(ddiRepository.getGroups())
                     .thenReturn(List.of(
@@ -193,6 +202,15 @@ class DDIRepositoryImplGroupTest {
             InOrder inOrder = inOrder(colecticaClient, ddiRepository);
             inOrder.verify(colecticaClient).createOrUpdateItems(any());
             inOrder.verify(ddiRepository).refreshStudyUnitsByOperationCache();
+        }
+
+        @Test
+        void findMirroring_shouldDelegateToTheStudyUnitsByOperationLookup() {
+            List<String> iris = List.of("http://bauhaus/operations/operation/op1");
+
+            studyUnitRepository.findMirroring(iris);
+
+            verify(ddiRepository).findStudyUnitMirroring(iris);
         }
 
         @Test

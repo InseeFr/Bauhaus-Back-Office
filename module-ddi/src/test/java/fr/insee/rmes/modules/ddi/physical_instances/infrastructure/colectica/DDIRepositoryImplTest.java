@@ -2531,6 +2531,100 @@ class DDIRepositoryImplTest {
         assertThat(ddiRepository.refreshStudyUnitsByOperationCache()).isEqualTo(1);
     }
 
+    @Test
+    void findStudyUnitMirroring_readsTheLatestStudyUnitFoundByUserIdInColectica() {
+        String managementIri = "http://bauhaus/operations/operation/op1";
+        List<String> iris = List.of("http://id.insee.fr/operations/operation/op1", managementIri);
+        String xml = studyUnitFragment(managementIri, "");
+        when(colecticaClient.queryByUserIds(List.of(STUDY_UNIT_ITEM_TYPE), iris))
+                .thenReturn(studyUnitQueryResponse("int.legacy", "su-legacy"));
+        when(colecticaClient.getItem("int.legacy", "su-legacy", "1"))
+                .thenReturn(studyUnitItemResponse("int.legacy", "su-legacy", xml));
+        Ddi4StudyUnit legacy = new Ddi4StudyUnit(
+                Ddi4StudyUnit.TYPE_NAME, null, null, "int.legacy", "su-legacy", "1", null, managementIri, null);
+        when(ddi3ToDdi4Converter.toStudyUnit(xml)).thenReturn(legacy);
+
+        Optional<Ddi4StudyUnit> found = ddiRepository.findStudyUnitMirroring(iris);
+
+        assertThat(found).contains(legacy);
+        verify(colecticaClient, never()).getDescriptions(anyList());
+    }
+
+    @Test
+    void findStudyUnitMirroring_isEmptyWhenColecticaFindsNoStudyUnitWithTheIris() {
+        when(colecticaClient.queryByUserIds(anyList(), anyList()))
+                .thenReturn(new ColecticaResponse(List.of(), 0, 0, null, null, null));
+
+        assertThat(ddiRepository.findStudyUnitMirroring(List.of("http://id.insee.fr/op1")))
+                .isEmpty();
+        verify(colecticaClient, never()).getItem(anyString(), anyString(), anyString());
+    }
+
+    private static final String LEGACY_GROUP_XML = """
+            <Fragment xmlns="ddi:instance:3_3" xmlns:r="ddi:reusable:3_3" xmlns:g="ddi:group:3_3">
+              <g:Group>
+                <r:Agency>int.legacy</r:Agency>
+                <r:ID>grp-legacy</r:ID>
+                <r:UserID typeOfUserID="URI">http://bauhaus/operations/serie/s1001</r:UserID>
+              </g:Group>
+            </Fragment>""";
+
+    @Test
+    void findGroupMirroring_readsTheLatestGroupFoundByUserIdInColectica() {
+        List<String> iris =
+                List.of("http://id.insee.fr/operations/serie/s1001", "http://bauhaus/operations/serie/s1001");
+        when(colecticaClient.queryByUserIds(List.of(GROUP_ITEM_TYPE), iris))
+                .thenReturn(new ColecticaResponse(
+                        List.of(aColecticaItem(GROUP_ITEM_TYPE, "grp-legacy")
+                                .agency("int.legacy")
+                                .version(3)
+                                .build()),
+                        1,
+                        1,
+                        null,
+                        null,
+                        null));
+        when(colecticaClient.getItem("int.legacy", "grp-legacy", "3"))
+                .thenReturn(new ColecticaItemResponse(
+                        GROUP_ITEM_TYPE,
+                        "int.legacy",
+                        3,
+                        "grp-legacy",
+                        LEGACY_GROUP_XML,
+                        "2025-01-01T00:00:00",
+                        null,
+                        false,
+                        false,
+                        false,
+                        null));
+        Ddi4Group legacy = new Ddi4Group(
+                Ddi4Group.TYPE_NAME,
+                null,
+                null,
+                "int.legacy",
+                "grp-legacy",
+                "3",
+                null,
+                null,
+                null,
+                List.of("http://bauhaus/operations/serie/s1001"),
+                null,
+                null);
+        when(ddi3ToDdi4Converter.toGroup(LEGACY_GROUP_XML)).thenReturn(legacy);
+
+        assertThat(ddiRepository.findGroupMirroring(iris)).contains(legacy);
+    }
+
+    @Test
+    void findGroupMirroring_isEmptyWhenColecticaFindsNoGroupWithTheIris() {
+        when(colecticaClient.queryByUserIds(anyList(), anyList()))
+                .thenReturn(new ColecticaResponse(List.of(), 0, 0, null, null, null));
+
+        assertThat(ddiRepository.findGroupMirroring(List.of("http://id.insee.fr/operations/serie/s9999")))
+                .isEmpty();
+        verify(colecticaClient, never()).getItem(anyString(), anyString(), anyString());
+    }
+
     private void stubPhysicalInstanceCreation() {
         when(instanceConfiguration.defaultAgencyId()).thenReturn("fr.insee");
         when(instanceConfiguration.itemFormat()).thenReturn("dc337820-af3a-4c0b-82f9-cf02535cde83");

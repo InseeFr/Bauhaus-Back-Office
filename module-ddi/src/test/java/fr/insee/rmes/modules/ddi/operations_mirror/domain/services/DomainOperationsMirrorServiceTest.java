@@ -42,7 +42,16 @@ class DomainOperationsMirrorServiceTest {
     private final DDIService ddiService = mock(DDIService.class);
 
     private final DomainOperationsMirrorService service = new DomainOperationsMirrorService(
-            groupService, studyUnitService, ddiService, AGENCY, List.of("fr-FR", "en-GB"));
+            groupService,
+            studyUnitService,
+            ddiService,
+            operationId -> List.of(
+                    "http://id.insee.fr/operations/operation/" + operationId,
+                    "http://bauhaus/operations/operation/" + operationId),
+            seriesId -> List.of(
+                    "http://id.insee.fr/operations/serie/" + seriesId, "http://bauhaus/operations/serie/" + seriesId),
+            AGENCY,
+            List.of("fr-FR", "en-GB"));
 
     @Test
     void mirrorSeries_createsAGroupIdentifiedByTheSeriesIri() {
@@ -351,6 +360,7 @@ class DomainOperationsMirrorServiceTest {
                 OPERATION_IRI,
                 "o1500",
                 seriesIri,
+                seriesIri == null ? null : "s1001",
                 new BilingualLabel("Enquête emploi", "Labour force survey"),
                 new BilingualLabel("EEC", "LFS"));
     }
@@ -469,6 +479,151 @@ class DomainOperationsMirrorServiceTest {
 
         verify(groupService, never()).find(any(), any());
         verify(groupService, never()).createOrUpdate(any());
+    }
+
+    private static final String LEGACY_AGENCY = "int.legacy";
+    private static final String MANAGEMENT_OPERATION_IRI = "http://bauhaus/operations/operation/o1500";
+    private static final String MANAGEMENT_SERIES_IRI = "http://bauhaus/operations/serie/s1001";
+
+    private static Ddi4StudyUnit legacyStudyUnit(List<Reference> logicalProducts, List<Reference> physicalInstances) {
+        return new Ddi4StudyUnit(
+                Ddi4StudyUnit.TYPE_NAME,
+                null,
+                "urn:ddi:" + LEGACY_AGENCY + ":legacy-su:4",
+                LEGACY_AGENCY,
+                "legacy-su",
+                "4",
+                new Citation(List.of(new LangString("fr-FR", "Ancien libellé"))),
+                MANAGEMENT_OPERATION_IRI,
+                physicalInstances,
+                logicalProducts);
+    }
+
+    private static Ddi4Group legacyGroup(List<Reference> studyUnitReferences) {
+        return new Ddi4Group(
+                Ddi4Group.TYPE_NAME,
+                null,
+                "urn:ddi:" + LEGACY_AGENCY + ":legacy-group:2",
+                LEGACY_AGENCY,
+                "legacy-group",
+                "2",
+                null,
+                new Citation(List.of(new LangString("fr-FR", "Ancien libellé"))),
+                studyUnitReferences,
+                List.of(MANAGEMENT_SERIES_IRI),
+                "insee:StatisticalOperationSeries",
+                List.of(Reference.of(LEGACY_AGENCY, "legacy-group-lp", "1", "LogicalProduct")));
+    }
+
+    @Test
+    void mirrorOperation_updatesTheStudyUnitThatAlreadyMirrorsTheOperationUnderAnotherIdentifier() {
+        Reference logicalProduct = Reference.of(LEGACY_AGENCY, "legacy-lp", "1", "LogicalProduct");
+        Reference physicalInstance = Reference.of(LEGACY_AGENCY, "legacy-pi", "1", "PhysicalInstance");
+        when(studyUnitService.find(AGENCY, expectedStudyUnitId())).thenReturn(Optional.empty());
+        when(studyUnitService.findMirroring(List.of(OPERATION_IRI, MANAGEMENT_OPERATION_IRI)))
+                .thenReturn(Optional.of(legacyStudyUnit(List.of(logicalProduct), List.of(physicalInstance))));
+
+        service.mirror(operationSaved(null));
+
+        ArgumentCaptor<Ddi4StudyUnit> captor = ArgumentCaptor.forClass(Ddi4StudyUnit.class);
+        verify(studyUnitService).createOrUpdate(captor.capture());
+        Ddi4StudyUnit written = captor.getValue();
+        assertThat(written.agency()).isEqualTo(LEGACY_AGENCY);
+        assertThat(written.id()).isEqualTo("legacy-su");
+        assertThat(written.version()).isEqualTo("4");
+        assertThat(written.urn()).isEqualTo("urn:ddi:" + LEGACY_AGENCY + ":legacy-su:4");
+        assertThat(written.operationIri()).isEqualTo(MANAGEMENT_OPERATION_IRI);
+        assertThat(written.logicalProductReferences()).containsExactly(logicalProduct);
+        assertThat(written.physicalInstanceReferences()).containsExactly(physicalInstance);
+        assertThat(written.citation().title()).first().isEqualTo(new LangString("fr-FR", "Enquête emploi"));
+        verify(ddiService, never()).createLogicalProduct(any());
+        verify(ddiService, never()).createVariableScheme(any());
+    }
+
+    @Test
+    void mirrorOperation_givesALogicalProductToAFoundStudyUnitThatHasNone() {
+        when(studyUnitService.find(AGENCY, expectedStudyUnitId())).thenReturn(Optional.empty());
+        when(studyUnitService.findMirroring(any())).thenReturn(Optional.of(legacyStudyUnit(null, null)));
+
+        service.mirror(operationSaved(null));
+
+        verify(ddiService).createLogicalProduct(any());
+        ArgumentCaptor<Ddi4StudyUnit> captor = ArgumentCaptor.forClass(Ddi4StudyUnit.class);
+        verify(studyUnitService).createOrUpdate(captor.capture());
+        assertThat(captor.getValue().id()).isEqualTo("legacy-su");
+        assertThat(captor.getValue().logicalProductReferences()).hasSize(1);
+    }
+
+    @Test
+    void mirrorOperation_doesNotSearchByIriWhenTheStudyUnitCarriesTheMirrorIdentifier() {
+        when(studyUnitService.find(AGENCY, expectedStudyUnitId()))
+                .thenReturn(Optional.of(new Ddi4StudyUnit(
+                        Ddi4StudyUnit.TYPE_NAME,
+                        null,
+                        "urn:ddi:fr.insee:" + expectedStudyUnitId() + ":1",
+                        AGENCY,
+                        expectedStudyUnitId(),
+                        "1",
+                        new Citation(List.of(new LangString("fr-FR", "Ancien libellé"))),
+                        OPERATION_IRI,
+                        null)));
+
+        service.mirror(operationSaved(null));
+
+        verify(studyUnitService, never()).findMirroring(any());
+    }
+
+    @Test
+    void mirrorOperation_filesAFoundStudyUnitUnderTheGroupThatAlreadyMirrorsTheSeries() {
+        when(studyUnitService.find(AGENCY, expectedStudyUnitId())).thenReturn(Optional.empty());
+        when(studyUnitService.findMirroring(any()))
+                .thenReturn(Optional.of(legacyStudyUnit(
+                        List.of(Reference.of(LEGACY_AGENCY, "legacy-lp", "1", "LogicalProduct")), null)));
+        when(groupService.find(AGENCY, expectedGroupId())).thenReturn(Optional.empty());
+        when(groupService.findMirroring(List.of(SERIES_IRI, MANAGEMENT_SERIES_IRI)))
+                .thenReturn(Optional.of(legacyGroup(null)));
+
+        service.mirror(operationSaved(SERIES_IRI));
+
+        Ddi4Group group = capturedGroup();
+        assertThat(group.id()).isEqualTo("legacy-group");
+        assertThat(group.agency()).isEqualTo(LEGACY_AGENCY);
+        assertThat(group.version()).isEqualTo("2");
+        assertThat(group.studyUnitReference())
+                .containsExactly(Reference.of(LEGACY_AGENCY, "legacy-su", "4", "StudyUnit"));
+    }
+
+    @Test
+    void mirrorSeries_updatesTheGroupThatAlreadyMirrorsTheSeriesUnderAnotherIdentifier() {
+        Reference studyUnit = Reference.of(LEGACY_AGENCY, "legacy-su", "4", "StudyUnit");
+        when(groupService.find(AGENCY, expectedGroupId())).thenReturn(Optional.empty());
+        when(groupService.findMirroring(List.of(SERIES_IRI, MANAGEMENT_SERIES_IRI)))
+                .thenReturn(Optional.of(legacyGroup(List.of(studyUnit))));
+
+        service.mirror(new SeriesSaved(
+                SERIES_IRI, "s1001", new BilingualLabel("Nouveau libellé", null), new BilingualLabel(null, null)));
+
+        Ddi4Group group = capturedGroup();
+        assertThat(group.agency()).isEqualTo(LEGACY_AGENCY);
+        assertThat(group.id()).isEqualTo("legacy-group");
+        assertThat(group.version()).isEqualTo("2");
+        assertThat(group.urn()).isEqualTo("urn:ddi:" + LEGACY_AGENCY + ":legacy-group:2");
+        assertThat(group.studyUnitReference()).containsExactly(studyUnit);
+        assertThat(group.logicalProductReference())
+                .containsExactly(Reference.of(LEGACY_AGENCY, "legacy-group-lp", "1", "LogicalProduct"));
+        assertThat(group.seriesIris()).containsExactly(MANAGEMENT_SERIES_IRI, SERIES_IRI);
+        verify(ddiService, never()).createLogicalProduct(any());
+    }
+
+    @Test
+    void mirrorSeries_doesNotSearchByIriWhenTheGroupCarriesTheMirrorIdentifier() {
+        when(groupService.find(AGENCY, expectedGroupId()))
+                .thenReturn(Optional.of(existingGroup("1", "Ancien libellé", null, List.of(SERIES_IRI), null)));
+
+        service.mirror(new SeriesSaved(
+                SERIES_IRI, "s1001", new BilingualLabel("Nouveau libellé", null), new BilingualLabel(null, null)));
+
+        verify(groupService, never()).findMirroring(any());
     }
 
     private Ddi4Group existingGroup(List<Reference> studyUnitReferences) {

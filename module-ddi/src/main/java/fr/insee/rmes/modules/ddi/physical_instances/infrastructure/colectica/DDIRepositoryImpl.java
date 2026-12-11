@@ -227,6 +227,16 @@ public class DDIRepositoryImpl implements DDIRepository {
     }
 
     @Override
+    public Optional<Ddi4StudyUnit> findStudyUnitMirroring(Collection<String> operationIris) {
+        return catalog.findStudyUnitMirroring(operationIris);
+    }
+
+    @Override
+    public Optional<Ddi4Group> findGroupMirroring(Collection<String> seriesIris) {
+        return catalog.findGroupMirroring(seriesIris);
+    }
+
+    @Override
     public Optional<String> findStudyUnitXmlByOperationIri(String operationIri, @Nullable Instant modifiedSince) {
         return catalog.findStudyUnitXmlByOperationIri(operationIri, modifiedSince);
     }

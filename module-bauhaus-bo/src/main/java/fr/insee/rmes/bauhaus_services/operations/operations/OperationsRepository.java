@@ -208,6 +208,7 @@ public class OperationsRepository extends RdfService {
                 idSeries == null
                         ? null
                         : bauhausUriBuilder.getCompleteUriPublication(ObjectType.SERIES.labelType(), idSeries),
+                idSeries,
                 new BilingualLabel(operation.getPrefLabelLg1(), operation.getPrefLabelLg2()),
                 new BilingualLabel(operation.getAltLabelLg1(), operation.getAltLabelLg2())));
     }

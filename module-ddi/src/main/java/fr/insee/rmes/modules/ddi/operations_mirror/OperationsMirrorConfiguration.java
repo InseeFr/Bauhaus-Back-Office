@@ -6,6 +6,8 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDISe
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.GroupService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.StudyUnitService;
 import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.ColecticaConfiguration;
+import fr.insee.rmes.modules.operation.operations.domain.port.serverside.OperationIrisPort;
+import fr.insee.rmes.modules.operation.series.domain.port.serverside.SeriesIrisPort;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,11 +34,15 @@ public class OperationsMirrorConfiguration {
             GroupService groupService,
             StudyUnitService studyUnitService,
             DDIService ddiService,
+            OperationIrisPort operationIrisPort,
+            SeriesIrisPort seriesIrisPort,
             ColecticaConfiguration colecticaConfiguration) {
         return new DomainOperationsMirrorService(
                 groupService,
                 studyUnitService,
                 ddiService,
+                operationIrisPort,
+                seriesIrisPort,
                 colecticaConfiguration.server().defaultAgencyId(),
                 colecticaConfiguration.langs());
     }

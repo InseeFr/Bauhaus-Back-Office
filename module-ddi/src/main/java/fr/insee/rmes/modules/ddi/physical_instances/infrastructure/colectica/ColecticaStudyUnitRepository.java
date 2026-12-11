@@ -42,6 +42,11 @@ public class ColecticaStudyUnitRepository extends AbstractColecticaItemRepositor
     }
 
     @Override
+    public Optional<Ddi4StudyUnit> findMirroring(Collection<String> operationIris) {
+        return ddiRepository.findStudyUnitMirroring(operationIris);
+    }
+
+    @Override
     public void deprecate(Collection<String> studyUnitIds) {
         if (studyUnitIds == null || studyUnitIds.isEmpty()) {
             logger.info("No study unit id provided to deprecate");

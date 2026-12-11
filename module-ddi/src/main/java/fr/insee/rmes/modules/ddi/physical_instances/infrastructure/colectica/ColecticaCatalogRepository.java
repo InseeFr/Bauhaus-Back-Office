@@ -18,6 +18,7 @@ import fr.insee.rmes.colectica.client.dto.ColecticaResponse;
 import fr.insee.rmes.colectica.client.dto.GetDescriptionsRequest;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.StudyUnitNotFoundException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi3Response;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Group;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4PhysicalInstance;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Response;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4StudyUnit;
@@ -92,6 +93,29 @@ class ColecticaCatalogRepository {
         this.labels = labels;
         this.ddi3ToDdi4Converter = ddi3ToDdi4Converter;
         this.studyUnitsByOperation = new StudyUnitsByOperationIndex(this::loadStudyUnits, refreshExecutor);
+    }
+
+    Optional<Ddi4StudyUnit> findStudyUnitMirroring(Collection<String> operationIris) {
+        return latestXmlMirroring(itemType(STUDY_UNIT), operationIris).map(ddi3ToDdi4Converter::toStudyUnit);
+    }
+
+    Optional<Ddi4Group> findGroupMirroring(Collection<String> seriesIris) {
+        return latestXmlMirroring(itemType(GROUP), seriesIris).map(ddi3ToDdi4Converter::toGroup);
+    }
+
+    private Optional<String> latestXmlMirroring(String itemTypeUuid, Collection<String> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Optional.empty();
+        }
+        ColecticaResponse response = colecticaClient.queryByUserIds(List.of(itemTypeUuid), List.copyOf(userIds));
+        if (response == null || response.results() == null) {
+            return Optional.empty();
+        }
+        return ColecticaItems.latestVersions(response.results()).stream()
+                .findFirst()
+                .map(item ->
+                        colecticaClient.getItem(item.agencyId(), item.identifier(), String.valueOf(item.version())))
+                .map(ColecticaItemResponse::item);
     }
 
     /** Calcule le cache opération → StudyUnits (au démarrage) ; les erreurs de Colectica remontent. */

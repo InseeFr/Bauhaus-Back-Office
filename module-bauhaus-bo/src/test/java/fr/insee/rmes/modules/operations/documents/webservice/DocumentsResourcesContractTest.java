@@ -375,6 +375,12 @@ class DocumentsResourcesContractTest {
     }
 
     @Test
+    void should_let_a_cross_origin_client_read_the_name_of_the_downloaded_file() throws Exception {
+        mvc.perform(get("/documents/document/12/file"))
+                .andExpect(header().string("Access-Control-Expose-Headers", containsString("Content-Disposition")));
+    }
+
+    @Test
     void should_answer_404_when_the_file_is_missing_from_the_storage() throws Exception {
         storage.delete("Note.pdf");
 

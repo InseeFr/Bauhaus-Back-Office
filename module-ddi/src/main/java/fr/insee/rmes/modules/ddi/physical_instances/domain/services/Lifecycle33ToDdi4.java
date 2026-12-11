@@ -422,6 +422,10 @@ public class Lifecycle33ToDdi4 {
         for (ReferenceType ref : su.getPhysicalInstanceReferenceArray()) {
             piRefs.add(readReference(ref));
         }
+        List<Reference> logicalProductRefs = new ArrayList<>();
+        for (ReferenceType ref : su.getLogicalProductReferenceArray()) {
+            logicalProductRefs.add(readReference(ref));
+        }
         return new Ddi4StudyUnit(
                 Ddi4StudyUnit.TYPE_NAME,
                 CogsDate.ofDateTime(su.xgetVersionDate().getStringValue()),
@@ -432,7 +436,7 @@ public class Lifecycle33ToDdi4 {
                 readCitation(su.getCitation()),
                 operationIri,
                 piRefs.isEmpty() ? null : piRefs,
-                null,
+                logicalProductRefs.isEmpty() ? null : logicalProductRefs,
                 readVersionResponsibility(su));
     }
 

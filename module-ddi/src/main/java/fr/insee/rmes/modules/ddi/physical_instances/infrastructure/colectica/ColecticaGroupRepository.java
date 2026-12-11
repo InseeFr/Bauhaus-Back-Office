@@ -59,6 +59,11 @@ public class ColecticaGroupRepository extends AbstractColecticaItemRepository im
     }
 
     @Override
+    public Optional<Ddi4Group> findMirroring(Collection<String> seriesIris) {
+        return ddiRepository.findGroupMirroring(seriesIris);
+    }
+
+    @Override
     public void deprecate(Collection<String> groupIds) {
         if (groupIds == null || groupIds.isEmpty()) {
             logger.info("No group id provided to deprecate");
