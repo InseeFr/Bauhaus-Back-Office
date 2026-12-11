@@ -237,11 +237,6 @@ public class DDIRepositoryImpl implements DDIRepository {
     }
 
     @Override
-    public void invalidateGroupsBySeriesCache() {
-        catalog.invalidateGroupsBySeries();
-    }
-
-    @Override
     public Optional<String> findStudyUnitXmlByOperationIri(String operationIri, @Nullable Instant modifiedSince) {
         return catalog.findStudyUnitXmlByOperationIri(operationIri, modifiedSince);
     }

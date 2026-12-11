@@ -81,7 +81,6 @@ class ColecticaCatalogRepository {
     private final ColecticaLabels labels;
     private final DDI3toDDI4ConverterService ddi3ToDdi4Converter;
     private final StudyUnitsByOperationIndex studyUnitsByOperation;
-    private final GroupsBySeriesIndex groupsBySeries;
 
     ColecticaCatalogRepository(
             ColecticaConfiguration.ColecticaInstanceConfiguration instanceConfiguration,
@@ -94,36 +93,29 @@ class ColecticaCatalogRepository {
         this.labels = labels;
         this.ddi3ToDdi4Converter = ddi3ToDdi4Converter;
         this.studyUnitsByOperation = new StudyUnitsByOperationIndex(this::loadStudyUnits, refreshExecutor);
-        this.groupsBySeries = new GroupsBySeriesIndex(this::loadGroups);
     }
 
     Optional<Ddi4StudyUnit> findStudyUnitMirroring(Collection<String> operationIris) {
-        return studyUnitsByOperation.studyUnitsMirroring(operationIris).stream()
-                .findFirst()
-                .map(item -> ddi3ToDdi4Converter.toStudyUnit(item.item()));
+        return latestXmlMirroring(itemType(STUDY_UNIT), operationIris).map(ddi3ToDdi4Converter::toStudyUnit);
     }
 
     Optional<Ddi4Group> findGroupMirroring(Collection<String> seriesIris) {
-        return groupsBySeries.groupMirroring(seriesIris).map(item -> ddi3ToDdi4Converter.toGroup(item.item()));
+        return latestXmlMirroring(itemType(GROUP), seriesIris).map(ddi3ToDdi4Converter::toGroup);
     }
 
-    void invalidateGroupsBySeries() {
-        groupsBySeries.invalidate();
-    }
-
-    private List<GroupsBySeriesIndex.IndexedGroup> loadGroups() {
-        List<ColecticaItem> groups = latestItemsOfType(itemType(GROUP));
-        if (groups.isEmpty()) {
-            return List.of();
+    private Optional<String> latestXmlMirroring(String itemTypeUuid, Collection<String> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Optional.empty();
         }
-        ColecticaItemResponse[] items = colecticaClient.getDescriptions(ColecticaItems.identifiersOf(groups));
-        if (items == null) {
-            return List.of();
+        ColecticaResponse response = colecticaClient.queryByUserIds(List.of(itemTypeUuid), List.copyOf(userIds));
+        if (response == null || response.results() == null) {
+            return Optional.empty();
         }
-        return Arrays.stream(items)
-                .filter(Objects::nonNull)
-                .map(item -> new GroupsBySeriesIndex.IndexedGroup(item, Set.copyOf(ColecticaXml.userIds(item.item()))))
-                .toList();
+        return ColecticaItems.latestVersions(response.results()).stream()
+                .findFirst()
+                .map(item ->
+                        colecticaClient.getItem(item.agencyId(), item.identifier(), String.valueOf(item.version())))
+                .map(ColecticaItemResponse::item);
     }
 
     /** Calcule le cache opération → StudyUnits (au démarrage) ; les erreurs de Colectica remontent. */

@@ -16,6 +16,7 @@ import fr.insee.rmes.colectica.client.dto.QueryAdvancedRequest;
 import fr.insee.rmes.colectica.client.dto.QueryRequest;
 import fr.insee.rmes.colectica.client.dto.SetQueryRequest;
 import fr.insee.rmes.colectica.client.dto.UpdateItemStateRequest;
+import fr.insee.rmes.colectica.client.dto.UserIdQueryRequest;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -89,6 +90,17 @@ public class ColecticaClient {
                 .contentType(MediaType.APPLICATION_JSON)
                 .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + token)
                 .body(new QueryRequest(itemTypes))
+                .retrieve()
+                .body(ColecticaResponse.class));
+    }
+
+    public ColecticaResponse queryByUserIds(List<String> itemTypes, List<String> userIds) {
+        return withAuth(token -> restClient
+                .post()
+                .uri(baseApiUrl + "_query")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + token)
+                .body(new UserIdQueryRequest(itemTypes, userIds))
                 .retrieve()
                 .body(ColecticaResponse.class));
     }

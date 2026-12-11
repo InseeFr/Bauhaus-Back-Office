@@ -124,6 +124,35 @@ class ColecticaClientTest {
     }
 
     @Test
+    void queryByUserIds_searchesTheLatestItemsOfTheGivenTypesWhoseUserIdIsOneOfTheTerms() {
+        Fixture f = newFixture();
+        f.server
+                .expect(requestTo(BASE_API_URL + "_query"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(header("Authorization", "Bearer " + TOKEN))
+                .andExpect(jsonPath("$.itemTypes[0]").value(LOGICAL_PRODUCT_TYPE))
+                .andExpect(jsonPath("$.searchLatestVersion").value(true))
+                .andExpect(jsonPath("$.searchTerms[0]").value("http://id.insee.fr/operations/serie/s2030"))
+                .andExpect(jsonPath("$.searchTerms[1]").value("http://bauhaus/operations/serie/s2030"))
+                .andExpect(jsonPath("$.searchTargets[0]").value("UserId"))
+                .andExpect(jsonPath("$.searchSets").doesNotExist())
+                .andRespond(withSuccess(
+                        "{\"Results\":[{\"Identifier\":\"grp-1\",\"AgencyId\":\"fr.insee\",\"Version\":2}],"
+                                + "\"TotalResults\":1,\"ReturnedResults\":1}",
+                        MediaType.APPLICATION_JSON));
+
+        ColecticaResponse response = f.client.queryByUserIds(
+                List.of(LOGICAL_PRODUCT_TYPE),
+                List.of("http://id.insee.fr/operations/serie/s2030", "http://bauhaus/operations/serie/s2030"));
+
+        f.server.verify();
+        assertThat(response.results()).singleElement().satisfies(item -> {
+            assertThat(item.identifier()).isEqualTo("grp-1");
+            assertThat(item.version()).isEqualTo(2);
+        });
+    }
+
+    @Test
     void query_postsItemTypesWithBearerTokenAndMapsResponse() {
         Fixture f = newFixture();
         f.server

@@ -91,26 +91,6 @@ class DDIRepositoryImplGroupTest {
         }
 
         @Test
-        void createOrUpdate_shouldInvalidateTheGroupsBySeriesCacheOnceWritten() {
-            groupRepository.createOrUpdate(new Ddi4Group(
-                    Ddi4Group.TYPE_NAME,
-                    CogsDate.ofDateTime("2026-04-02T00:00:00Z"),
-                    "urn:ddi:fr.insee:group-uuid:1",
-                    "fr.insee",
-                    "group-uuid",
-                    "1",
-                    "bauhaus",
-                    new Citation(LangStrings.of("fr-FR", "s1001 Group")),
-                    null,
-                    List.of("http://id.insee.fr/operations/serie/s1001"),
-                    "insee:StatisticalOperationSeries"));
-
-            InOrder inOrder = inOrder(colecticaClient, ddiRepository);
-            inOrder.verify(colecticaClient).createOrUpdateItems(any());
-            inOrder.verify(ddiRepository).invalidateGroupsBySeriesCache();
-        }
-
-        @Test
         void findMirroring_shouldDelegateToTheGroupsBySeriesLookup() {
             List<String> iris = List.of("http://bauhaus/operations/serie/s1001");
 

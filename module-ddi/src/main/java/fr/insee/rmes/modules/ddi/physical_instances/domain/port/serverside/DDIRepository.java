@@ -261,8 +261,6 @@ public interface DDIRepository {
 
     Optional<Ddi4Group> findGroupMirroring(Collection<String> seriesIris);
 
-    void invalidateGroupsBySeriesCache();
-
     Optional<String> findStudyUnitXmlByOperationIri(String operationIri, @Nullable Instant modifiedSince);
 
     /** Les mêmes objets — StudyUnit et PhysicalInstances déréférencées — en DDI 4 (#1145). */
