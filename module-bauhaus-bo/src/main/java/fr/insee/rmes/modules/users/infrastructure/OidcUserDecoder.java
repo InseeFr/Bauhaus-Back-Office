@@ -5,7 +5,7 @@ import static java.util.Optional.*;
 import com.nimbusds.jose.shaded.gson.JsonElement;
 import fr.insee.rmes.modules.commons.hexagonal.ServerSideAdaptor;
 import fr.insee.rmes.modules.organisations.domain.exceptions.OrganisationFetchException;
-import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationsService;
+import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationsRepository;
 import fr.insee.rmes.modules.users.domain.exceptions.EmptyUserInformationException;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;
 import fr.insee.rmes.modules.users.domain.model.Stamp;
@@ -22,15 +22,15 @@ public class OidcUserDecoder implements UserDecoder {
     private static final Logger logger = LoggerFactory.getLogger(OidcUserDecoder.class);
     public static final String LOG_INFO_DEFAULT_STAMP = "User {} uses default stamp";
 
-    private final OrganisationsService organisationService;
+    private final OrganisationsRepository organisationsRepository;
     private final JwtProperties jwtProperties;
     private final RoleClaimExtractor roleClaimExtractor;
 
     public OidcUserDecoder(
-            OrganisationsService organisationService,
+            OrganisationsRepository organisationsRepository,
             JwtProperties jwtProperties,
             RoleClaimExtractor roleClaimExtractor) {
-        this.organisationService = organisationService;
+        this.organisationsRepository = organisationsRepository;
         this.jwtProperties = jwtProperties;
         this.roleClaimExtractor = roleClaimExtractor;
     }
@@ -149,7 +149,7 @@ public class OidcUserDecoder implements UserDecoder {
 
     private Optional<String> fetchAdmsIdentifier(String stamp) {
         try {
-            return organisationService.getAdmsIdentifier(stamp);
+            return organisationsRepository.getAdmsIdentifier(stamp);
         } catch (OrganisationFetchException _) {
             logger.debug("Impossible to fetch the adms:identifier for stamp {}", stamp);
             return empty();
@@ -158,7 +158,7 @@ public class OidcUserDecoder implements UserDecoder {
 
     private Optional<String> fetchDctermsIdentifier(String hie) {
         try {
-            return organisationService.getDctermsIdentifier(hie);
+            return organisationsRepository.getDctermsIdentifier(hie);
         } catch (OrganisationFetchException _) {
             logger.debug("Impossible to fetch the dcterms:identifier for hie {}", hie);
             return empty();

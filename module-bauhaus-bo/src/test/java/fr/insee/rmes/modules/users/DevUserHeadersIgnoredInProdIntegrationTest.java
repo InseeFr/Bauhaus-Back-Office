@@ -5,7 +5,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import fr.insee.rmes.BauhausConfiguration;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
-import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationsService;
+import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationsRepository;
 import fr.insee.rmes.modules.users.domain.port.serverside.StampChecker;
 import fr.insee.rmes.modules.users.infrastructure.DevAuthenticationFilter;
 import fr.insee.rmes.modules.users.infrastructure.DevUserProperties;
@@ -60,7 +60,7 @@ class DevUserHeadersIgnoredInProdIntegrationTest {
     private JwtDecoder jwtDecoder;
 
     @MockitoBean
-    private OrganisationsService organisationsService;
+    private OrganisationsRepository organisationsRepository;
 
     @MockitoBean
     private StampChecker stampChecker;

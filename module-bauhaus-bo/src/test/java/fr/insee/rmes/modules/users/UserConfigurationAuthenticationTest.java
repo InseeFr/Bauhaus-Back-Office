@@ -5,7 +5,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import fr.insee.rmes.BauhausConfiguration;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
-import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationsService;
+import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationsRepository;
 import fr.insee.rmes.modules.users.domain.port.serverside.RbacFetcher;
 import fr.insee.rmes.modules.users.domain.port.serverside.StampChecker;
 import fr.insee.rmes.modules.users.infrastructure.JwtProperties;
@@ -48,7 +48,7 @@ class UserConfigurationAuthenticationTest {
     JwtDecoder jwtDecoder;
 
     @MockitoBean
-    OrganisationsService organisationsService;
+    OrganisationsRepository organisationsRepository;
 
     @MockitoBean
     RbacFetcher rbacFetcher;

@@ -7,10 +7,12 @@ import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationsS
 import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationRepository;
 import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationsRepository;
 import fr.insee.rmes.modules.organisations.infrastructure.CachingOrganisationIdentifiersRepository;
+import fr.insee.rmes.modules.organisations.infrastructure.graphdb.GraphDBOrganisationsRepository;
 import java.time.Duration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 
 @Configuration
 @EnableConfigurationProperties(OrganisationsProperties.class)
@@ -24,9 +26,14 @@ public class OrganisationConfiguration {
     }
 
     @Bean
-    OrganisationsService organisationsService(OrganisationsRepository organisationRepository) {
+    @Primary
+    OrganisationsRepository cachingOrganisationsRepository(GraphDBOrganisationsRepository graphDbRepository) {
         // Les timbres de l'utilisateur sont complétés à chaque requête : la correspondance est mémoïsée.
-        return new DomainOrganisationsService(
-                new CachingOrganisationIdentifiersRepository(organisationRepository, IDENTIFIERS_TTL));
+        return new CachingOrganisationIdentifiersRepository(graphDbRepository, IDENTIFIERS_TTL);
+    }
+
+    @Bean
+    OrganisationsService organisationsService(OrganisationsRepository organisationRepository) {
+        return new DomainOrganisationsService(organisationRepository);
     }
 }

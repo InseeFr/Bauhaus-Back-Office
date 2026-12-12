@@ -24,7 +24,7 @@ import fr.insee.rmes.model.operations.documentations.Documentation;
 import fr.insee.rmes.modules.commons.configuration.swagger.model.IdLabelTwoLangs;
 import fr.insee.rmes.modules.operations.series.domain.model.Series;
 import fr.insee.rmes.modules.organisations.domain.model.OrganisationOption;
-import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationService;
+import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationRepository;
 import fr.insee.rmes.utils.EncodingType;
 import fr.insee.rmes.utils.ExportUtils;
 import fr.insee.rmes.utils.FilesUtils;
@@ -71,7 +71,7 @@ class DocumentationExportTest {
     private OrganizationsService organizationsService;
 
     @Mock
-    private OrganisationService organisationService;
+    private OrganisationRepository organisationRepository;
 
     @Mock
     private DocumentsUtils documentsUtils;
@@ -87,7 +87,7 @@ class DocumentationExportTest {
                 operationsParentRepository,
                 codeListService,
                 organizationsService,
-                organisationService,
+                organisationRepository,
                 documentationsUtils);
     }
 
@@ -240,7 +240,7 @@ class DocumentationExportTest {
         givenSeriesWithoutKnownOrganizations(idDatabase, series);
 
         // Mock batch organization lookups for creators using OrganisationService from module-domain
-        when(organisationService.getOrganisationsMap(List.of("HIE2004993", "DG75-G401", "DG75-G450")))
+        when(organisationRepository.getOrganisationsMap(List.of("HIE2004993", "DG75-G401", "DG75-G450")))
                 .thenReturn(Map.of(
                         "HIE2004993", new OrganisationOption("HIE2004993", "Organisation HIE2004993"),
                         "DG75-G401", new OrganisationOption("DG75-G401", "Organisation DG75-G401"),
@@ -368,10 +368,10 @@ class DocumentationExportTest {
         givenSeriesWithoutKnownOrganizations("s1034", series);
 
         // Mock batch organization lookups for creators using OrganisationService from module-domain
-        when(organisationService.getOrganisationsMap(List.of("HIE2004993")))
+        when(organisationRepository.getOrganisationsMap(List.of("HIE2004993")))
                 .thenReturn(Map.of("HIE2004993", new OrganisationOption("HIE2004993", "Organisation HIE2004993")));
         // Mock batch organization lookup for contributors (now resolved to labels like creators)
-        when(organisationService.getOrganisationsMap(List.of("DG75-L002")))
+        when(organisationRepository.getOrganisationsMap(List.of("DG75-L002")))
                 .thenReturn(
                         Map.of("DG75-L002", new OrganisationOption("DG75-L002", "Administration du comité du Label")));
 

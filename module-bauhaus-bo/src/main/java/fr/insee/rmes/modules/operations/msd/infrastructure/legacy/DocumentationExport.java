@@ -20,7 +20,7 @@ import fr.insee.rmes.model.operations.Operation;
 import fr.insee.rmes.model.operations.documentations.MSD;
 import fr.insee.rmes.modules.operations.series.domain.model.Series;
 import fr.insee.rmes.modules.organisations.domain.model.OrganisationOption;
-import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationService;
+import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationRepository;
 import fr.insee.rmes.utils.*;
 import java.io.IOException;
 import java.io.InputStream;
@@ -60,7 +60,7 @@ public class DocumentationExport {
 
     final OrganizationsService organizationsServiceImpl;
 
-    final OrganisationService organisationService;
+    final OrganisationRepository organisationRepository;
 
     final DocumentationsUtils documentationsUtils;
     final DocumentsUtils documentsUtils;
@@ -82,7 +82,7 @@ public class DocumentationExport {
             OperationsParentRepository operationsParentRepository,
             CodesListExport codeListServiceImpl,
             OrganizationsService organizationsServiceImpl,
-            OrganisationService organisationService,
+            OrganisationRepository organisationRepository,
             DocumentationsUtils documentationsUtils) {
         this.exportUtils = exportUtils;
         this.seriesRepository = seriesRepository;
@@ -91,7 +91,7 @@ public class DocumentationExport {
         this.operationsParentRepository = operationsParentRepository;
         this.codeListServiceImpl = codeListServiceImpl;
         this.organizationsServiceImpl = organizationsServiceImpl;
-        this.organisationService = organisationService;
+        this.organisationRepository = organisationRepository;
         this.documentationsUtils = documentationsUtils;
         this.documentsUtils = documentsUtils;
         this.maxLength = maxLength;
@@ -382,7 +382,7 @@ public class DocumentationExport {
         // Batch retrieval for better performance
         Map<String, OrganisationOption> organisationsMap;
         try {
-            organisationsMap = organisationService.getOrganisationsMap(validStamps);
+            organisationsMap = organisationRepository.getOrganisationsMap(validStamps);
         } catch (Exception e) {
             logger.error("Failed to batch retrieve organizations, falling back to original stamps: {}", e.getMessage());
             return stamps;
