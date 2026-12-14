@@ -8,6 +8,7 @@ import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptsSaveExce
 import fr.insee.rmes.modules.concepts.concept.domain.exceptions.InvalidCreateConceptCommandException;
 import fr.insee.rmes.modules.concepts.concept.domain.model.Concept;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptId;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptNotesVolume;
 import fr.insee.rmes.modules.concepts.concept.domain.model.commands.CreateConceptCommand;
 import fr.insee.rmes.modules.concepts.concept.domain.port.serverside.ConceptsRepository;
 import fr.insee.rmes.modules.shared_kernel.domain.model.LocalisedLabel;
@@ -113,6 +114,15 @@ class GraphDBConceptsRepositoryIntegrationTest extends WithGraphDBContainer {
     void findExistingConceptIds_filters_unknown_ids() throws ConceptsFetchException {
         Set<String> existing = repository.findExistingConceptIds(List.of("c0042", "c-does-not-exist"));
         assertThat(existing).containsExactly("c0042");
+    }
+
+    @Test
+    @Order(6)
+    void find_notes_volumes_measures_the_text_of_the_notes_of_the_last_version() throws ConceptsFetchException {
+        List<ConceptNotesVolume> volumes = repository.findNotesVolumes(List.of("c0042", "c-does-not-exist"));
+
+        assertThat(volumes)
+                .containsExactly(new ConceptNotesVolume(SEEDED, "<div>Note de portée FR</div>".length(), 0, 0));
     }
 
     @Test

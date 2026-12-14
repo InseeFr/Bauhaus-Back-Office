@@ -19,6 +19,11 @@ import fr.insee.rmes.modules.concepts.collections.domain.model.CompactCollection
 import fr.insee.rmes.modules.concepts.collections.domain.model.commands.CreateCollectionCommand;
 import fr.insee.rmes.modules.concepts.collections.domain.model.commands.UpdateCollectionCommand;
 import fr.insee.rmes.modules.concepts.collections.domain.port.serverside.CollectionsRepository;
+import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptsFetchException;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptExportSizes;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptId;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptNotesVolume;
+import fr.insee.rmes.modules.concepts.concept.domain.port.serverside.ConceptsRepository;
 import fr.insee.rmes.modules.shared_kernel.domain.model.LocalisedLabel;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import java.time.LocalDateTime;
@@ -52,12 +57,15 @@ class DomainCollectionsServiceTest {
 
     CollectionsRepository collectionsRepository;
 
+    ConceptsRepository conceptsRepository;
+
     DomainCollectionsService domainCollectionsService;
 
     @BeforeEach
     void resetDomainCollectionService() {
         collectionsRepository = Mockito.mock(CollectionsRepository.class);
-        domainCollectionsService = new DomainCollectionsService(collectionsRepository);
+        conceptsRepository = Mockito.mock(ConceptsRepository.class);
+        domainCollectionsService = new DomainCollectionsService(collectionsRepository, conceptsRepository);
     }
 
     @Test
@@ -303,6 +311,24 @@ class DomainCollectionsServiceTest {
         assertDoesNotThrow(() -> domainCollectionsService.publishCollections(List.of(ID)));
 
         verify(collectionsRepository).publishCollections(List.of(ID));
+    }
+
+    @Test
+    void export_sizes_add_up_the_documents_of_each_collection()
+            throws CollectionsFetchException, ConceptsFetchException {
+        var otherId = new CollectionId(uuid2.toString());
+        var c1 = new ConceptNotesVolume(new ConceptId("c1"), 1_000, 300, 200);
+        var c2 = new ConceptNotesVolume(new ConceptId("c2"), 2_000, 600, 400);
+        when(collectionsRepository.getCollectionMembers(ID))
+                .thenReturn(List.of(new CollectionMember("c1", "Un", null)));
+        when(collectionsRepository.getCollectionMembers(otherId))
+                .thenReturn(List.of(new CollectionMember("c1", "Un", null), new CollectionMember("c2", "Deux", null)));
+        when(conceptsRepository.findNotesVolumes(List.of("c1"))).thenReturn(List.of(c1));
+        when(conceptsRepository.findNotesVolumes(List.of("c1", "c2"))).thenReturn(List.of(c1, c2));
+
+        var sizes = domainCollectionsService.estimateExportSizes(List.of(ID, otherId));
+
+        assertThat(sizes).isEqualTo(ConceptExportSizes.ofCollections(List.of(List.of(c1), List.of(c1, c2))));
     }
 
     private void givenAnExistingCollectionWhoseValidatedIdsAre(Set<String> validatedIds)

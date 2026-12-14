@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.OptionalLong;
 
 @ServerSideAdaptor
 public class FileSystemOperation implements FilesOperations {
@@ -37,6 +38,15 @@ public class FileSystemOperation implements FilesOperations {
     @Override
     public boolean exists(Document document) {
         return Files.exists(Path.of(document.getFullPath()));
+    }
+
+    @Override
+    public OptionalLong size(Document document) {
+        try {
+            return OptionalLong.of(Files.size(Path.of(document.getFullPath())));
+        } catch (IOException e) {
+            return OptionalLong.empty();
+        }
     }
 
     @Override

@@ -151,6 +151,15 @@ public class ConceptConceptsQueries {
         return buildConceptRequest("findExistingConceptIds.ftlh", params);
     }
 
+    public String findNotesVolumes(List<String> ids) throws RmesException {
+        Map<String, Object> params = new HashMap<>();
+        params.put("IDS", ids.stream().map(SparqlLiterals::literal).toList());
+        params.put("LG1", SparqlLiterals.literal(languages.lg1()));
+        params.put("LG2", SparqlLiterals.literal(languages.lg2()));
+        params.put(CONCEPTS_GRAPH, SparqlLiterals.iri(graphs.conceptsGraph()));
+        return buildConceptRequest("findNotesVolumes.ftlh", params);
+    }
+
     public String findValidatedConceptIds(List<String> ids) throws RmesException {
         Map<String, Object> params = new HashMap<>();
         params.put("IDS", ids.stream().map(SparqlLiterals::literal).toList());

@@ -19,7 +19,8 @@ public class MSDConfiguration {
     }
 
     @Bean
-    DocumentationExportService documentationExportService(DocumentationExportGateway gateway) {
-        return new DomainDocumentationExportService(gateway);
+    DocumentationExportService documentationExportService(
+            DocumentationExportGateway gateway, DocumentationRepository repository) {
+        return new DomainDocumentationExportService(gateway, repository);
     }
 }

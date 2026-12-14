@@ -1,0 +1,43 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dcmitype: <http://purl.org/dc/dcmitype/> .
+@prefix insee: <http://rdf.insee.fr/def/base#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://rdf.insee.fr/graphes/qualite/rapport/9901> {
+    <http://bauhaus/qualite/attribut/9901/S.3.1/texte>
+            a dcmitype:Text ;
+            dcterms:language <http://bauhaus/codes/langue/fr> ;
+            rdf:value "<p>Bonjour</p>" ;
+            insee:additionalMaterial <http://bauhaus/documents/document/99010> ,
+                                     <http://bauhaus/documents/document/99011> ,
+                                     <http://bauhaus/documents/document/99012> .
+
+    <http://bauhaus/qualite/attribut/9901/S.3.2/texte>
+            a dcmitype:Text ;
+            dcterms:language <http://bauhaus/codes/langue/fr> ;
+            rdf:value "<p>Au revoir</p>" ;
+            insee:additionalMaterial <http://bauhaus/documents/document/99010> .
+
+    <http://bauhaus/qualite/attribut/9901/S.3.1/text>
+            a dcmitype:Text ;
+            dcterms:language <http://bauhaus/codes/langue/en> ;
+            rdf:value "<p>Hello</p>" .
+}
+
+<http://rdf.insee.fr/graphes/qualite/documents> {
+    <http://bauhaus/documents/document/99010>
+            a foaf:Document ;
+            <http://schema.org/url> "file:///rapport-9901.pdf" ;
+            dcterms:extent "1500000"^^xsd:integer .
+
+    <http://bauhaus/documents/document/99011>
+            a foaf:Document ;
+            <http://schema.org/url> "file:///annexe-9901.pdf" .
+
+    <http://bauhaus/documents/document/99012>
+            a foaf:Document ;
+            <http://schema.org/url> "https://www.insee.fr/fr/externe-9901.pdf" ;
+            dcterms:extent "999"^^xsd:integer .
+}

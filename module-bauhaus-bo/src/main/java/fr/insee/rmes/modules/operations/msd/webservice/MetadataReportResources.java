@@ -22,6 +22,7 @@ import fr.insee.rmes.modules.operations.msd.domain.model.commands.SourcesExportR
 import fr.insee.rmes.modules.operations.msd.domain.port.clientside.DocumentationExportService;
 import fr.insee.rmes.modules.operations.msd.domain.port.clientside.DocumentationService;
 import fr.insee.rmes.modules.operations.msd.webservice.response.DocumentationAttributeResponse;
+import fr.insee.rmes.modules.operations.msd.webservice.response.MetadataReportExportSizeResponse;
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
 import fr.insee.rmes.utils.HttpUtils;
@@ -218,6 +219,19 @@ public class MetadataReportResources {
         ExportedFile exported = documentationExportService.exportMetadataReport(
                 new MetadataExportRequest(id, includeEmptyMas, lg1, lg2, document));
         return toResponse(exported);
+    }
+
+    @HasAccess(module = RBAC.Module.OPERATION_SIMS, privilege = RBAC.Privilege.READ)
+    @GetMapping(value = "/metadataReport/export-size/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public MetadataReportExportSizeResponse estimateSimsExportSize(
+            @PathVariable(Constants.ID) String id,
+            @RequestParam(name = "emptyMas", defaultValue = "true") boolean includeEmptyMas,
+            @RequestParam(name = "lg1", defaultValue = "true") boolean lg1,
+            @RequestParam(name = "lg2", defaultValue = "true") boolean lg2,
+            @RequestParam(name = "document", defaultValue = "true") boolean document)
+            throws GenericInternalServerException {
+        return MetadataReportExportSizeResponse.fromDomain(documentationExportService.estimateExportSize(
+                new MetadataExportRequest(id, includeEmptyMas, lg1, lg2, document)));
     }
 
     @HasAccess(module = RBAC.Module.OPERATION_SIMS, privilege = RBAC.Privilege.READ)

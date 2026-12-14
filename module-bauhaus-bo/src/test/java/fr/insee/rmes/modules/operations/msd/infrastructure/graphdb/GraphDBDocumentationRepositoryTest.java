@@ -5,6 +5,7 @@ import fr.insee.rmes.config.GraphsPropertiesStub;
 import fr.insee.rmes.graphdb.RepositoryInitiator;
 import fr.insee.rmes.graphdb.RepositoryUtils;
 import fr.insee.rmes.modules.commons.domain.GenericInternalServerException;
+import fr.insee.rmes.modules.operations.documents.domain.InMemoryDocumentFileStorage;
 import fr.insee.rmes.modules.operations.msd.domain.NotFoundAttributeException;
 import fr.insee.rmes.modules.operations.msd.domain.OperationDocumentationRubricWithoutRangeException;
 import fr.insee.rmes.modules.operations.msd.domain.model.DocumentationAttribute;
@@ -24,8 +25,11 @@ class GraphDBDocumentationRepositoryTest extends WithGraphDBContainer {
     DocumentationQueries documentationQueries =
             new DocumentationQueries(new BauhausLanguagesProperties("fr", "en"), GraphsPropertiesStub.stub());
 
-    GraphDBDocumentationRepository repository =
-            new GraphDBDocumentationRepository(repositoryGestion, documentationQueries);
+    GraphDBDocumentationRepository repository = new GraphDBDocumentationRepository(
+            repositoryGestion,
+            documentationQueries,
+            new BauhausLanguagesProperties("fr", "en"),
+            new InMemoryDocumentFileStorage());
 
     @BeforeAll
     static void initData() {

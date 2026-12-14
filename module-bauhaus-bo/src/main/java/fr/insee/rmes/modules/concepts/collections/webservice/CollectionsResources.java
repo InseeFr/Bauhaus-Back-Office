@@ -9,6 +9,7 @@ import fr.insee.rmes.modules.concepts.collections.domain.model.CollectionExport;
 import fr.insee.rmes.modules.concepts.collections.domain.model.CollectionExportType;
 import fr.insee.rmes.modules.concepts.collections.domain.model.CollectionId;
 import fr.insee.rmes.modules.concepts.collections.domain.port.clientside.CollectionsService;
+import fr.insee.rmes.modules.concepts.concept.webservice.response.ConceptExportSizesResponse;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Language;
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
@@ -144,6 +145,20 @@ public class CollectionsResources {
         } catch (InvalidCreateCollectionCommandException | InvalidCollectionIdException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         } catch (CollectionsSaveException e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
+        }
+    }
+
+    @GetMapping(value = "/export-sizes/{ids}", produces = APPLICATION_JSON_VALUE)
+    @HasAccess(module = RBAC.Module.CONCEPT_COLLECTION, privilege = RBAC.Privilege.READ)
+    ConceptExportSizesResponse estimateExportSizes(@PathVariable String ids) {
+        try {
+            List<CollectionId> collectionIds =
+                    Arrays.stream(ids.split("_AND_")).map(CollectionId::new).toList();
+            return ConceptExportSizesResponse.fromDomain(this.service.estimateExportSizes(collectionIds));
+        } catch (InvalidCollectionIdException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
+        } catch (CollectionsFetchException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
         }
     }

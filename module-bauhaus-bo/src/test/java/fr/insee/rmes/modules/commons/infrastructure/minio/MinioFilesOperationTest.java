@@ -168,6 +168,24 @@ class MinioFilesOperationTest {
     }
 
     @Test
+    void size_should_give_the_size_of_the_object() throws Exception {
+        StatObjectResponse statObjectResponse = mock(StatObjectResponse.class);
+        when(statObjectResponse.size()).thenReturn(1_234L);
+        doReturn(statObjectResponse).when(minioClient).statObject(any(StatObjectArgs.class));
+
+        assertThat(minioFilesOperation.size(new Document("test/path", "file.txt")))
+                .hasValue(1_234L);
+    }
+
+    @Test
+    void size_should_be_empty_when_the_object_does_not_exist() throws Exception {
+        doThrow(errorResponse("NoSuchKey")).when(minioClient).statObject(any(StatObjectArgs.class));
+
+        assertThat(minioFilesOperation.size(new Document("test/path", "file.txt")))
+                .isEmpty();
+    }
+
+    @Test
     void test_exists_with_string_should_return_true_when_an_object_lives_under_the_prefix() {
         doReturn(List.of(new Result<>(mock(Item.class)))).when(minioClient).listObjects(any(ListObjectsArgs.class));
 

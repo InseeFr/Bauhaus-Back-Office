@@ -86,6 +86,19 @@ public class DocumentationQueries {
         return buildRequest("getSimsByIdTargetQuery.ftlh", params);
     }
 
+    public String getMetadataReportTextVolume(String idSims) throws RmesException {
+        Map<String, Object> params = new HashMap<>();
+        params.put(DOCUMENTATION_GRAPH_IRI, SparqlLiterals.iri(graphs.documentationsGraph() + "/" + idSims));
+        return buildRequest("getMetadataReportTextVolume.ftlh", params);
+    }
+
+    public String getMetadataReportDocumentSizes(String idSims) throws RmesException {
+        Map<String, Object> params = new HashMap<>();
+        params.put(DOCUMENTATION_GRAPH_IRI, SparqlLiterals.iri(graphs.documentationsGraph() + "/" + idSims));
+        params.put("DOCUMENTS_GRAPH", SparqlLiterals.iri(graphs.documentsGraph()));
+        return buildRequest("getMetadataReportDocumentSizes.ftlh", params);
+    }
+
     public String getDocumentationRubricsQuery(String idSims, String clLg1, String clLg2) throws RmesException {
         Map<String, Object> params = initParams();
         params.put(ID_SIMS, SparqlLiterals.literal(idSims));

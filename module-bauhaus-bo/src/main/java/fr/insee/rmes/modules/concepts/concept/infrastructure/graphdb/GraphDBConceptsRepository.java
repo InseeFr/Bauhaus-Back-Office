@@ -10,6 +10,7 @@ import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptsSaveExce
 import fr.insee.rmes.modules.concepts.concept.domain.model.Concept;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptDashboardItem;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptId;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptNotesVolume;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptToValidate;
 import fr.insee.rmes.modules.concepts.concept.domain.model.PartialConcept;
 import fr.insee.rmes.modules.concepts.concept.domain.port.serverside.ConceptsRepository;
@@ -203,6 +204,23 @@ public class GraphDBConceptsRepository implements ConceptsRepository {
             return IntStream.range(0, results.length())
                     .mapToObj(i -> results.getJSONObject(i).getString("id"))
                     .collect(Collectors.toSet());
+        } catch (RmesException e) {
+            throw new ConceptsFetchException(e);
+        }
+    }
+
+    @Override
+    public List<ConceptNotesVolume> findNotesVolumes(List<String> ids) throws ConceptsFetchException {
+        if (ids.isEmpty()) return List.of();
+        try {
+            JSONArray results = repositoryGestion.getResponseAsArray(conceptConceptsQueries.findNotesVolumes(ids));
+            return JSONUtils.stream(results)
+                    .map(row -> new ConceptNotesVolume(
+                            new ConceptId(row.getString("id")),
+                            row.optLong("notes"),
+                            row.optLong("definitionLg1"),
+                            row.optLong("definitionLg2")))
+                    .toList();
         } catch (RmesException e) {
             throw new ConceptsFetchException(e);
         }

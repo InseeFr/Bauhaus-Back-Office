@@ -5,6 +5,7 @@ import fr.insee.rmes.modules.commons.hexagonal.ServerSidePort;
 import fr.insee.rmes.modules.operations.msd.domain.NotFoundAttributeException;
 import fr.insee.rmes.modules.operations.msd.domain.OperationDocumentationRubricWithoutRangeException;
 import fr.insee.rmes.modules.operations.msd.domain.model.DocumentationAttribute;
+import fr.insee.rmes.modules.operations.msd.domain.model.MetadataReportVolume;
 import java.util.List;
 
 @ServerSidePort
@@ -15,4 +16,6 @@ public interface DocumentationRepository {
     DocumentationAttribute getAttributeSpecification(String id)
             throws GenericInternalServerException, OperationDocumentationRubricWithoutRangeException,
                     NotFoundAttributeException;
+
+    MetadataReportVolume getVolume(String idSims) throws GenericInternalServerException;
 }

@@ -17,6 +17,10 @@ import fr.insee.rmes.modules.concepts.collections.domain.model.commands.CreateCo
 import fr.insee.rmes.modules.concepts.collections.domain.model.commands.UpdateCollectionCommand;
 import fr.insee.rmes.modules.concepts.collections.domain.port.clientside.CollectionsService;
 import fr.insee.rmes.modules.concepts.collections.domain.port.serverside.CollectionsRepository;
+import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptsFetchException;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptExportSizes;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptNotesVolume;
+import fr.insee.rmes.modules.concepts.concept.domain.port.serverside.ConceptsRepository;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Language;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import java.util.ArrayList;
@@ -27,9 +31,11 @@ import java.util.Set;
 public class DomainCollectionsService implements CollectionsService {
 
     private final CollectionsRepository repository;
+    private final ConceptsRepository conceptsRepository;
 
-    public DomainCollectionsService(CollectionsRepository repository) {
+    public DomainCollectionsService(CollectionsRepository repository, ConceptsRepository conceptsRepository) {
         this.repository = repository;
+        this.conceptsRepository = conceptsRepository;
     }
 
     @Override
@@ -171,5 +177,21 @@ public class DomainCollectionsService implements CollectionsService {
         for (String collectionId : toRemove) {
             this.repository.unlinkConceptFromCollection(new CollectionId(collectionId), conceptId);
         }
+    }
+
+    @Override
+    public ConceptExportSizes estimateExportSizes(List<CollectionId> ids) throws CollectionsFetchException {
+        List<List<ConceptNotesVolume>> collections = new ArrayList<>();
+        for (CollectionId id : ids) {
+            List<String> members = this.repository.getCollectionMembers(id).stream()
+                    .map(CollectionMember::id)
+                    .toList();
+            try {
+                collections.add(ConceptNotesVolume.completed(members, conceptsRepository.findNotesVolumes(members)));
+            } catch (ConceptsFetchException e) {
+                throw new CollectionsFetchException((Exception) e.getCause());
+            }
+        }
+        return ConceptExportSizes.ofCollections(collections);
     }
 }

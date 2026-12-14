@@ -6,7 +6,9 @@ import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptsFetchExc
 import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptsSaveException;
 import fr.insee.rmes.modules.concepts.concept.domain.model.Concept;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptDashboardItem;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptExportSizes;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptId;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptNotesVolume;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptToValidate;
 import fr.insee.rmes.modules.concepts.concept.domain.model.PartialConcept;
 import fr.insee.rmes.modules.concepts.concept.domain.model.commands.CreateConceptCommand;
@@ -97,5 +99,10 @@ public class DomainConceptsService implements ConceptsService {
             throw new ConceptNotFoundException("Concept %s not found".formatted(id.value()));
         }
         this.repository.delete(id);
+    }
+
+    @Override
+    public ConceptExportSizes estimateExportSizes(List<String> ids) throws ConceptsFetchException {
+        return ConceptExportSizes.of(ConceptNotesVolume.completed(ids, this.repository.findNotesVolumes(ids)));
     }
 }

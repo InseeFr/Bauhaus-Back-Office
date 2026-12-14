@@ -1,15 +1,22 @@
 package fr.insee.rmes.modules.operations.msd.domain;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import fr.insee.rmes.domain.exceptions.RmesException;
+import fr.insee.rmes.modules.commons.domain.GenericInternalServerException;
 import fr.insee.rmes.modules.operations.msd.domain.model.ExportGoal;
 import fr.insee.rmes.modules.operations.msd.domain.model.ExportedFile;
+import fr.insee.rmes.modules.operations.msd.domain.model.MetadataReportExportSize;
+import fr.insee.rmes.modules.operations.msd.domain.model.MetadataReportVolume;
 import fr.insee.rmes.modules.operations.msd.domain.model.commands.MetadataExportRequest;
 import fr.insee.rmes.modules.operations.msd.domain.model.commands.SourcesExportRequest;
 import fr.insee.rmes.modules.operations.msd.domain.port.serverside.DocumentationExportGateway;
+import fr.insee.rmes.modules.operations.msd.domain.port.serverside.DocumentationRepository;
+import java.util.List;
+import java.util.OptionalLong;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,11 +30,14 @@ class DocumentationExportServiceImplTest {
     @Mock
     private DocumentationExportGateway gateway;
 
+    @Mock
+    private DocumentationRepository repository;
+
     private DomainDocumentationExportService service;
 
     @BeforeEach
     void setUp() {
-        service = new DomainDocumentationExportService(gateway);
+        service = new DomainDocumentationExportService(gateway, repository);
     }
 
     @Test
@@ -63,6 +73,18 @@ class DocumentationExportServiceImplTest {
         ExportedFile result = service.exportMetadataReportSources(request);
 
         assertSame(expected, result);
+    }
+
+    @Test
+    void estimate_export_size_applies_the_export_options_to_the_measured_report()
+            throws GenericInternalServerException {
+        var volume = new MetadataReportVolume(207_311, 208_139, List.of(OptionalLong.of(1_000)));
+        when(repository.getVolume("42")).thenReturn(volume);
+        MetadataExportRequest request = new MetadataExportRequest("42", true, true, false, true);
+
+        MetadataReportExportSize result = service.estimateExportSize(request);
+
+        assertEquals(MetadataReportExportSize.estimate(volume, request), result);
     }
 
     private static ExportedFile file(String name) {
