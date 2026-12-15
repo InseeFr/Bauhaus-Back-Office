@@ -20,8 +20,8 @@ class ConceptCollectionEndToEndTest extends WithGraphDBContainer {
 
     static final String CREATE_COLLECTION_WITH_CONCEPT_JSON = """
             {
-                "id": "%s",
-                "labels": [{"value": "Collection test", "lang": "fr"}],
+                "id": "%1$s",
+                "labels": [{"value": "Collection test %1$s", "lang": "fr"}],
                 "descriptions": [],
                 "creator": "http://bauhaus/HIE000000",
                 "contributor": "http://bauhaus/HIE000000",
@@ -40,8 +40,8 @@ class ConceptCollectionEndToEndTest extends WithGraphDBContainer {
 
     static final String CREATE_EMPTY_COLLECTION_JSON = """
             {
-                "id": "%s",
-                "labels": [{"value": "Collection vide", "lang": "fr"}],
+                "id": "%1$s",
+                "labels": [{"value": "Collection vide %1$s", "lang": "fr"}],
                 "descriptions": [],
                 "creator": "http://bauhaus/HIE000000",
                 "contributor": "http://bauhaus/HIE000000",

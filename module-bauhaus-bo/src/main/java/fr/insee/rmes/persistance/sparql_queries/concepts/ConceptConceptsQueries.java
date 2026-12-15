@@ -173,6 +173,14 @@ public class ConceptConceptsQueries {
         return buildConceptRequest("getConceptCreated.ftlh", params);
     }
 
+    public String checkPrefLabelUnicity(String id, String label) throws RmesException {
+        Map<String, Object> params = new HashMap<>();
+        params.put(CONCEPTS_GRAPH, SparqlLiterals.iri(graphs.conceptsGraph()));
+        params.put("LABEL", SparqlLiterals.literal(label, languages.lg1()));
+        params.put("ID", SparqlLiterals.literal(id));
+        return buildConceptRequest("checkPrefLabelUnicity.ftlh", params);
+    }
+
     private Map<String, Object> initParams() {
         Map<String, Object> params = new HashMap<>();
         params.put("LG1", SparqlLiterals.literal(languages.lg1()));

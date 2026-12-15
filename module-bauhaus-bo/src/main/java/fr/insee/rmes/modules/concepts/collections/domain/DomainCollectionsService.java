@@ -2,6 +2,7 @@ package fr.insee.rmes.modules.concepts.collections.domain;
 
 import fr.insee.rmes.modules.concepts.collections.domain.exceptions.CollectionAlreadyExistsException;
 import fr.insee.rmes.modules.concepts.collections.domain.exceptions.CollectionAlreadyPublishedException;
+import fr.insee.rmes.modules.concepts.collections.domain.exceptions.CollectionLabelAlreadyUsedException;
 import fr.insee.rmes.modules.concepts.collections.domain.exceptions.CollectionNotFoundException;
 import fr.insee.rmes.modules.concepts.collections.domain.exceptions.CollectionsFetchException;
 import fr.insee.rmes.modules.concepts.collections.domain.exceptions.CollectionsSaveException;
@@ -21,10 +22,14 @@ import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptsFetchExc
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptExportSizes;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptNotesVolume;
 import fr.insee.rmes.modules.concepts.concept.domain.port.serverside.ConceptsRepository;
+import fr.insee.rmes.modules.shared_kernel.domain.model.Lang;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Language;
+import fr.insee.rmes.modules.shared_kernel.domain.model.LocalisedLabel;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
@@ -58,6 +63,7 @@ public class DomainCollectionsService implements CollectionsService {
             throw new CollectionAlreadyExistsException(
                     "Collection with id %s already exists".formatted(requestedId.value()));
         }
+        checkLabelIsFree(requestedId, collectionCommand.labels());
 
         Collection newCollection = Collection.create(collectionCommand, requestedId);
         this.repository.save(newCollection);
@@ -66,9 +72,35 @@ public class DomainCollectionsService implements CollectionsService {
 
     @Override
     public void update(UpdateCollectionCommand updateCommand) throws CollectionsSaveException {
+        try {
+            checkLabelIsFree(updateCommand.collectionId(), updateCommand.labels());
+        } catch (CollectionsFetchException e) {
+            throw new CollectionsSaveException(new Exception(e));
+        }
         ValidationStatus next = nextValidationStateForUpdate(updateCommand.collectionId());
         Collection collection = Collection.create(updateCommand, updateCommand.collectionId(), next);
         this.repository.update(collection);
+    }
+
+    private void checkLabelIsFree(CollectionId id, List<LocalisedLabel> labels) throws CollectionsFetchException {
+        Optional<String> label = labels.stream()
+                .filter(l -> l.lang() == Lang.defaultLanguage())
+                .map(l -> comparable(l.value()))
+                .findFirst();
+        if (label.isEmpty()) {
+            return;
+        }
+        boolean used = this.repository.getCollections().stream()
+                .anyMatch(other -> !other.id().equals(id)
+                        && comparable(other.prefLabel().value()).equals(label.get()));
+        if (used) {
+            throw new CollectionLabelAlreadyUsedException("This label is already used by another collection.");
+        }
+    }
+
+    private static String comparable(String label) {
+        return Normalizer.normalize(label.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
     }
 
     private ValidationStatus nextValidationStateForUpdate(CollectionId id) throws CollectionsSaveException {

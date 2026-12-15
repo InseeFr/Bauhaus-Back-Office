@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.never;
 
 import fr.insee.rmes.modules.concepts.collections.domain.exceptions.CollectionAlreadyPublishedException;
+import fr.insee.rmes.modules.concepts.collections.domain.exceptions.CollectionLabelAlreadyUsedException;
 import fr.insee.rmes.modules.concepts.collections.domain.exceptions.CollectionsFetchException;
 import fr.insee.rmes.modules.concepts.collections.domain.exceptions.CollectionsSaveException;
 import fr.insee.rmes.modules.concepts.collections.domain.exceptions.InvalidCreateCollectionCommandException;
@@ -124,6 +125,51 @@ class DomainCollectionsServiceTest {
                 () -> domainCollectionsService.createCollection(command));
 
         verify(collectionsRepository, never()).save(any());
+    }
+
+    @Test
+    void should_throw_when_label_is_already_used_by_another_collection() throws Throwable {
+        when(collectionsRepository.getCollection(ID)).thenReturn(Optional.empty());
+        when(collectionsRepository.getCollections())
+                .thenReturn(List.of(new CompactCollection(
+                        new CollectionId(uuid2.toString()), LocalisedLabel.ofDefaultLanguage("Énergie"))));
+        CreateCollectionCommand command = new CreateCollectionCommand(
+                ID.value(),
+                List.of(LocalisedLabel.ofDefaultLanguage("energie")),
+                null,
+                "HIE0010",
+                null,
+                Collections.emptyList());
+
+        assertThrows(
+                CollectionLabelAlreadyUsedException.class, () -> domainCollectionsService.createCollection(command));
+
+        verify(collectionsRepository, never()).save(any());
+    }
+
+    @Test
+    void update_should_accept_the_label_the_collection_already_has() throws Throwable {
+        when(collectionsRepository.getCollection(ID))
+                .thenReturn(Optional.of(collectionWith(ValidationStatus.UNPUBLISHED)));
+        when(collectionsRepository.getCollections())
+                .thenReturn(List.of(new CompactCollection(ID, LocalisedLabel.ofDefaultLanguage("fr"))));
+
+        domainCollectionsService.update(updateCommand());
+
+        verify(collectionsRepository).update(any());
+    }
+
+    @Test
+    void update_should_throw_when_label_is_used_by_another_collection() throws Throwable {
+        when(collectionsRepository.getCollection(ID))
+                .thenReturn(Optional.of(collectionWith(ValidationStatus.UNPUBLISHED)));
+        when(collectionsRepository.getCollections())
+                .thenReturn(List.of(new CompactCollection(
+                        new CollectionId(uuid2.toString()), LocalisedLabel.ofDefaultLanguage("FR"))));
+
+        assertThrows(CollectionLabelAlreadyUsedException.class, () -> domainCollectionsService.update(updateCommand()));
+
+        verify(collectionsRepository, never()).update(any());
     }
 
     @Test

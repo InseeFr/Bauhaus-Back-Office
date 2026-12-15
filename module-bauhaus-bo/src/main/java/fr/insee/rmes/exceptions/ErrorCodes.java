@@ -105,6 +105,11 @@ public class ErrorCodes {
      *  des clés de traduction du front, pas un statut HTTP.
      */
 
+    // CONCEPTS
+    public static final String CONCEPT_EXISTING_PREF_LABEL_LG1 = "406_CONCEPT_EXISTING_PREF_LABEL_LG1";
+    public static final String CONCEPT_COLLECTION_EXISTING_PREF_LABEL_LG1 =
+            "406_CONCEPT_COLLECTION_EXISTING_PREF_LABEL_LG1";
+
     // FAMILY
     public static final String OPERATION_FAMILY_EXISTING_PREF_LABEL_LG1 =
             "406_OPERATION_FAMILY_OPERATION_FAMILY_EXISTING_PREF_LABEL_LG1";

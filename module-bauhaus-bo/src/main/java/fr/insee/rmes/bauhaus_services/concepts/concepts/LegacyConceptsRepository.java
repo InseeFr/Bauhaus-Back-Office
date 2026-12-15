@@ -178,6 +178,12 @@ public class LegacyConceptsRepository extends RdfService {
                 concept.setCreated(existing.getString("created"));
             }
         }
+        if (repoGestion.getResponseAsBoolean(
+                conceptConceptsQueries.checkPrefLabelUnicity(id, concept.getPrefLabelLg1()))) {
+            throw RmesBadRequestException.coded(
+                    ErrorCodes.CONCEPT_EXISTING_PREF_LABEL_LG1,
+                    "This prefLabelLg1 is already used by another concept.");
+        }
         if (concept.getCollections() != null) {
             try {
                 collectionsService.validateCollections(concept.getCollections());

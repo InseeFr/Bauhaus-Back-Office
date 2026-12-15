@@ -3,7 +3,9 @@ package fr.insee.rmes.modules.concepts.collections.webservice;
 import static fr.insee.rmes.modules.commons.webservice.ValidationMessages.REQUIRED;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
+import fr.insee.rmes.exceptions.ErrorCodes;
 import fr.insee.rmes.modules.commons.configuration.ConditionalOnModule;
+import fr.insee.rmes.modules.commons.webservice.ApiError;
 import fr.insee.rmes.modules.concepts.collections.domain.exceptions.*;
 import fr.insee.rmes.modules.concepts.collections.domain.model.CollectionExport;
 import fr.insee.rmes.modules.concepts.collections.domain.model.CollectionExportType;
@@ -104,6 +106,13 @@ public class CollectionsResources {
         } catch (InvalidCollectionIdException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         }
+    }
+
+    @ExceptionHandler(CollectionLabelAlreadyUsedException.class)
+    ResponseEntity<ApiError> labelAlreadyUsed(CollectionLabelAlreadyUsedException e) {
+        return ResponseEntity.badRequest()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new ApiError(e.getMessage(), ErrorCodes.CONCEPT_COLLECTION_EXISTING_PREF_LABEL_LG1));
     }
 
     @PostMapping(produces = MediaType.TEXT_PLAIN_VALUE)
