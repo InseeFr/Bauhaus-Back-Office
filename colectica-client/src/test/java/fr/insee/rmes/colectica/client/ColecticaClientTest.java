@@ -124,7 +124,7 @@ class ColecticaClientTest {
     }
 
     @Test
-    void queryByUserIds_searchesTheLatestItemsOfTheGivenTypesWhoseUserIdIsOneOfTheTerms() {
+    void query_by_user_ids_searches_the_latest_items_of_the_given_types_whose_user_id_is_one_of_the_terms() {
         Fixture f = newFixture();
         f.server
                 .expect(requestTo(BASE_API_URL + "_query"))
