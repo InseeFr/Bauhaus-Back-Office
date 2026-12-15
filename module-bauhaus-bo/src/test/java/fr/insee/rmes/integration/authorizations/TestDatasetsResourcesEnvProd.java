@@ -54,6 +54,7 @@ class TestDatasetsResourcesEnvProd extends AbstractResourcesEnvProd {
 
     private static final String DATASET_BODY = """
             {"labelLg1": "Jeu de données", "labelLg2": "Dataset", "disseminationStatus": "PublicGenerique",
+             "wasGeneratedIRIs": ["http://bauhaus/operations/serie/s1"],
              "catalogRecord": {"creator": "DG75-L201", "contributor": ["DG75-L201"]}}""";
 
     private static Stream<Arguments> provideDataForGetEndpoints() {
@@ -111,6 +112,7 @@ class TestDatasetsResourcesEnvProd extends AbstractResourcesEnvProd {
                 .accept(MediaType.APPLICATION_JSON)
                 .content("""
                         {"labelLg1": "Jeu de données", "labelLg2": "Dataset", "disseminationStatus": "PublicGenerique",
+                         "wasGeneratedIRIs": ["http://bauhaus/operations/serie/s1"],
                          "catalogRecord": {"creator": "DG75-L201", "contributor": ["DG75-L201", "DG75-G401"]}}""");
         request.header("Authorization", "Bearer toto");
 

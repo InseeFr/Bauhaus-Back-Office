@@ -81,7 +81,7 @@ class ConceptsResourcesValidationTest {
                         .content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field")
-                        .value(Matchers.containsInAnyOrder("prefLabelLg1", "disseminationStatus")));
+                        .value(Matchers.containsInAnyOrder("prefLabelLg1", "creator", "disseminationStatus")));
 
         verify(legacyConceptsService, never()).setConcept(any(), any());
     }
@@ -93,7 +93,7 @@ class ConceptsResourcesValidationTest {
                         .content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field")
-                        .value(Matchers.containsInAnyOrder("prefLabelLg1", "disseminationStatus")));
+                        .value(Matchers.containsInAnyOrder("prefLabelLg1", "creator", "disseminationStatus")));
 
         verify(legacyConceptsService, never()).setConcept(any());
     }
@@ -113,7 +113,7 @@ class ConceptsResourcesValidationTest {
         mockMvc.perform(post("/concepts/concept")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"prefLabelLg1": "Concept",
+                                {"prefLabelLg1": "Concept", "creator": "DG75-L201",
                                  "disseminationStatus": "http://id.insee.fr/codes/base/statutDiffusion/Prive",
                                  "links": [{"ids": ["c1"]}]}"""))
                 .andExpect(status().isBadRequest())
@@ -143,14 +143,14 @@ class ConceptsResourcesValidationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"id": "c42", "creation": false, "modified": "2020-01-01",
-                                 "prefLabelLg1": "Concept",
+                                 "prefLabelLg1": "Concept", "creator": "DG75-L201",
                                  "disseminationStatus": "http://id.insee.fr/codes/base/statutDiffusion/Prive"}"""))
                 .andExpect(status().isCreated());
 
         ArgumentCaptor<String> forwarded = ArgumentCaptor.forClass(String.class);
         verify(legacyConceptsService).setConcept(forwarded.capture());
         JSONAssert.assertEquals("""
-                {"prefLabelLg1": "Concept",
+                {"prefLabelLg1": "Concept", "creator": "DG75-L201",
                  "disseminationStatus": "http://id.insee.fr/codes/base/statutDiffusion/Prive"}""", forwarded.getValue(), JSONCompareMode.STRICT);
     }
 

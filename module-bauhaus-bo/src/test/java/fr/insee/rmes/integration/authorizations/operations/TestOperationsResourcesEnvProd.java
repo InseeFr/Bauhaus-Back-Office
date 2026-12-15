@@ -69,7 +69,7 @@ class TestOperationsResourcesEnvProd extends AbstractResourcesEnvProd {
     private static final String OPERATION_ID = "s42-op1";
 
     private static final String OPERATION_BODY = """
-            {"prefLabelLg1": "Opération", "series": {"id": "s42"}}""";
+            {"prefLabelLg1": "Opération", "prefLabelLg2": "Operation", "series": {"id": "s42"}}""";
 
     static Stream<Arguments> operationWrites() {
         return Stream.of(

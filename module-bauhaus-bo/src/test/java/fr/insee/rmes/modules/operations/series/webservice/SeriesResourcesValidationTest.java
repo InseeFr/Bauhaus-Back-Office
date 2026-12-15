@@ -1,6 +1,8 @@
 package fr.insee.rmes.modules.operations.series.webservice;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasItem;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -69,9 +71,22 @@ class SeriesResourcesValidationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[*].field").value("prefLabelLg1"));
+                .andExpect(jsonPath("$.errors[*].field", hasItem("prefLabelLg1")));
 
         verify(operationsService, never()).setSeries(any(), any());
+    }
+
+    @Test
+    void post_series_without_english_label_family_or_creators_is_rejected() throws Exception {
+        mockMvc.perform(post("/operations/series")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"prefLabelLg1":"Série","prefLabelLg2":" ","family":{},"creators":[]}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field")
+                        .value(containsInAnyOrder("prefLabelLg2", "family.id", "creators")));
+
+        verify(operationsService, never()).createSeries(any());
     }
 
     @Test
@@ -90,7 +105,7 @@ class SeriesResourcesValidationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[*].field").value("prefLabelLg1"));
+                .andExpect(jsonPath("$.errors[*].field", hasItem("prefLabelLg1")));
 
         verify(operationsService, never()).createSeries(any());
     }

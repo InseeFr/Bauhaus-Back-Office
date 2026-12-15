@@ -1,11 +1,13 @@
 package fr.insee.rmes.modules.codeslists.partialcodeslists.webservice;
 
+import static fr.insee.rmes.modules.commons.webservice.ValidationMessages.INVALID_IDENTIFIER;
 import static fr.insee.rmes.modules.commons.webservice.ValidationMessages.REQUIRED;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import java.util.List;
 import java.util.Map;
 import tools.jackson.databind.json.JsonMapper;
@@ -28,7 +30,9 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record PartialCodesListRequest(
-        @NotBlank(message = REQUIRED) String id,
+        @NotBlank(message = REQUIRED) @Pattern(regexp = "^\\w*$", message = INVALID_IDENTIFIER)
+        String id,
+
         @NotBlank(message = REQUIRED) String labelLg1,
         @NotBlank(message = REQUIRED) String labelLg2,
         String descriptionLg1,

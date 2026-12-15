@@ -51,6 +51,7 @@ class DatasetResourcesValidationTest {
             {"labelLg1": "Recensement de la population",
              "labelLg2": "Population census",
              "disseminationStatus": "http://id.insee.fr/codes/base/statutDiffusion/PublicGenerique",
+             "wasGeneratedIRIs": ["http://bauhaus/operations/serie/s1"],
              "catalogRecord": {"creator": "DG75-L201", "contributor": ["DG75-L201"]}}""";
 
     private static final String COMPLETE_BODY = """
@@ -113,7 +114,7 @@ class DatasetResourcesValidationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field")
                         .value(Matchers.containsInAnyOrder(
-                                "labelLg1", "labelLg2", "disseminationStatus", "catalogRecord")));
+                                "labelLg1", "labelLg2", "disseminationStatus", "wasGeneratedIRIs", "catalogRecord")));
 
         verify(datasetService, never()).create(any(Dataset.class));
     }

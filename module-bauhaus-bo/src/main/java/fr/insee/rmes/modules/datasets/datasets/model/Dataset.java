@@ -6,6 +6,7 @@ import static fr.insee.rmes.modules.commons.webservice.ValidationMessages.REQUIR
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.util.List;
@@ -302,7 +303,9 @@ public class Dataset {
     @NotBlank(message = REQUIRED)
     private String disseminationStatus;
 
+    @NotEmpty(message = REQUIRED)
     private List<String> wasGeneratedIRIs;
+
     private WasDerivedFrom wasDerivedFrom;
     private List<String> themes;
     private String validationState;

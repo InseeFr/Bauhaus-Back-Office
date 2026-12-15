@@ -67,6 +67,17 @@ class PartialCodeListsResourcesValidationTest extends AbstractCodesListsResource
     }
 
     @Test
+    void post_partial_code_list_with_forbidden_characters_in_identifier_is_rejected() throws Exception {
+        mockMvc.perform(post("/codeList/partial")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REQUIRED_FIELDS_BODY.replace("\"CL_PARTIAL\"", "\"CL partielle\"")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field").value(Matchers.contains("id")));
+
+        verify(codeListService, never()).setCodesList(anyString(), any(CodeListKind.class));
+    }
+
+    @Test
     void putPartialCodeList_whenALabelIsBlank_shouldReturnBadRequest() throws Exception {
         mockMvc.perform(put("/codeList/partial/{id}", "CL_PARTIAL")
                         .contentType(MediaType.APPLICATION_JSON)

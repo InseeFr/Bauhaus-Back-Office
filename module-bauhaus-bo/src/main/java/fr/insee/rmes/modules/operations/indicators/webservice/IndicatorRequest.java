@@ -5,6 +5,7 @@ import static fr.insee.rmes.modules.commons.webservice.ValidationMessages.REQUIR
 import fr.insee.rmes.modules.operations.indicators.domain.model.IndicatorLink;
 import fr.insee.rmes.modules.operations.indicators.domain.model.commands.IndicatorCommand;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**
@@ -23,7 +24,7 @@ import java.util.List;
  */
 public record IndicatorRequest(
         @NotBlank(message = REQUIRED) String prefLabelLg1,
-        String prefLabelLg2,
+        @NotBlank(message = REQUIRED) String prefLabelLg2,
         String altLabelLg1,
         String altLabelLg2,
         String abstractLg1,
@@ -34,11 +35,11 @@ public record IndicatorRequest(
         String accrualPeriodicityList,
         List<String> publishers,
         List<String> contributors,
-        List<String> creators,
+        @NotEmpty(message = REQUIRED) List<String> creators,
         List<LinkRequest> seeAlso,
         List<LinkRequest> replaces,
         List<LinkRequest> isReplacedBy,
-        List<LinkRequest> wasGeneratedBy,
+        @NotEmpty(message = REQUIRED) List<LinkRequest> wasGeneratedBy,
         String idSims,
         String created,
         String validationState) {

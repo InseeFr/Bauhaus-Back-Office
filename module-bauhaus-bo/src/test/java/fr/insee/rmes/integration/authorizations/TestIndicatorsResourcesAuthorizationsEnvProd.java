@@ -74,7 +74,8 @@ class TestIndicatorsResourcesAuthorizationsEnvProd extends AbstractResourcesEnvP
      * cas 403.
      */
     private static final String INDICATOR_BODY = """
-            {"prefLabelLg1": "Indicateur"}""";
+            {"prefLabelLg1": "Indicateur", "prefLabelLg2": "Indicator", "creators": ["DG75-L201"],
+             "wasGeneratedBy": [{"id": "s1", "type": "series"}]}""";
 
     private static Stream<Arguments> provideIndicatorData() {
         return Stream.of(Arguments.of(200, true), Arguments.of(403, false));
