@@ -1,9 +1,9 @@
 package fr.insee.rmes.modules.ddi.config;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
-import fr.insee.rmes.bauhaus_services.geography.GeographyServiceImpl;
 import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.ColecticaCacheNames;
 import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.ColecticaConfiguration;
+import fr.insee.rmes.modules.geographies.legacy.services.GeographyServiceImpl;
 import java.time.Duration;
 import java.util.Objects;
 import org.springframework.cache.CacheManager;

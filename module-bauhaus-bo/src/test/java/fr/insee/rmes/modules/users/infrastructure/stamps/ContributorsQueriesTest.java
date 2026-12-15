@@ -1,6 +1,6 @@
 package fr.insee.rmes.modules.users.infrastructure.stamps;
 
-import static fr.insee.rmes.persistance.sparql_queries.SparqlQueryNormalizer.normalize;
+import static fr.insee.rmes.modules.commons.legacy.queries.SparqlQueryNormalizer.normalize;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import fr.insee.rmes.domain.exceptions.RmesException;

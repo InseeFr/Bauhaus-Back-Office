@@ -5,8 +5,8 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.code_list.CodeListKind;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
+import fr.insee.rmes.modules.codeslists.legacy.services.CodeListKind;
 import org.junit.jupiter.api.Test;
 
 /**

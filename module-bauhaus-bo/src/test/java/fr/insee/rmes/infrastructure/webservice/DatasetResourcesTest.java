@@ -5,12 +5,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-import fr.insee.rmes.bauhaus_services.datasets.DatasetService;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.datasets.datasets.model.Dataset;
 import fr.insee.rmes.modules.datasets.datasets.model.DatasetsForSearch;
 import fr.insee.rmes.modules.datasets.datasets.model.PartialDataset;
 import fr.insee.rmes.modules.datasets.datasets.webservice.DatasetResources;
+import fr.insee.rmes.modules.datasets.legacy.services.datasets.DatasetService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

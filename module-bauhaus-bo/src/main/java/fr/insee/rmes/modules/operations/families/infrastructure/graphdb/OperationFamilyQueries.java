@@ -1,6 +1,6 @@
 package fr.insee.rmes.modules.operations.families.infrastructure.graphdb;
 
-import static fr.insee.rmes.persistance.sparql_queries.operations.OperationsOperationQueries.OPERATIONS_GRAPH;
+import static fr.insee.rmes.modules.operations.legacy.queries.OperationsOperationQueries.OPERATIONS_GRAPH;
 
 import fr.insee.rmes.BauhausLanguagesProperties;
 import fr.insee.rmes.domain.exceptions.RmesException;

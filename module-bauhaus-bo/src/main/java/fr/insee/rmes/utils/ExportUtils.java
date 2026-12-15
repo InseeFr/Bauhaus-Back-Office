@@ -1,8 +1,8 @@
 package fr.insee.rmes.utils;
 
 import fr.insee.rmes.Constants;
-import fr.insee.rmes.bauhaus_services.operations.documentations.documents.DocumentsUtils;
 import fr.insee.rmes.domain.exceptions.RmesException;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsUtils;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import java.io.*;
 import java.net.URL;

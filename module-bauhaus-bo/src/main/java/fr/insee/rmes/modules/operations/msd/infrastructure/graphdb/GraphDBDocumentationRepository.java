@@ -2,12 +2,12 @@ package fr.insee.rmes.modules.operations.msd.infrastructure.graphdb;
 
 import fr.insee.rmes.BauhausLanguagesProperties;
 import fr.insee.rmes.Constants;
-import fr.insee.rmes.bauhaus_services.rdf_utils.RdfTriples;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.json.JSONUtils;
-import fr.insee.rmes.model.operations.documentations.RangeType;
 import fr.insee.rmes.modules.commons.domain.GenericInternalServerException;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.operations.documents.domain.port.serverside.DocumentFileStorage;
+import fr.insee.rmes.modules.operations.legacy.model.documentations.RangeType;
 import fr.insee.rmes.modules.operations.msd.domain.NotFoundAttributeException;
 import fr.insee.rmes.modules.operations.msd.domain.OperationDocumentationRubricWithoutRangeException;
 import fr.insee.rmes.modules.operations.msd.domain.model.DocumentationAttribute;

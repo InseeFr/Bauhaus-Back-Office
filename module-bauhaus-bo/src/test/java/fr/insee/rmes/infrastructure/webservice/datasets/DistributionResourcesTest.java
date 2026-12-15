@@ -3,10 +3,10 @@ package fr.insee.rmes.infrastructure.webservice.datasets;
 import static org.mockito.Mockito.doNothing;
 
 import fr.insee.rmes.AppSpringBootTest;
-import fr.insee.rmes.bauhaus_services.datasets.DatasetService;
-import fr.insee.rmes.bauhaus_services.distribution.DistributionService;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.datasets.distributions.webservice.DistributionResources;
+import fr.insee.rmes.modules.datasets.legacy.services.datasets.DatasetService;
+import fr.insee.rmes.modules.datasets.legacy.services.distribution.DistributionService;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

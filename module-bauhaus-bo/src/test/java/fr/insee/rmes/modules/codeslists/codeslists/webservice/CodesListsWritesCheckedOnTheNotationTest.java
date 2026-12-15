@@ -9,10 +9,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.CodeListService;
 import fr.insee.rmes.config.auth.UserAuthTestConfiguration;
 import fr.insee.rmes.integration.AbstractResourcesEnvProd;
 import fr.insee.rmes.modules.codeslists.codeslists.domain.port.clientside.CodesListsService;
+import fr.insee.rmes.modules.codeslists.legacy.services.CodeListService;
 import fr.insee.rmes.modules.codeslists.partialcodeslists.webservice.PartialCodeListsResources;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;

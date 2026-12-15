@@ -4,9 +4,9 @@ import static fr.insee.rmes.modules.HalJsonListAssertions.assertHalJsonListOfSiz
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
-import fr.insee.rmes.bauhaus_services.structures.StructureComponent;
-import fr.insee.rmes.bauhaus_services.structures.StructureService;
 import fr.insee.rmes.domain.exceptions.RmesException;
+import fr.insee.rmes.modules.structures.legacy.services.StructureComponent;
+import fr.insee.rmes.modules.structures.legacy.services.StructureService;
 import fr.insee.rmes.modules.structures.structures.domain.model.PartialStructureComponent;
 import java.util.Arrays;
 import java.util.List;

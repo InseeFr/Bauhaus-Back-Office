@@ -1,6 +1,6 @@
 package fr.insee.rmes.modules.operations.msd.webservice;
 
-import fr.insee.rmes.model.operations.documentations.Documentation;
+import fr.insee.rmes.modules.operations.legacy.model.documentations.Documentation;
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import org.apache.commons.lang3.StringUtils;
 

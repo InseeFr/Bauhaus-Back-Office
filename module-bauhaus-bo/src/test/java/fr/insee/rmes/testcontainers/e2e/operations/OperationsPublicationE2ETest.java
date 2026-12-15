@@ -2,10 +2,10 @@ package fr.insee.rmes.testcontainers.e2e.operations;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import fr.insee.rmes.bauhaus_services.rdf_utils.RepositoryPublication;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.ErrorCodes;
 import fr.insee.rmes.json.JSONUtils;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.testcontainers.e2e.BaseE2ETest;
 import java.util.HashSet;

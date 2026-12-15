@@ -8,8 +8,6 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
-import fr.insee.rmes.bauhaus_services.datasets.DatasetService;
-import fr.insee.rmes.bauhaus_services.distribution.DistributionService;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import fr.insee.rmes.modules.commons.configuration.swagger.model.Id;
@@ -17,6 +15,8 @@ import fr.insee.rmes.modules.datasets.datasets.model.PartialDataset;
 import fr.insee.rmes.modules.datasets.distributions.model.Distribution;
 import fr.insee.rmes.modules.datasets.distributions.model.DistributionsForSearch;
 import fr.insee.rmes.modules.datasets.distributions.model.PartialDistribution;
+import fr.insee.rmes.modules.datasets.legacy.services.datasets.DatasetService;
+import fr.insee.rmes.modules.datasets.legacy.services.distribution.DistributionService;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Roles;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;
 import fr.insee.rmes.modules.users.domain.model.User;

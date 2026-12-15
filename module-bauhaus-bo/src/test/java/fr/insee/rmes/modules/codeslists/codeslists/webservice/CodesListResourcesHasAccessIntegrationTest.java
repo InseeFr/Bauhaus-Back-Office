@@ -4,11 +4,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
-import fr.insee.rmes.bauhaus_services.CodeListService;
 import fr.insee.rmes.config.auth.UserAuthTestConfiguration;
 import fr.insee.rmes.modules.AbstractHasAccessResourcesTest;
 import fr.insee.rmes.modules.codeslists.codeslists.domain.model.CodesListId;
 import fr.insee.rmes.modules.codeslists.codeslists.domain.port.clientside.CodesListsService;
+import fr.insee.rmes.modules.codeslists.legacy.services.CodeListService;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;
 import java.util.stream.Stream;

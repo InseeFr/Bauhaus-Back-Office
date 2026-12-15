@@ -50,7 +50,7 @@ class ConceptsResourcesTest {
             null);
 
     @MockitoBean
-    fr.insee.rmes.bauhaus_services.ConceptsService legacyConceptsService;
+    fr.insee.rmes.modules.concepts.legacy.services.ConceptsService legacyConceptsService;
 
     @MockitoBean
     fr.insee.rmes.modules.concepts.concept.domain.port.clientside.ConceptsService conceptsService;

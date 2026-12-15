@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mockStatic;
 
-import fr.insee.rmes.bauhaus_services.operations.documentations.documents.DocumentsUtils;
 import fr.insee.rmes.domain.exceptions.RmesException;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsUtils;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;

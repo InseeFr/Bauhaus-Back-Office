@@ -2,11 +2,11 @@ package fr.insee.rmes.testcontainers.concepts;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import fr.insee.rmes.bauhaus_services.rdf_utils.RepositoryPublication;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.RdfBasicCredentials;
 import fr.insee.rmes.graphdb.RepositoryInitiator;
 import fr.insee.rmes.graphdb.RepositoryUtils;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
 import fr.insee.rmes.testcontainers.FusekiContainer;
 import fr.insee.rmes.testcontainers.WithFusekiContainer;
 import java.util.List;

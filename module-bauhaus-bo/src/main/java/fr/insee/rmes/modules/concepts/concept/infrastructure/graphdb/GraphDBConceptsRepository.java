@@ -1,7 +1,6 @@
 package fr.insee.rmes.modules.concepts.concept.infrastructure.graphdb;
 
 import fr.insee.rmes.BauhausLanguagesProperties;
-import fr.insee.rmes.bauhaus_services.concepts.concepts.LegacyConceptsRepository;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.json.JSONUtils;
 import fr.insee.rmes.modules.commons.hexagonal.ServerSideAdaptor;
@@ -14,9 +13,10 @@ import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptNotesVolume;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptToValidate;
 import fr.insee.rmes.modules.concepts.concept.domain.model.PartialConcept;
 import fr.insee.rmes.modules.concepts.concept.domain.port.serverside.ConceptsRepository;
+import fr.insee.rmes.modules.concepts.legacy.queries.ConceptCollectionsQueries;
+import fr.insee.rmes.modules.concepts.legacy.queries.ConceptConceptsQueries;
+import fr.insee.rmes.modules.concepts.legacy.services.concepts.LegacyConceptsRepository;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Lang;
-import fr.insee.rmes.persistance.sparql_queries.concepts.ConceptCollectionsQueries;
-import fr.insee.rmes.persistance.sparql_queries.concepts.ConceptConceptsQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.utils.Deserializer;
 import java.util.ArrayList;

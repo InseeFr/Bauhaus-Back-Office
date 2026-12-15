@@ -1,8 +1,8 @@
 package fr.insee.rmes.modules.commons.webservice;
 
-import fr.insee.rmes.bauhaus_services.rdf_utils.RepositoryPublication;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.commons.healthcheck.DependencyProbe;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
 import fr.insee.rmes.modules.commons.security.PublicEndpoint;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import java.io.IOException;

@@ -4,7 +4,7 @@ import static fr.insee.rmes.modules.commons.webservice.HealthcheckResources.KO_S
 import static fr.insee.rmes.modules.commons.webservice.HealthcheckResources.OK_STATE;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
-import fr.insee.rmes.bauhaus_services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
 import fr.insee.rmes.modules.commons.webservice.HealthcheckResources;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.stubs.RepositoryGestionStub;

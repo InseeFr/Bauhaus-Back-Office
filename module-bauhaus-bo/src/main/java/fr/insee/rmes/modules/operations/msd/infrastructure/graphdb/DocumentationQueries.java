@@ -6,7 +6,7 @@ import fr.insee.rmes.GraphsProperties;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.freemarker.FreeMarkerUtils;
 import fr.insee.rmes.graphdb.SparqlLiterals;
-import fr.insee.rmes.model.operations.documentations.RangeType;
+import fr.insee.rmes.modules.operations.legacy.model.documentations.RangeType;
 import java.util.HashMap;
 import java.util.Map;
 import org.eclipse.rdf4j.model.Resource;

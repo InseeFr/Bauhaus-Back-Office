@@ -200,7 +200,7 @@ public class HexagonaleArchTest {
             .resideInAPackage("..webservice..")
             .should()
             .dependOnClassesThat()
-            .resideInAPackage("fr.insee.rmes.bauhaus_services..")
+            .resideInAPackage("fr.insee.rmes.modules.*.legacy.services..")
             .because("The webservices should depend on the domain ports, not on the legacy bauhaus_services"));
 
     // Port structure

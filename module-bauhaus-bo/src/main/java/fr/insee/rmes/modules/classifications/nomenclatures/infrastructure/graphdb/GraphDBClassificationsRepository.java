@@ -2,11 +2,6 @@ package fr.insee.rmes.modules.classifications.nomenclatures.infrastructure.graph
 
 import fr.insee.rmes.BauhausLanguagesProperties;
 import fr.insee.rmes.GraphsProperties;
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.bauhaus_services.rdf_utils.PublicationUtils;
-import fr.insee.rmes.bauhaus_services.rdf_utils.RdfService;
-import fr.insee.rmes.bauhaus_services.rdf_utils.RdfTriples;
-import fr.insee.rmes.bauhaus_services.rdf_utils.RepositoryPublication;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.graphdb.ontologies.INSEE;
@@ -17,6 +12,11 @@ import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.Classifi
 import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.PartialClassification;
 import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.serverside.ClassificationsRepository;
 import fr.insee.rmes.modules.commons.hexagonal.ServerSideAdaptor;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import fr.insee.rmes.modules.shared_kernel.infrastructure.publication.ObjectPublished;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;

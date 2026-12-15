@@ -6,7 +6,7 @@ import fr.insee.rmes.BauhausLanguagesProperties;
 import fr.insee.rmes.config.BauhausUriPropertiesStub;
 import fr.insee.rmes.config.GraphsPropertiesStub;
 import fr.insee.rmes.domain.exceptions.RmesException;
-import fr.insee.rmes.persistance.sparql_queries.operations.OperationIndicatorsQueries;
+import fr.insee.rmes.modules.operations.legacy.queries.OperationIndicatorsQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;

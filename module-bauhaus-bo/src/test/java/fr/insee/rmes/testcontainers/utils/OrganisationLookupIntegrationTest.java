@@ -3,8 +3,8 @@ package fr.insee.rmes.testcontainers.utils;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import fr.insee.rmes.AppSpringBootTest;
-import fr.insee.rmes.bauhaus_services.utils.OrganisationLookup;
 import fr.insee.rmes.domain.exceptions.RmesException;
+import fr.insee.rmes.modules.organisations.legacy.services.OrganisationLookup;
 import fr.insee.rmes.testcontainers.GraphDbTestProperties;
 import fr.insee.rmes.testcontainers.WithGraphDBContainer;
 import java.util.ArrayList;

@@ -2,9 +2,9 @@ package fr.insee.rmes.modules.codeslists.partialcodeslists.webservice;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import fr.insee.rmes.Constants;
-import fr.insee.rmes.bauhaus_services.CodeListService;
-import fr.insee.rmes.bauhaus_services.code_list.CodeListKind;
 import fr.insee.rmes.domain.exceptions.RmesException;
+import fr.insee.rmes.modules.codeslists.legacy.services.CodeListKind;
+import fr.insee.rmes.modules.codeslists.legacy.services.CodeListService;
 import fr.insee.rmes.modules.codeslists.partialcodeslists.model.PartialCodesList;
 import fr.insee.rmes.modules.commons.configuration.swagger.model.Id;
 import fr.insee.rmes.modules.commons.webservice.GenericResources;

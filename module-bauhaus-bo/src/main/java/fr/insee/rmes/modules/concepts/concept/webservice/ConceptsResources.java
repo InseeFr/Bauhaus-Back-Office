@@ -6,7 +6,6 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
-import fr.insee.rmes.model.concepts.PartialConcept;
 import fr.insee.rmes.modules.commons.configuration.ConditionalOnModule;
 import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptAlreadyPublishedException;
 import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptNotFoundException;
@@ -19,6 +18,7 @@ import fr.insee.rmes.modules.concepts.concept.webservice.response.ConceptExportS
 import fr.insee.rmes.modules.concepts.concept.webservice.response.ConceptForAdvancedSearchResponse;
 import fr.insee.rmes.modules.concepts.concept.webservice.response.ConceptToValidateResponse;
 import fr.insee.rmes.modules.concepts.concept.webservice.response.PartialConceptResponse;
+import fr.insee.rmes.modules.concepts.legacy.model.PartialConcept;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Language;
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
@@ -42,11 +42,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @ConditionalOnModule("concepts")
 public class ConceptsResources {
 
-    private final fr.insee.rmes.bauhaus_services.ConceptsService legacyConceptsService;
+    private final fr.insee.rmes.modules.concepts.legacy.services.ConceptsService legacyConceptsService;
     private final fr.insee.rmes.modules.concepts.concept.domain.port.clientside.ConceptsService conceptsService;
 
     public ConceptsResources(
-            fr.insee.rmes.bauhaus_services.ConceptsService legacyConceptsService,
+            fr.insee.rmes.modules.concepts.legacy.services.ConceptsService legacyConceptsService,
             fr.insee.rmes.modules.concepts.concept.domain.port.clientside.ConceptsService conceptsService) {
         this.legacyConceptsService = legacyConceptsService;
         this.conceptsService = conceptsService;

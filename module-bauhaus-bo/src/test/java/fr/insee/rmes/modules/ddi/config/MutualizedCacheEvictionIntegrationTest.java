@@ -3,7 +3,6 @@ package fr.insee.rmes.modules.ddi.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-import fr.insee.rmes.bauhaus_services.geography.GeographyServiceImpl;
 import fr.insee.rmes.colectica.client.ColecticaClient;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI3toDDI4ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI4toDDI3ConverterService;
@@ -12,6 +11,7 @@ import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.Col
 import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.ColecticaConfiguration;
 import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.DDIRepositoryImpl;
 import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.MutualizedCodeListRefsProvider;
+import fr.insee.rmes.modules.geographies.legacy.services.GeographyServiceImpl;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
