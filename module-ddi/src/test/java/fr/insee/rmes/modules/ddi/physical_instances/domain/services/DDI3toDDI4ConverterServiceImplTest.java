@@ -13,9 +13,17 @@ import static fr.insee.rmes.modules.ddi.physical_instances.domain.services.Lifec
 import static fr.insee.rmes.modules.ddi.physical_instances.domain.services.Lifecycle33TestFixtures.versionable;
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.networknt.schema.JsonSchema;
+import com.networknt.schema.JsonSchemaFactory;
+import com.networknt.schema.SpecVersion;
+import com.networknt.schema.ValidationMessage;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.*;
+import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.schema.ClasspathDdi4SchemaRepository;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.apache.xmlbeans.XmlOptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,18 +39,269 @@ class DDI3toDDI4ConverterServiceImplTest {
     private static final String CODE_LIST_TYPE = "8b108ef8-b642-4484-9c49-f88e4bf7cf1d";
     private static final String CATEGORY_TYPE = "7e47c269-bcab-40f7-a778-af7bbc4e3d00";
     private static final String MANAGED_MISSING_VALUES_REPRESENTATION_TYPE = "c29c3125-2a53-4179-8fa6-aa3beb2bb5ed";
+    private static final String RESOURCE_PACKAGE_TYPE = "679a61f5-4246-4c89-b482-924dec09af98";
+    private static final String CODE_LIST_SCHEME_TYPE = "4193d389-b5ae-4368-b399-cd5a7ee3653c";
+    private static final String CODE_LIST_GROUP_TYPE = "394b9ff3-7248-4ede-b945-9bebdbf56bed";
+    private static final String CATEGORY_SCHEME_TYPE = "1c11de94-a36d-4d80-95dc-950c6f37f624";
+    private static final String CATEGORY_GROUP_TYPE = "8a3ba89d-70da-4ba1-871a-b41954175453";
 
     private DDI3toDDI4ConverterServiceImpl converter;
 
     @BeforeEach
     void setUp() {
-        converter = new DDI3toDDI4ConverterServiceImpl(Map.of(
-                "PhysicalInstance", PHYSICAL_INSTANCE_TYPE,
-                "DataRelationship", DATA_RELATIONSHIP_TYPE,
-                "Variable", VARIABLE_TYPE,
-                "CodeList", CODE_LIST_TYPE,
-                "Category", CATEGORY_TYPE,
-                "ManagedMissingValuesRepresentation", MANAGED_MISSING_VALUES_REPRESENTATION_TYPE));
+        converter = new DDI3toDDI4ConverterServiceImpl(Map.ofEntries(
+                Map.entry("PhysicalInstance", PHYSICAL_INSTANCE_TYPE),
+                Map.entry("DataRelationship", DATA_RELATIONSHIP_TYPE),
+                Map.entry("Variable", VARIABLE_TYPE),
+                Map.entry("CodeList", CODE_LIST_TYPE),
+                Map.entry("Category", CATEGORY_TYPE),
+                Map.entry("ManagedMissingValuesRepresentation", MANAGED_MISSING_VALUES_REPRESENTATION_TYPE),
+                Map.entry("ResourcePackage", RESOURCE_PACKAGE_TYPE),
+                Map.entry("CodeListScheme", CODE_LIST_SCHEME_TYPE),
+                Map.entry("CodeListGroup", CODE_LIST_GROUP_TYPE),
+                Map.entry("CategoryScheme", CATEGORY_SCHEME_TYPE),
+                Map.entry("CategoryGroup", CATEGORY_GROUP_TYPE)));
+    }
+
+    @Test
+    void shouldConvertResourcePackageItemAndExposeItAsTopLevelReference() {
+        Ddi3Response ddi3 = ddi3Response(ddi3Item(
+                RESOURCE_PACKAGE_TYPE,
+                "rp-1",
+                ddi3Fragment(
+                        "ResourcePackage",
+                        GROUP_NS,
+                        "rp-1",
+                        "<r:Citation><r:Title><r:String xml:lang=\"fr-FR\">Listes mutualisées</r:String>"
+                                + "</r:Title></r:Citation>"
+                                + "<TypeOfResourcePackage controlledVocabularyID=\"http://cv/rp\">"
+                                + "Mutualisé</TypeOfResourcePackage>"
+                                + reference("r:CategorySchemeReference", "cats-1", "CategoryScheme")
+                                + reference("r:CodeListSchemeReference", "cls-1", "CodeListScheme"))));
+
+        Ddi4Response result = converter.convertDdi3ToDdi4(ddi3, SCHEMA_URL);
+
+        assertEquals(
+                List.of(new Ddi4ResourcePackage(
+                        Ddi4ResourcePackage.TYPE_NAME,
+                        CogsDate.ofDateTime(VERSION_DATE),
+                        "urn:ddi:fr.insee:ResourcePackage.rp-1:1",
+                        "fr.insee",
+                        "rp-1",
+                        "1",
+                        new Citation(LangStrings.of("fr-FR", "Listes mutualisées")),
+                        new CodeValue("Mutualisé", "http://cv/rp"),
+                        List.of(Reference.of("fr.insee", "cats-1", "1", "CategoryScheme")),
+                        List.of(Reference.of("fr.insee", "cls-1", "1", "CodeListScheme")),
+                        null)),
+                result.resourcePackage());
+        assertEquals(
+                List.of(Reference.of("fr.insee", "rp-1", "1", Ddi4ResourcePackage.TYPE_NAME)),
+                result.topLevelReference());
+    }
+
+    @Test
+    void shouldConvertCodeListSchemeItemWithItsCodeListsAndGroups() {
+        Ddi3Response ddi3 = ddi3Response(ddi3Item(
+                CODE_LIST_SCHEME_TYPE,
+                "cls-1",
+                ddi3Fragment(
+                        "CodeListScheme",
+                        LOGICAL_PRODUCT_NS,
+                        "cls-1",
+                        "<r:Label><r:Content xml:lang=\"fr-FR\">Listes</r:Content></r:Label>"
+                                + reference("r:CodeListReference", "cl-1", "CodeList")
+                                + reference("CodeListGroupReference", "clg-1", "CodeListGroup"))));
+
+        Ddi4Response result = converter.convertDdi3ToDdi4(ddi3, SCHEMA_URL);
+
+        assertEquals(
+                List.of(new Ddi4CodeListScheme(
+                        Ddi4CodeListScheme.TYPE_NAME,
+                        CogsDate.ofDateTime(VERSION_DATE),
+                        "urn:ddi:fr.insee:CodeListScheme.cls-1:1",
+                        "fr.insee",
+                        "cls-1",
+                        "1",
+                        LangStrings.of("fr-FR", "Listes"),
+                        List.of(Reference.of("fr.insee", "cl-1", "1", "CodeList")),
+                        List.of(Reference.of("fr.insee", "clg-1", "1", "CodeListGroup")),
+                        null)),
+                result.codeListScheme());
+    }
+
+    @Test
+    void shouldConvertCategorySchemeItemWithItsCategoriesAndGroups() {
+        Ddi3Response ddi3 = ddi3Response(ddi3Item(
+                CATEGORY_SCHEME_TYPE,
+                "cats-1",
+                ddi3Fragment(
+                        "CategoryScheme",
+                        LOGICAL_PRODUCT_NS,
+                        "cats-1",
+                        "<r:Label><r:Content xml:lang=\"fr-FR\">Catégories</r:Content></r:Label>"
+                                + reference("r:CategoryReference", "cat-1", "Category")
+                                + reference("CategoryGroupReference", "catg-1", "CategoryGroup"))));
+
+        Ddi4Response result = converter.convertDdi3ToDdi4(ddi3, SCHEMA_URL);
+
+        assertEquals(
+                List.of(new Ddi4CategoryScheme(
+                        Ddi4CategoryScheme.TYPE_NAME,
+                        CogsDate.ofDateTime(VERSION_DATE),
+                        "urn:ddi:fr.insee:CategoryScheme.cats-1:1",
+                        "fr.insee",
+                        "cats-1",
+                        "1",
+                        LangStrings.of("fr-FR", "Catégories"),
+                        List.of(Reference.of("fr.insee", "cat-1", "1", "Category")),
+                        List.of(Reference.of("fr.insee", "catg-1", "1", "CategoryGroup")),
+                        null)),
+                result.categoryScheme());
+    }
+
+    @Test
+    void shouldConvertCodeListGroupItemWithItsCodeListsAndNestedGroups() {
+        Ddi3Response ddi3 = ddi3Response(ddi3Item(
+                CODE_LIST_GROUP_TYPE,
+                "clg-1",
+                fragment(versionable(
+                        "CodeListGroup",
+                        inNamespace(LOGICAL_PRODUCT_NS, VERSION_DATE) + " isOrdered=\"true\"",
+                        "urn:ddi:fr.insee:CodeListGroup.clg-1:1",
+                        "clg-1",
+                        "<TypeOfCodeListGroup controlledVocabularyID=\"http://cv/clg\">Thème</TypeOfCodeListGroup>"
+                                + "<CodeListGroupName><r:String xml:lang=\"fr-FR\">GROUPE_LISTES</r:String>"
+                                + "</CodeListGroupName>"
+                                + "<r:Label><r:Content xml:lang=\"fr-FR\">Groupe de listes</r:Content></r:Label>"
+                                + reference("r:CodeListReference", "cl-1", "CodeList")
+                                + reference("CodeListGroupReference", "clg-2", "CodeListGroup")))));
+
+        Ddi4Response result = converter.convertDdi3ToDdi4(ddi3, SCHEMA_URL);
+
+        assertEquals(
+                List.of(new Ddi4CodeListGroup(
+                        Ddi4CodeListGroup.TYPE_NAME,
+                        CogsDate.ofDateTime(VERSION_DATE),
+                        "urn:ddi:fr.insee:CodeListGroup.clg-1:1",
+                        "fr.insee",
+                        "clg-1",
+                        "1",
+                        new CodeValue("Thème", "http://cv/clg"),
+                        LangStrings.of("fr-FR", "GROUPE_LISTES"),
+                        LangStrings.of("fr-FR", "Groupe de listes"),
+                        List.of(Reference.of("fr.insee", "cl-1", "1", "CodeList")),
+                        List.of(Reference.of("fr.insee", "clg-2", "1", "CodeListGroup")),
+                        true,
+                        null)),
+                result.codeListGroup());
+    }
+
+    @Test
+    void shouldConvertCategoryGroupItemWithItsCategoriesAndNestedGroups() {
+        Ddi3Response ddi3 = ddi3Response(ddi3Item(
+                CATEGORY_GROUP_TYPE,
+                "catg-1",
+                ddi3Fragment(
+                        "CategoryGroup",
+                        LOGICAL_PRODUCT_NS,
+                        "catg-1",
+                        "<CategoryGroupName><r:String xml:lang=\"fr-FR\">GROUPE_CATEGORIES</r:String>"
+                                + "</CategoryGroupName>"
+                                + "<r:Label><r:Content xml:lang=\"fr-FR\">Groupe de catégories</r:Content></r:Label>"
+                                + reference("r:CategoryReference", "cat-1", "Category")
+                                + reference("CategoryGroupReference", "catg-2", "CategoryGroup"))));
+
+        Ddi4Response result = converter.convertDdi3ToDdi4(ddi3, SCHEMA_URL);
+
+        assertEquals(
+                List.of(new Ddi4CategoryGroup(
+                        Ddi4CategoryGroup.TYPE_NAME,
+                        CogsDate.ofDateTime(VERSION_DATE),
+                        "urn:ddi:fr.insee:CategoryGroup.catg-1:1",
+                        "fr.insee",
+                        "catg-1",
+                        "1",
+                        null,
+                        LangStrings.of("fr-FR", "GROUPE_CATEGORIES"),
+                        LangStrings.of("fr-FR", "Groupe de catégories"),
+                        List.of(Reference.of("fr.insee", "cat-1", "1", "Category")),
+                        List.of(Reference.of("fr.insee", "catg-2", "1", "CategoryGroup")),
+                        null,
+                        null)),
+                result.categoryGroup());
+    }
+
+    @Test
+    void shouldConvertAWholeResourcePackageSetIntoASchemaValidEnvelope() throws Exception {
+        Ddi3Response ddi3 = ddi3Response(
+                ddi3Item(
+                        RESOURCE_PACKAGE_TYPE,
+                        "rp-1",
+                        ddi3Fragment(
+                                "ResourcePackage",
+                                GROUP_NS,
+                                "rp-1",
+                                reference("r:CategorySchemeReference", "cats-1", "CategoryScheme")
+                                        + reference("r:CodeListSchemeReference", "cls-1", "CodeListScheme"))),
+                ddi3Item(
+                        CODE_LIST_SCHEME_TYPE,
+                        "cls-1",
+                        ddi3Fragment(
+                                "CodeListScheme",
+                                LOGICAL_PRODUCT_NS,
+                                "cls-1",
+                                reference("CodeListGroupReference", "clg-1", "CodeListGroup"))),
+                ddi3Item(
+                        CODE_LIST_GROUP_TYPE,
+                        "clg-1",
+                        ddi3Fragment(
+                                "CodeListGroup",
+                                LOGICAL_PRODUCT_NS,
+                                "clg-1",
+                                reference("r:CodeListReference", "CL_TEST", "CodeList"))),
+                ddi3Item(CODE_LIST_TYPE, "CL_TEST", ddi3Fragment("CodeList", LOGICAL_PRODUCT_NS, "CL_TEST", "")),
+                ddi3Item(
+                        CATEGORY_SCHEME_TYPE,
+                        "cats-1",
+                        ddi3Fragment(
+                                "CategoryScheme",
+                                LOGICAL_PRODUCT_NS,
+                                "cats-1",
+                                reference("CategoryGroupReference", "catg-1", "CategoryGroup"))),
+                ddi3Item(
+                        CATEGORY_GROUP_TYPE,
+                        "catg-1",
+                        ddi3Fragment(
+                                "CategoryGroup",
+                                LOGICAL_PRODUCT_NS,
+                                "catg-1",
+                                reference("r:CategoryReference", "CAT_0", "Category"))),
+                ddi3Item(CATEGORY_TYPE, "CAT_0", categoryFragment("CAT_0", "Category 0")));
+
+        Ddi4Response result = converter.convertDdi3ToDdi4(ddi3, SCHEMA_URL);
+
+        assertEquals(
+                Set.of(
+                        "rp-1|ResourcePackage",
+                        "cls-1|CodeListScheme",
+                        "clg-1|CodeListGroup",
+                        "CL_TEST|CodeList",
+                        "cats-1|CategoryScheme",
+                        "catg-1|CategoryGroup",
+                        "CAT_0|Category"),
+                result.items().stream()
+                        .map(item -> item.id() + "|"
+                                + item.getClass().getSimpleName().substring("Ddi4".length()))
+                        .collect(Collectors.toSet()));
+        assertEquals(Set.of(), validateAgainstDdi4Schema(result));
+    }
+
+    private static Set<ValidationMessage> validateAgainstDdi4Schema(Ddi4Response response) throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonSchema schema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012)
+                .getSchema(new ClasspathDdi4SchemaRepository().schemaDocument());
+        return schema.validate(mapper.readTree(mapper.writeValueAsString(response)));
     }
 
     /**

@@ -114,6 +114,11 @@ class ColecticaSetReader {
                 response.variable(),
                 response.codeList(),
                 response.category(),
-                response.managedMissingValuesRepresentation());
+                response.managedMissingValuesRepresentation(),
+                response.resourcePackage(),
+                response.codeListScheme(),
+                response.codeListGroup(),
+                response.categoryScheme(),
+                response.categoryGroup());
     }
 }

@@ -32,9 +32,39 @@ public record Ddi4Response(
         @JsonIgnore List<Ddi4Variable> variable,
         @JsonIgnore List<Ddi4CodeList> codeList,
         @JsonIgnore List<Ddi4Category> category,
-        @JsonIgnore List<Ddi4ManagedMissingValuesRepresentation> managedMissingValuesRepresentation) {
+        @JsonIgnore List<Ddi4ManagedMissingValuesRepresentation> managedMissingValuesRepresentation,
+        @JsonIgnore List<Ddi4ResourcePackage> resourcePackage,
+        @JsonIgnore List<Ddi4CodeListScheme> codeListScheme,
+        @JsonIgnore List<Ddi4CodeListGroup> codeListGroup,
+        @JsonIgnore List<Ddi4CategoryScheme> categoryScheme,
+        @JsonIgnore List<Ddi4CategoryGroup> categoryGroup) {
     /** Identifiant du schéma DDI 4. Marqueur interne : il ne circule plus sur le fil. */
     public static final String SCHEMA_ID = "ddi:4.0";
+
+    public Ddi4Response(
+            String schema,
+            List<Reference> topLevelReference,
+            List<Ddi4PhysicalInstance> physicalInstance,
+            List<Ddi4DataRelationship> dataRelationship,
+            List<Ddi4Variable> variable,
+            List<Ddi4CodeList> codeList,
+            List<Ddi4Category> category,
+            List<Ddi4ManagedMissingValuesRepresentation> managedMissingValuesRepresentation) {
+        this(
+                schema,
+                topLevelReference,
+                physicalInstance,
+                dataRelationship,
+                variable,
+                codeList,
+                category,
+                managedMissingValuesRepresentation,
+                null,
+                null,
+                null,
+                null,
+                null);
+    }
 
     /** Références de premier niveau de l'enveloppe. */
     @JsonProperty("topLevelReferences")
@@ -55,7 +85,12 @@ public record Ddi4Response(
                         variable,
                         codeList,
                         category,
-                        managedMissingValuesRepresentation)
+                        managedMissingValuesRepresentation,
+                        resourcePackage,
+                        codeListScheme,
+                        codeListGroup,
+                        categoryScheme,
+                        categoryGroup)
                 .filter(Objects::nonNull)
                 .flatMap(List::stream)
                 .map(Ddi4VersionedItem.class::cast)
@@ -73,6 +108,11 @@ public record Ddi4Response(
         List<Ddi4CodeList> codeLists = new ArrayList<>();
         List<Ddi4Category> categories = new ArrayList<>();
         List<Ddi4ManagedMissingValuesRepresentation> missingValuesRepresentations = new ArrayList<>();
+        List<Ddi4ResourcePackage> resourcePackages = new ArrayList<>();
+        List<Ddi4CodeListScheme> codeListSchemes = new ArrayList<>();
+        List<Ddi4CodeListGroup> codeListGroups = new ArrayList<>();
+        List<Ddi4CategoryScheme> categorySchemes = new ArrayList<>();
+        List<Ddi4CategoryGroup> categoryGroups = new ArrayList<>();
 
         for (Ddi4VersionedItem item : items == null ? List.<Ddi4VersionedItem>of() : items) {
             switch (item) {
@@ -82,6 +122,11 @@ public record Ddi4Response(
                 case Ddi4CodeList it -> codeLists.add(it);
                 case Ddi4Category it -> categories.add(it);
                 case Ddi4ManagedMissingValuesRepresentation it -> missingValuesRepresentations.add(it);
+                case Ddi4ResourcePackage it -> resourcePackages.add(it);
+                case Ddi4CodeListScheme it -> codeListSchemes.add(it);
+                case Ddi4CodeListGroup it -> codeListGroups.add(it);
+                case Ddi4CategoryScheme it -> categorySchemes.add(it);
+                case Ddi4CategoryGroup it -> categoryGroups.add(it);
                 default ->
                     throw new IllegalArgumentException("Type d'item DDI 4 non supporté : "
                             + item.getClass().getSimpleName());
@@ -96,7 +141,12 @@ public record Ddi4Response(
                 nullIfEmpty(variables),
                 nullIfEmpty(codeLists),
                 nullIfEmpty(categories),
-                nullIfEmpty(missingValuesRepresentations));
+                nullIfEmpty(missingValuesRepresentations),
+                nullIfEmpty(resourcePackages),
+                nullIfEmpty(codeListSchemes),
+                nullIfEmpty(codeListGroups),
+                nullIfEmpty(categorySchemes),
+                nullIfEmpty(categoryGroups));
     }
 
     /**

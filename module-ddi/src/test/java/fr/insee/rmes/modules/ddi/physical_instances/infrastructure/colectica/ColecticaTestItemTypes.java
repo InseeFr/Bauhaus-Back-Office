@@ -20,6 +20,8 @@ final class ColecticaTestItemTypes {
             Map.entry("CodeListGroup", "394b9ff3-7248-4ede-b945-9bebdbf56bed"),
             Map.entry("Category", "7e47c269-bcab-40f7-a778-af7bbc4e3d00"),
             Map.entry("CategoryScheme", "1c11de94-a36d-4d80-95dc-950c6f37f624"),
+            Map.entry("CategoryGroup", "8a3ba89d-70da-4ba1-871a-b41954175453"),
+            Map.entry("ResourcePackage", "679a61f5-4246-4c89-b482-924dec09af98"),
             Map.entry("VariableScheme", "50907716-b67a-4dcd-8f9f-8a283cb5fee0"),
             Map.entry("ManagedRepresentationScheme", "16d4d829-41e1-4677-aa17-81190b6a0e66"),
             Map.entry("ManagedMissingValuesRepresentation", "c29c3125-2a53-4179-8fa6-aa3beb2bb5ed"),

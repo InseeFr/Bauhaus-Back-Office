@@ -1,10 +1,13 @@
 package fr.insee.rmes.modules.ddi.physical_instances.domain.services;
 
 import fr.insee.ddi.lifecycle33.group.GroupType;
+import fr.insee.ddi.lifecycle33.group.ResourcePackageType;
 import fr.insee.ddi.lifecycle33.instance.FragmentDocument;
 import fr.insee.ddi.lifecycle33.logicalproduct.BaseLogicalProductType;
+import fr.insee.ddi.lifecycle33.logicalproduct.CategoryGroupType;
 import fr.insee.ddi.lifecycle33.logicalproduct.CategorySchemeType;
 import fr.insee.ddi.lifecycle33.logicalproduct.CategoryType;
+import fr.insee.ddi.lifecycle33.logicalproduct.CodeListGroupType;
 import fr.insee.ddi.lifecycle33.logicalproduct.CodeListSchemeType;
 import fr.insee.ddi.lifecycle33.logicalproduct.CodeListType;
 import fr.insee.ddi.lifecycle33.logicalproduct.CodeType;
@@ -21,6 +24,7 @@ import fr.insee.ddi.lifecycle33.reusable.AbstractVersionableType;
 import fr.insee.ddi.lifecycle33.reusable.BasedOnObjectType;
 import fr.insee.ddi.lifecycle33.reusable.CitationType;
 import fr.insee.ddi.lifecycle33.reusable.CodeRepresentationBaseType;
+import fr.insee.ddi.lifecycle33.reusable.CodeValueType;
 import fr.insee.ddi.lifecycle33.reusable.ContentType;
 import fr.insee.ddi.lifecycle33.reusable.DateTimeRepresentationBaseType;
 import fr.insee.ddi.lifecycle33.reusable.InternationalStringType;
@@ -46,8 +50,10 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CodeValue;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CogsDate;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.DateTimeRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Category;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CategoryGroup;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CategoryScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeList;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeListGroup;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeListScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4DataRelationship;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Group;
@@ -55,6 +61,7 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4LogicalProd
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ManagedMissingValuesRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ManagedRepresentationScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4PhysicalInstance;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ResourcePackage;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4StudyUnit;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Variable;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4VariableScheme;
@@ -217,7 +224,9 @@ public class Lifecycle33ToDdi4 {
                 scheme.getIDArray(0).getStringValue(),
                 scheme.getVersionArray(0),
                 scheme.sizeOfLabelArray() > 0 ? readLabel(scheme.getLabelArray(0)) : null,
-                codeListReferences.isEmpty() ? null : codeListReferences);
+                codeListReferences.isEmpty() ? null : codeListReferences,
+                readSchemeReferences(scheme.getCodeListGroupReferenceArray()),
+                readVersionResponsibility(scheme));
     }
 
     /**
@@ -299,7 +308,9 @@ public class Lifecycle33ToDdi4 {
                 scheme.getIDArray(0).getStringValue(),
                 scheme.getVersionArray(0),
                 scheme.sizeOfLabelArray() > 0 ? readLabel(scheme.getLabelArray(0)) : null,
-                categoryReferences.isEmpty() ? null : categoryReferences);
+                categoryReferences.isEmpty() ? null : categoryReferences,
+                readSchemeReferences(scheme.getCategoryGroupReferenceArray()),
+                readVersionResponsibility(scheme));
     }
 
     public Ddi4VariableScheme toVariableScheme(FragmentDocument doc) {
@@ -364,6 +375,74 @@ public class Lifecycle33ToDdi4 {
             references.add(readReference(ref));
         }
         return references.isEmpty() ? null : references;
+    }
+
+    public Ddi4CodeListGroup toCodeListGroup(FragmentDocument doc) {
+        CodeListGroupType group = doc.getFragment().getCodeListGroup();
+        if (group == null) {
+            throw new IllegalArgumentException("Fragment does not contain a CodeListGroup");
+        }
+        return new Ddi4CodeListGroup(
+                Ddi4CodeListGroup.TYPE_NAME,
+                CogsDate.ofDateTime(group.xgetVersionDate().getStringValue()),
+                group.getURNArray(0).getStringValue(),
+                group.getAgencyArray(0),
+                group.getIDArray(0).getStringValue(),
+                group.getVersionArray(0),
+                readCodeValue(group.getTypeOfCodeListGroup()),
+                group.sizeOfCodeListGroupNameArray() > 0 ? readName(group.getCodeListGroupNameArray(0)) : null,
+                group.sizeOfLabelArray() > 0 ? readLabel(group.getLabelArray(0)) : null,
+                readSchemeReferences(group.getCodeListReferenceArray()),
+                readSchemeReferences(group.getCodeListGroupReferenceArray()),
+                group.isSetIsOrdered() ? group.getIsOrdered() : null,
+                readVersionResponsibility(group));
+    }
+
+    public Ddi4CategoryGroup toCategoryGroup(FragmentDocument doc) {
+        CategoryGroupType group = doc.getFragment().getCategoryGroup();
+        if (group == null) {
+            throw new IllegalArgumentException("Fragment does not contain a CategoryGroup");
+        }
+        return new Ddi4CategoryGroup(
+                Ddi4CategoryGroup.TYPE_NAME,
+                CogsDate.ofDateTime(group.xgetVersionDate().getStringValue()),
+                group.getURNArray(0).getStringValue(),
+                group.getAgencyArray(0),
+                group.getIDArray(0).getStringValue(),
+                group.getVersionArray(0),
+                readCodeValue(group.getTypeOfCategoryGroup()),
+                group.sizeOfCategoryGroupNameArray() > 0 ? readName(group.getCategoryGroupNameArray(0)) : null,
+                group.sizeOfLabelArray() > 0 ? readLabel(group.getLabelArray(0)) : null,
+                readSchemeReferences(group.getCategoryReferenceArray()),
+                readSchemeReferences(group.getCategoryGroupReferenceArray()),
+                group.isSetIsOrdered() ? group.getIsOrdered() : null,
+                readVersionResponsibility(group));
+    }
+
+    public Ddi4ResourcePackage toResourcePackage(FragmentDocument doc) {
+        ResourcePackageType resourcePackage = doc.getFragment().getResourcePackage();
+        if (resourcePackage == null) {
+            throw new IllegalArgumentException("Fragment does not contain a ResourcePackage");
+        }
+        return new Ddi4ResourcePackage(
+                Ddi4ResourcePackage.TYPE_NAME,
+                CogsDate.ofDateTime(resourcePackage.xgetVersionDate().getStringValue()),
+                resourcePackage.getURNArray(0).getStringValue(),
+                resourcePackage.getAgencyArray(0),
+                resourcePackage.getIDArray(0).getStringValue(),
+                resourcePackage.getVersionArray(0),
+                readCitation(resourcePackage.getCitation()),
+                readCodeValue(resourcePackage.getTypeOfResourcePackage()),
+                readSchemeReferences(resourcePackage.getCategorySchemeReferenceArray()),
+                readSchemeReferences(resourcePackage.getCodeListSchemeReferenceArray()),
+                readVersionResponsibility(resourcePackage));
+    }
+
+    private static CodeValue readCodeValue(CodeValueType codeValue) {
+        if (codeValue == null) return null;
+        return new CodeValue(
+                codeValue.getStringValue(),
+                codeValue.isSetControlledVocabularyID() ? codeValue.getControlledVocabularyID() : null);
     }
 
     public Ddi4Category toCategory(FragmentDocument doc) {

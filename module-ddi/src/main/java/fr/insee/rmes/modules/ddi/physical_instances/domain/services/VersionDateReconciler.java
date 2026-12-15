@@ -44,7 +44,12 @@ public final class VersionDateReconciler {
                 rewrite(incoming.variable(), dirty, storedByKey, now),
                 rewrite(incoming.codeList(), dirty, storedByKey, now),
                 rewrite(incoming.category(), dirty, storedByKey, now),
-                rewrite(incoming.managedMissingValuesRepresentation(), dirty, storedByKey, now));
+                rewrite(incoming.managedMissingValuesRepresentation(), dirty, storedByKey, now),
+                rewrite(incoming.resourcePackage(), dirty, storedByKey, now),
+                rewrite(incoming.codeListScheme(), dirty, storedByKey, now),
+                rewrite(incoming.codeListGroup(), dirty, storedByKey, now),
+                rewrite(incoming.categoryScheme(), dirty, storedByKey, now),
+                rewrite(incoming.categoryGroup(), dirty, storedByKey, now));
     }
 
     /** Items modifiés ou nouveaux : comparaison à l'état stocké, champs estampillés neutralisés. */
@@ -169,7 +174,12 @@ public final class VersionDateReconciler {
                         response.variable(),
                         response.codeList(),
                         response.category(),
-                        response.managedMissingValuesRepresentation())
+                        response.managedMissingValuesRepresentation(),
+                        response.resourcePackage(),
+                        response.codeListScheme(),
+                        response.codeListGroup(),
+                        response.categoryScheme(),
+                        response.categoryGroup())
                 .filter(Objects::nonNull)
                 .flatMap(List::stream)
                 .map(Ddi4VersionedItem.class::cast);

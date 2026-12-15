@@ -28,7 +28,12 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
     @JsonSubTypes.Type(value = Ddi4Category.class, name = Ddi4Category.TYPE_NAME),
     @JsonSubTypes.Type(
             value = Ddi4ManagedMissingValuesRepresentation.class,
-            name = Ddi4ManagedMissingValuesRepresentation.TYPE_NAME)
+            name = Ddi4ManagedMissingValuesRepresentation.TYPE_NAME),
+    @JsonSubTypes.Type(value = Ddi4ResourcePackage.class, name = Ddi4ResourcePackage.TYPE_NAME),
+    @JsonSubTypes.Type(value = Ddi4CodeListScheme.class, name = Ddi4CodeListScheme.TYPE_NAME),
+    @JsonSubTypes.Type(value = Ddi4CodeListGroup.class, name = Ddi4CodeListGroup.TYPE_NAME),
+    @JsonSubTypes.Type(value = Ddi4CategoryScheme.class, name = Ddi4CategoryScheme.TYPE_NAME),
+    @JsonSubTypes.Type(value = Ddi4CategoryGroup.class, name = Ddi4CategoryGroup.TYPE_NAME)
 })
 public interface Ddi4VersionedItem {
     String agency();
