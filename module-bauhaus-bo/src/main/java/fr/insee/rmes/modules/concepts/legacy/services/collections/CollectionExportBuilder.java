@@ -6,9 +6,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.json.JSONUtils;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.concepts.legacy.model.CollectionForExport;
 import fr.insee.rmes.modules.concepts.legacy.model.CollectionForExportOld;
 import fr.insee.rmes.modules.concepts.legacy.queries.ConceptCollectionsQueries;
@@ -18,7 +18,7 @@ import fr.insee.rmes.modules.organisations.legacy.services.OrganisationLabelReso
 import fr.insee.rmes.modules.shared_kernel.domain.model.Language;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.utils.DateUtils;
-import fr.insee.rmes.utils.ExportUtils;
+import fr.insee.rmes.utils.ExportResponseBuilder;
 import fr.insee.rmes.utils.FilesUtils;
 import fr.insee.rmes.utils.IdGenerator;
 import fr.insee.rmes.utils.XsltUtils;
@@ -45,7 +45,7 @@ public class CollectionExportBuilder extends RdfService {
 
     private final OrganisationService organisationService;
 
-    private final ExportUtils exportUtils;
+    private final ExportResponseBuilder exportResponseBuilder;
 
     private final ConceptCollectionsQueries conceptCollectionsQueries;
 
@@ -53,13 +53,13 @@ public class CollectionExportBuilder extends RdfService {
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             OrganisationService organisationService,
-            ExportUtils exportUtils,
+            ExportResponseBuilder exportResponseBuilder,
             ConceptCollectionsQueries conceptCollectionsQueries) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.organisationService = organisationService;
-        this.exportUtils = exportUtils;
+        this.exportResponseBuilder = exportResponseBuilder;
         this.conceptCollectionsQueries = conceptCollectionsQueries;
     }
 
@@ -111,7 +111,7 @@ public class CollectionExportBuilder extends RdfService {
             // format specific data
             collection.setCreated(DateUtils.toDate(collection.getCreated()));
             collection.setModified(DateUtils.toDate(collection.getModified()));
-            collection.setIsValidated(ExportUtils.toValidationStatus(collection.getIsValidated(), true));
+            collection.setIsValidated(ExportResponseBuilder.toValidationStatus(collection.getIsValidated(), true));
 
             resolveOrganisationLabels(collection);
         } catch (JsonProcessingException e) {
@@ -148,7 +148,8 @@ public class CollectionExportBuilder extends RdfService {
             throws RmesException {
         String parametersXML = XsltUtils.buildParams(lg1, lg2, includeEmptyFields, Constants.COLLECTION);
         xmlContent.put(Constants.PARAMETERS_FILE, parametersXML);
-        return exportUtils.exportAsODT(fileName, xmlContent, XSL_FILE, XML_PATERN, ZIP_OLD, Constants.COLLECTION);
+        return exportResponseBuilder.exportAsODT(
+                fileName, xmlContent, XSL_FILE, XML_PATERN, ZIP_OLD, Constants.COLLECTION);
     }
 
     public ResponseEntity<Resource> exportAsResponseODT(
@@ -157,7 +158,7 @@ public class CollectionExportBuilder extends RdfService {
         String parametersXML = XsltUtils.buildParams(true, true, includeEmptyFields, Constants.COLLECTION);
         xmlContent.put(Constants.PARAMETERS_FILE, parametersXML);
         String xmlPattern = lg == Language.lg1 ? XML_PATTERN_FR : XML_PATTERN_EN;
-        return exportUtils.exportAsODT(fileName, xmlContent, XSL_FILE, xmlPattern, ZIP, Constants.COLLECTION);
+        return exportResponseBuilder.exportAsODT(fileName, xmlContent, XSL_FILE, xmlPattern, ZIP, Constants.COLLECTION);
     }
 
     public ResponseEntity<Resource> exportAsResponseODS(
@@ -165,7 +166,8 @@ public class CollectionExportBuilder extends RdfService {
             throws RmesException {
         String parametersXML = XsltUtils.buildParams(lg1, lg2, includeEmptyFields, Constants.COLLECTION);
         xmlContent.put(Constants.PARAMETERS_FILE, parametersXML);
-        return exportUtils.exportAsODS(fileName, xmlContent, XSL_FILE, XML_PATTERN_ODS, ZIP_ODS, Constants.COLLECTION);
+        return exportResponseBuilder.exportAsODS(
+                fileName, xmlContent, XSL_FILE, XML_PATTERN_ODS, ZIP_ODS, Constants.COLLECTION);
     }
 
     public void exportMultipleCollectionsAsZipOdt(
@@ -323,7 +325,7 @@ public class CollectionExportBuilder extends RdfService {
                 addCollectionsConcepts(concepts, zos);
             } else {
                 for (String key : resources.keySet()) {
-                    InputStream input = exportUtils.exportAsInputStream(
+                    InputStream input = exportResponseBuilder.exportAsInputStream(
                             key.replace(extension, ""),
                             resources.get(key),
                             xslFile,
@@ -403,7 +405,7 @@ public class CollectionExportBuilder extends RdfService {
             // format specific data
             collection.setCreated(DateUtils.toDate(collection.getCreated()));
             collection.setModified(DateUtils.toDate(collection.getModified()));
-            collection.setIsValidated(ExportUtils.toValidationStatus(collection.getIsValidated(), true));
+            collection.setIsValidated(ExportResponseBuilder.toValidationStatus(collection.getIsValidated(), true));
 
             resolveOrganisationLabels(collection);
         } catch (JsonProcessingException e) {

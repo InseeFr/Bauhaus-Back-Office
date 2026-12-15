@@ -4,10 +4,10 @@ import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.ontologies.XKOS;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.concepts.collections.infrastructure.graphdb.GraphDBCollectionProperties;
 import fr.insee.rmes.modules.concepts.legacy.queries.ConceptConceptsQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
@@ -41,11 +41,11 @@ public class ConceptsPublication extends RdfService {
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             ConceptConceptsQueries conceptConceptsQueries,
             GraphDBCollectionProperties collectionProperties,
             BauhausIriFactory iriFactory) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.conceptConceptsQueries = conceptConceptsQueries;
         this.collectionProperties = collectionProperties;
         this.iriFactory = iriFactory;
@@ -81,9 +81,9 @@ public class ConceptsPublication extends RdfService {
                     }
                     if (!hasBroader) {
                         model.add(
-                                publicationUtils.tranformBaseURIToPublish(concept),
+                                resourcePublisher.tranformBaseURIToPublish(concept),
                                 SKOS.TOP_CONCEPT_OF,
-                                publicationUtils.tranformBaseURIToPublish(iriFactory.conceptScheme()),
+                                resourcePublisher.tranformBaseURIToPublish(iriFactory.conceptScheme()),
                                 graph);
                     }
                 } catch (RepositoryException e) {
@@ -94,7 +94,7 @@ public class ConceptsPublication extends RdfService {
                 publishMemberLinks(memberStatements, published, model, graph);
             }
 
-            Resource conceptToPublish = publicationUtils.tranformBaseURIToPublish(concept);
+            Resource conceptToPublish = resourcePublisher.tranformBaseURIToPublish(concept);
             repositoryPublication.publishConcept(conceptToPublish, model, noteToClear, topConceptOfToDelete, graph);
         }
     }
@@ -110,45 +110,48 @@ public class ConceptsPublication extends RdfService {
             Set<Resource> published)
             throws RmesException {
 
-        Resource subject = publicationUtils.tranformBaseURIToPublish(st.getSubject());
+        Resource subject = resourcePublisher.tranformBaseURIToPublish(st.getSubject());
         String predicat = st.getPredicate().toString();
 
         if (isLinkBetweenConcepts(predicat)
-                && !published.contains(publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()))) {
+                && !published.contains(resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()))) {
             return hasBroader;
         }
-        if (PublicationUtils.stringEndsWithItemFromList(predicat, notes)) {
+        if (ResourcePublisher.stringEndsWithItemFromList(predicat, notes)) {
             model.add(
                     subject,
                     st.getPredicate(),
-                    publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                    resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                     graph);
             publishExplanatoryNotes(con, RdfTriples.iri(st.getObject().toString()), model, graph);
-            noteToClear.add(publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()));
+            noteToClear.add(resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()));
         }
         // Other URI to transform
-        else if (PublicationUtils.stringEndsWithItemFromList(predicat, links)) {
+        else if (ResourcePublisher.stringEndsWithItemFromList(predicat, links)) {
             model.add(
                     subject,
                     st.getPredicate(),
-                    publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                    resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                     graph);
         } else if (predicat.endsWith(Constants.RELATED)) {
             model.add(
                     subject,
                     st.getPredicate(),
-                    publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                    resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                     graph);
             model.add(
-                    publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()), SKOS.RELATED, subject, graph);
+                    resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
+                    SKOS.RELATED,
+                    subject,
+                    graph);
         } else if (predicat.endsWith(Constants.REPLACES)) {
             model.add(
                     subject,
                     st.getPredicate(),
-                    publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                    resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                     graph);
             model.add(
-                    publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                    resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                     DCTERMS.IS_REPLACED_BY,
                     subject,
                     graph);
@@ -156,10 +159,10 @@ public class ConceptsPublication extends RdfService {
             model.add(
                     subject,
                     st.getPredicate(),
-                    publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                    resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                     graph);
             model.add(
-                    publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                    resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                     DCTERMS.REPLACES,
                     subject,
                     graph);
@@ -168,21 +171,21 @@ public class ConceptsPublication extends RdfService {
             model.add(
                     subject,
                     st.getPredicate(),
-                    publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                    resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                     graph);
             model.add(
-                    publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                    resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                     SKOS.NARROWER,
                     subject,
                     graph);
         }
         // Narrower links
         else if (predicat.endsWith(Constants.NARROWER)) {
-            Resource object = publicationUtils.tranformBaseURIToPublish((Resource) st.getObject());
+            Resource object = resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject());
             topConceptOfToDelete.add(object);
             model.add(subject, st.getPredicate(), object, graph);
             model.add(object, SKOS.BROADER, subject, graph);
-        } else if (PublicationUtils.stringEndsWithItemFromList(predicat, ignoredAttrs)) {
+        } else if (ResourcePublisher.stringEndsWithItemFromList(predicat, ignoredAttrs)) {
             // nothing, wouldn't copy this attr
         }
         // Literals
@@ -212,14 +215,14 @@ public class ConceptsPublication extends RdfService {
         List<Resource> linked = new ArrayList<>();
         for (Statement st : conceptStatements) {
             if (isLinkBetweenConcepts(st.getPredicate().toString())) {
-                linked.add(publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()));
+                linked.add(resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()));
             }
         }
         for (Statement st : memberStatements) {
-            linked.add(publicationUtils.tranformBaseURIToPublish(st.getSubject()));
+            linked.add(resourcePublisher.tranformBaseURIToPublish(st.getSubject()));
         }
         for (String id : narrowerIds) {
-            linked.add(publicationUtils.tranformBaseURIToPublish(iriFactory.concept(id)));
+            linked.add(resourcePublisher.tranformBaseURIToPublish(iriFactory.concept(id)));
         }
         return repositoryPublication.publishedAmong(linked);
     }
@@ -227,13 +230,13 @@ public class ConceptsPublication extends RdfService {
     private void checkTopConceptOf(List<String> narrowerIds, Set<Resource> published, Model model, Resource graph)
             throws RmesException {
         for (String id : narrowerIds) {
-            Resource narrower = publicationUtils.tranformBaseURIToPublish(iriFactory.concept(id));
+            Resource narrower = resourcePublisher.tranformBaseURIToPublish(iriFactory.concept(id));
             if (published.contains(narrower)
                     && !repoGestion.getResponseAsBoolean(conceptConceptsQueries.hasBroader(id))) {
                 model.add(
                         narrower,
                         SKOS.TOP_CONCEPT_OF,
-                        publicationUtils.tranformBaseURIToPublish(iriFactory.conceptScheme()),
+                        resourcePublisher.tranformBaseURIToPublish(iriFactory.conceptScheme()),
                         graph);
             }
         }
@@ -269,7 +272,7 @@ public class ConceptsPublication extends RdfService {
             while (statements.hasNext()) {
                 Statement st = statements.next();
                 String predicat = st.getPredicate().toString();
-                subject = publicationUtils.tranformBaseURIToPublish(st.getSubject());
+                subject = resourcePublisher.tranformBaseURIToPublish(st.getSubject());
                 if (predicat.endsWith("conceptVersion")) {
                     // nothing, wouldn't copy this attr
                 }
@@ -291,7 +294,7 @@ public class ConceptsPublication extends RdfService {
             if (subject == null) {
                 throw new RmesException(HttpStatus.SC_NO_CONTENT, "subject can't be null", "");
             }
-            model.add(publicationUtils.tranformBaseURIToPublish(subject), XKOS.PLAIN_TEXT, plainText, graph);
+            model.add(resourcePublisher.tranformBaseURIToPublish(subject), XKOS.PLAIN_TEXT, plainText, graph);
         } catch (RepositoryException e) {
             throw new RmesException(
                     HttpStatus.SC_INTERNAL_SERVER_ERROR, e.getMessage(), Constants.REPOSITORY_EXCEPTION);
@@ -301,12 +304,12 @@ public class ConceptsPublication extends RdfService {
     private void publishMemberLinks(
             List<Statement> memberStatements, Set<Resource> published, Model model, Resource graph) {
         for (Statement st : memberStatements) {
-            Resource collection = publicationUtils.tranformBaseURIToPublish(st.getSubject());
+            Resource collection = resourcePublisher.tranformBaseURIToPublish(st.getSubject());
             if (published.contains(collection)) {
                 model.add(
                         collection,
                         st.getPredicate(),
-                        publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                        resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                         graph);
             }
         }
@@ -322,24 +325,24 @@ public class ConceptsPublication extends RdfService {
                 List<Statement> statements = readStatements(con, collection, graph);
                 Set<Resource> publishedMembers = repositoryPublication.publishedAmong(statements.stream()
                         .filter(st -> st.getPredicate().toString().endsWith("member"))
-                        .map(st -> publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()))
+                        .map(st -> resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()))
                         .toList());
                 for (Statement st : statements) {
                     String predicate = st.getPredicate().toString();
                     if (predicate.endsWith("member")) {
-                        Resource member = publicationUtils.tranformBaseURIToPublish((Resource) st.getObject());
+                        Resource member = resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject());
                         if (publishedMembers.contains(member)) {
                             model.add(
-                                    publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                                    resourcePublisher.tranformBaseURIToPublish(st.getSubject()),
                                     st.getPredicate(),
                                     member,
                                     graph);
                         }
-                    } else if (PublicationUtils.stringEndsWithItemFromList(predicate, ignoredCollectionAttrs)) {
+                    } else if (ResourcePublisher.stringEndsWithItemFromList(predicate, ignoredCollectionAttrs)) {
                         // not copied: gestion-only metadata, validation status included
                     } else {
                         model.add(
-                                publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                                resourcePublisher.tranformBaseURIToPublish(st.getSubject()),
                                 st.getPredicate(),
                                 st.getObject(),
                                 graph);
@@ -349,7 +352,7 @@ public class ConceptsPublication extends RdfService {
                 throw new RmesException(
                         HttpStatus.SC_INTERNAL_SERVER_ERROR, e.getMessage(), Constants.REPOSITORY_EXCEPTION);
             }
-            Resource collectionToPublish = publicationUtils.tranformBaseURIToPublish(collection);
+            Resource collectionToPublish = resourcePublisher.tranformBaseURIToPublish(collection);
             repositoryPublication.publishResource(collectionToPublish, model, Constants.COLLECTION, graph);
         }
     }

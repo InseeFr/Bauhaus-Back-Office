@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.RdfConnectionDetails;
 import fr.insee.rmes.graphdb.RepositoryUtils;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import java.util.Set;
 import org.eclipse.rdf4j.model.util.Values;
@@ -94,7 +94,7 @@ interface ResourcePublicationScenario {
     private void publish(RepositoryGestion gestion) throws RmesException {
         RepositoryPublication publication = new RepositoryPublication(
                 connectionDetails().getUrlServer(), connectionDetails().repositoryId(), repositoryUtils());
-        new PublicationUtils(GESTION_BASE, PUBLICATION_BASE, gestion, publication)
+        new ResourcePublisher(GESTION_BASE, PUBLICATION_BASE, gestion, publication)
                 .publishResource(Values.iri(DATASET), Set.of("validationState"), Values.iri(CATALOGUE_GRAPH));
     }
 

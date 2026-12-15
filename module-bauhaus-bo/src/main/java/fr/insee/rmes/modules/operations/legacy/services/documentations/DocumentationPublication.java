@@ -8,9 +8,9 @@ import fr.insee.rmes.exceptions.RmesNotFoundException;
 import fr.insee.rmes.graphdb.ontologies.DCMITYPE;
 import fr.insee.rmes.graphdb.ontologies.INSEE;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsPublication;
 import fr.insee.rmes.modules.operations.msd.DocumentationConfiguration;
 import fr.insee.rmes.modules.organisations.OrganisationsProperties;
@@ -37,7 +37,7 @@ public class DocumentationPublication {
 
     private final RepositoryGestion repoGestion;
     private final RepositoryPublication repositoryPublication;
-    private final PublicationUtils publicationUtils;
+    private final ResourcePublisher resourcePublisher;
     private final DocumentsPublication documentsPublication;
     private final DocumentationConfiguration documentationConfiguration;
     private final OrganisationsProperties organisationsProperties;
@@ -51,7 +51,7 @@ public class DocumentationPublication {
     public DocumentationPublication(
             RepositoryGestion repoGestion,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             DocumentsPublication documentsPublication,
             DocumentationConfiguration documentationConfiguration,
             OrganisationsProperties organisationsProperties,
@@ -59,7 +59,7 @@ public class DocumentationPublication {
         this.iriFactory = iriFactory;
         this.repoGestion = repoGestion;
         this.repositoryPublication = repositoryPublication;
-        this.publicationUtils = publicationUtils;
+        this.resourcePublisher = resourcePublisher;
         this.documentsPublication = documentsPublication;
         this.documentationConfiguration = documentationConfiguration;
         this.organisationsProperties = organisationsProperties;
@@ -152,12 +152,12 @@ public class DocumentationPublication {
      * relu est {@code null} hors de GraphDB.
      */
     private void transformTripleToPublish(Model model, Statement st, Resource graph) {
-        Resource subject = publicationUtils.tranformBaseURIToPublish(st.getSubject());
+        Resource subject = resourcePublisher.tranformBaseURIToPublish(st.getSubject());
         IRI predicateIRI = RdfTriples.iriAsIs(
-                publicationUtils.tranformBaseURIToPublish(st.getPredicate()).stringValue());
+                resourcePublisher.tranformBaseURIToPublish(st.getPredicate()).stringValue());
         org.eclipse.rdf4j.model.Value object = st.getObject();
         if (st.getObject() instanceof Resource resource) {
-            object = publicationUtils.tranformBaseURIToPublish(resource);
+            object = resourcePublisher.tranformBaseURIToPublish(resource);
         }
 
         model.add(subject, predicateIRI, object, graph);
@@ -213,11 +213,11 @@ public class DocumentationPublication {
     private void publishReferencedResources(Set<Resource> organizations, Set<Resource> geographies)
             throws RmesException {
         for (Resource organization : organizations) {
-            publicationUtils.publishResource(organization, Set.of(), iriFactory.organizationsGraph());
-            publicationUtils.publishResource(organization, Set.of(), iriFactory.orgInseeGraph());
+            resourcePublisher.publishResource(organization, Set.of(), iriFactory.organizationsGraph());
+            resourcePublisher.publishResource(organization, Set.of(), iriFactory.orgInseeGraph());
         }
         for (Resource geography : geographies) {
-            publicationUtils.publishResource(geography, Set.of(), iriFactory.simsGeographyGraph());
+            resourcePublisher.publishResource(geography, Set.of(), iriFactory.simsGeographyGraph());
         }
     }
 
@@ -237,12 +237,12 @@ public class DocumentationPublication {
             if (markdownContent != null) {
 
                 String htmlContent = XhtmlToMarkdownUtils.markdownToXhtml(markdownContent);
-                Resource publishedSubject = publicationUtils.tranformBaseURIToPublish(textResource);
+                Resource publishedSubject = resourcePublisher.tranformBaseURIToPublish(textResource);
                 model.add(
                         publishedSubject,
                         INSEE.HTML,
                         RdfTriples.string(htmlContent),
-                        publicationUtils.tranformBaseURIToPublish(iriFactory.simsGraph(simsId)));
+                        resourcePublisher.tranformBaseURIToPublish(iriFactory.simsGraph(simsId)));
             }
         }
     }

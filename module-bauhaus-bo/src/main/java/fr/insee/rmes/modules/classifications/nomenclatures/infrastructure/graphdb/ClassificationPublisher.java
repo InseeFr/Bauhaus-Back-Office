@@ -4,9 +4,9 @@ import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.ErrorCodes;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.utils.IdGenerator;
 import org.apache.http.HttpStatus;
@@ -30,8 +30,8 @@ public class ClassificationPublisher extends RdfService {
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+            ResourcePublisher resourcePublisher) {
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
     }
 
     String[] ignoredAttrs = {"isValidated", "validationState", "conceptVersion"};
@@ -87,6 +87,6 @@ public class ClassificationPublisher extends RdfService {
     }
 
     private boolean isTripletForPublication(String predicate) {
-        return !PublicationUtils.stringEndsWithItemFromList(predicate, ignoredAttrs);
+        return !ResourcePublisher.stringEndsWithItemFromList(predicate, ignoredAttrs);
     }
 }

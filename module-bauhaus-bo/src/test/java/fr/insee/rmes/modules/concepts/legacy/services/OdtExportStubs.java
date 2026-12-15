@@ -9,7 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import fr.insee.rmes.domain.exceptions.RmesException;
-import fr.insee.rmes.utils.ExportUtils;
+import fr.insee.rmes.utils.ExportResponseBuilder;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.ResponseEntity;
 
@@ -20,19 +20,21 @@ public final class OdtExportStubs {
 
     /** L'export ODT du mock {@code exportUtils} renvoie une réponse vide, qui est retournée. */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static ResponseEntity<?> givenOdtExportResponse(ExportUtils exportUtils) throws RmesException {
+    public static ResponseEntity<?> givenOdtExportResponse(ExportResponseBuilder exportResponseBuilder)
+            throws RmesException {
         ResponseEntity<?> expectedResponse = ResponseEntity.ok(new ByteArrayResource(new byte[0]));
-        when(exportUtils.exportAsODT(anyString(), anyMap(), anyString(), anyString(), anyString(), anyString()))
+        when(exportResponseBuilder.exportAsODT(
+                        anyString(), anyMap(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn((ResponseEntity) expectedResponse);
         return expectedResponse;
     }
 
     public static void assertSameResponseExportedOnceAsOdt(
-            ExportUtils exportUtils, ResponseEntity<?> expectedResponse, ResponseEntity<?> result)
+            ExportResponseBuilder exportResponseBuilder, ResponseEntity<?> expectedResponse, ResponseEntity<?> result)
             throws RmesException {
         assertNotNull(result);
         assertEquals(expectedResponse, result);
-        verify(exportUtils, times(1))
+        verify(exportResponseBuilder, times(1))
                 .exportAsODT(anyString(), anyMap(), anyString(), anyString(), anyString(), anyString());
     }
 }

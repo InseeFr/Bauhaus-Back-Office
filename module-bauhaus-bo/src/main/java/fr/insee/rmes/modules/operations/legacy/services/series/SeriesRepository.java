@@ -25,7 +25,7 @@ import fr.insee.rmes.modules.operation.domain.event.BilingualLabel;
 import fr.insee.rmes.modules.operation.domain.event.SeriesSaved;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationSeriesQueries;
 import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.DocumentationsUtils;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.LegacyDocumentationRepository;
 import fr.insee.rmes.modules.operations.legacy.services.famopeserind_utils.OperationsObjectMapper;
 import fr.insee.rmes.modules.operations.legacy.services.series.validation.SeriesValidator;
 import fr.insee.rmes.modules.operations.series.domain.model.Series;
@@ -74,7 +74,7 @@ public class SeriesRepository {
 
     final SeriesPublication seriesPublication;
 
-    private final DocumentationsUtils documentationsUtils;
+    private final LegacyDocumentationRepository legacyDocumentationRepository;
 
     private static final Logger logger = LoggerFactory.getLogger(SeriesRepository.class);
     private final BauhausUriBuilder bauhausUriBuilder;
@@ -96,7 +96,7 @@ public class SeriesRepository {
             OperationsObjectMapper operationsObjectMapper,
             OperationsParentRepository operationsParentRepository,
             SeriesPublication seriesPublication,
-            DocumentationsUtils documentationsUtils,
+            LegacyDocumentationRepository legacyDocumentationRepository,
             BauhausUriBuilder bauhausUriBuilder,
             SeriesValidator validator,
             OperationSeriesQueries operationSeriesQueries,
@@ -111,7 +111,7 @@ public class SeriesRepository {
         this.operationsObjectMapper = operationsObjectMapper;
         this.operationsParentRepository = operationsParentRepository;
         this.seriesPublication = seriesPublication;
-        this.documentationsUtils = documentationsUtils;
+        this.legacyDocumentationRepository = legacyDocumentationRepository;
         this.bauhausUriBuilder = bauhausUriBuilder;
         this.validator = validator;
         this.operationSeriesQueries = operationSeriesQueries;
@@ -532,7 +532,7 @@ public class SeriesRepository {
         series.setUpdated(DateUtils.getCurrentDate());
 
         String status = operationsParentRepository.getFamOpSerValidationStatus(id);
-        documentationsUtils.updateDocumentationTitle(
+        legacyDocumentationRepository.updateDocumentationTitle(
                 series.getIdSims(), series.getPrefLabelLg1(), series.getPrefLabelLg2());
         if (status.equals(ValidationStatus.UNPUBLISHED.getValue()) || status.equals(Constants.UNDEFINED)) {
             createRdfSeries(series, null, ValidationStatus.UNPUBLISHED);

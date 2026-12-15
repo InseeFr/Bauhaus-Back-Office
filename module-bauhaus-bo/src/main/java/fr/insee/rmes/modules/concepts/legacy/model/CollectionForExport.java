@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 import fr.insee.rmes.Constants;
 import fr.insee.rmes.json.JSONUtils;
 import fr.insee.rmes.utils.DateUtils;
-import fr.insee.rmes.utils.ExportUtils;
+import fr.insee.rmes.utils.ExportResponseBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONArray;
@@ -53,7 +53,8 @@ public class CollectionForExport {
             if (member.has(Constants.EDITORIAL_NOTE_LG2))
                 rep.setEditorialNoteLg2(member.getString(Constants.EDITORIAL_NOTE_LG2));
             if (member.has(Constants.ISVALIDATED))
-                rep.setIsValidated(ExportUtils.toValidationStatus(member.getString(Constants.ISVALIDATED), true));
+                rep.setIsValidated(
+                        ExportResponseBuilder.toValidationStatus(member.getString(Constants.ISVALIDATED), true));
             if (member.has(Constants.CREATED)) rep.setCreated(DateUtils.toDate(member.getString(Constants.CREATED)));
             if (member.has(Constants.MODIFIED)) rep.setModified(DateUtils.toDate(member.getString(Constants.MODIFIED)));
             membersLg.add(rep);

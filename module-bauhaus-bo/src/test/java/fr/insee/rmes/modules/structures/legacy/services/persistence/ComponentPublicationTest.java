@@ -9,8 +9,8 @@ import static org.mockito.Mockito.when;
 
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.ontologies.QB;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import java.util.List;
 import org.eclipse.rdf4j.common.iteration.CloseableIteratorIteration;
@@ -54,7 +54,7 @@ class ComponentPublicationTest {
     @BeforeEach
     void setUp() {
         componentPublication = new ComponentPublication(
-                repoGestion, null, repositoryPublication, new PublicationUtils(GESTION, PUBLICATION, null, null));
+                repoGestion, null, repositoryPublication, new ResourcePublisher(GESTION, PUBLICATION, null, null));
     }
 
     @Test

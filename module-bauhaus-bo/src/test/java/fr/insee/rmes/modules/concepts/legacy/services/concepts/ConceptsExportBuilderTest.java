@@ -15,7 +15,7 @@ import fr.insee.rmes.modules.concepts.legacy.queries.ConceptConceptsQueries;
 import fr.insee.rmes.modules.organisations.domain.model.OrganisationOption;
 import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationService;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
-import fr.insee.rmes.utils.ExportUtils;
+import fr.insee.rmes.utils.ExportResponseBuilder;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -37,7 +37,7 @@ class ConceptsExportBuilderTest {
     private LegacyConceptsRepository legacyConceptsRepository;
 
     @Mock
-    private ExportUtils exportUtils;
+    private ExportResponseBuilder exportResponseBuilder;
 
     @Mock
     private RepositoryGestion repoGestion;
@@ -59,7 +59,7 @@ class ConceptsExportBuilderTest {
                 null,
                 legacyConceptsRepository,
                 organisationService,
-                exportUtils,
+                exportResponseBuilder,
                 conceptConceptsQueries);
     }
 
@@ -123,13 +123,13 @@ class ConceptsExportBuilderTest {
         // Given
         String fileName = "concept-export";
         Map<String, String> xmlContent = conceptXmlContent();
-        ResponseEntity<?> expectedResponse = givenOdtExportResponse(exportUtils);
+        ResponseEntity<?> expectedResponse = givenOdtExportResponse(exportResponseBuilder);
 
         // When
         ResponseEntity<?> result = conceptsExportBuilder.exportAsResponse(fileName, xmlContent, true, true, false);
 
         // Then
-        assertSameResponseExportedOnceAsOdt(exportUtils, expectedResponse, result);
+        assertSameResponseExportedOnceAsOdt(exportResponseBuilder, expectedResponse, result);
     }
 
     @Test
@@ -137,7 +137,7 @@ class ConceptsExportBuilderTest {
         // Given
         String fileName = "concept-export";
         Map<String, String> xmlContent = conceptXmlContent();
-        ResponseEntity<?> expectedResponse = givenOdtExportResponse(exportUtils);
+        ResponseEntity<?> expectedResponse = givenOdtExportResponse(exportResponseBuilder);
 
         // When - Export with lg1 only
         ResponseEntity<?> result1 = conceptsExportBuilder.exportAsResponse(fileName, xmlContent, true, false, false);
@@ -153,7 +153,7 @@ class ConceptsExportBuilderTest {
         assertNotNull(result2);
         assertEquals(expectedResponse, result2);
 
-        verify(exportUtils, times(2))
+        verify(exportResponseBuilder, times(2))
                 .exportAsODT(anyString(), anyMap(), anyString(), anyString(), anyString(), anyString());
     }
 
@@ -162,13 +162,13 @@ class ConceptsExportBuilderTest {
         // Given
         String fileName = "concept-export";
         Map<String, String> xmlContent = conceptXmlContent();
-        ResponseEntity<?> expectedResponse = givenOdtExportResponse(exportUtils);
+        ResponseEntity<?> expectedResponse = givenOdtExportResponse(exportResponseBuilder);
 
         // When - Export with empty fields included
         ResponseEntity<?> result = conceptsExportBuilder.exportAsResponse(fileName, xmlContent, true, true, true);
 
         // Then
-        assertSameResponseExportedOnceAsOdt(exportUtils, expectedResponse, result);
+        assertSameResponseExportedOnceAsOdt(exportResponseBuilder, expectedResponse, result);
     }
 
     @Test
@@ -178,7 +178,7 @@ class ConceptsExportBuilderTest {
         Map<String, String> xmlContent = conceptXmlContent();
         InputStream expectedStream = new ByteArrayInputStream(new byte[0]);
 
-        when(exportUtils.exportAsInputStream(
+        when(exportResponseBuilder.exportAsInputStream(
                         anyString(), anyMap(), anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(expectedStream);
 
@@ -188,7 +188,7 @@ class ConceptsExportBuilderTest {
         // Then
         assertNotNull(result);
         assertEquals(expectedStream, result);
-        verify(exportUtils, times(1))
+        verify(exportResponseBuilder, times(1))
                 .exportAsInputStream(
                         anyString(), anyMap(), anyString(), anyString(), anyString(), anyString(), anyString());
     }

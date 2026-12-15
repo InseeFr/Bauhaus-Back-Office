@@ -22,7 +22,7 @@ import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder
 import fr.insee.rmes.modules.geographies.legacy.services.GeographyService;
 import fr.insee.rmes.modules.operations.legacy.model.documentations.DocumentationRubric;
 import fr.insee.rmes.modules.operations.legacy.model.documentations.RangeType;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsUtils;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsRepository;
 import fr.insee.rmes.modules.organisations.legacy.services.OrganisationLookup;
 import fr.insee.rmes.modules.organisations.legacy.services.OrganizationRepository;
 import java.util.HashMap;
@@ -48,13 +48,13 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-class DocumentationsRubricsUtilsTest {
+class DocumentationRubricsRepositoryTest {
 
     @Mock
-    private MetadataStructureDefUtils msdUtils;
+    private MetadataStructureDefRepository metadataStructureDefRepository;
 
     @Mock
-    private DocumentsUtils docUtils;
+    private DocumentsRepository documentsRepository;
 
     @Mock
     private OrganizationRepository organizationRepository;
@@ -78,7 +78,7 @@ class DocumentationsRubricsUtilsTest {
             DocumentationsPropertiesStub.stub());
 
     @InjectMocks
-    private DocumentationsRubricsUtils documentationsRubricsUtils;
+    private DocumentationRubricsRepository documentationRubricsRepository;
 
     @Spy
     BauhausLanguagesProperties languages = new BauhausLanguagesProperties("fr", "en");
@@ -104,7 +104,7 @@ class DocumentationsRubricsUtilsTest {
         String predicateUri = "http://rdf.insee.fr/def/base/simsv2fr/attribut/" + attributeName;
         attributesUriList.put(attributeId, predicateUri);
 
-        when(msdUtils.getMetadataAttributesUri()).thenReturn(attributesUriList);
+        when(metadataStructureDefRepository.getMetadataAttributesUri()).thenReturn(attributesUriList);
     }
 
     /**
@@ -143,7 +143,7 @@ class DocumentationsRubricsUtilsTest {
         LanguageUris languageUris = setupLanguageMocks();
 
         // When
-        documentationsRubricsUtils.addRubricsToModel(model, simsId, graph, List.of(rubric));
+        documentationRubricsRepository.addRubricsToModel(model, simsId, graph, List.of(rubric));
 
         // Then
         assertFalse(model.isEmpty(), "Le modèle ne devrait pas être vide");
@@ -197,7 +197,7 @@ class DocumentationsRubricsUtilsTest {
         setupBasicMocks(attributeId, "title");
 
         // When
-        documentationsRubricsUtils.addRubricsToModel(model, simsId, graph, List.of(rubric));
+        documentationRubricsRepository.addRubricsToModel(model, simsId, graph, List.of(rubric));
 
         // Then
         assertFalse(model.isEmpty(), "Le modèle ne devrait pas être vide");
@@ -228,7 +228,7 @@ class DocumentationsRubricsUtilsTest {
         setupBasicMocks(attributeId, "emptyRubric");
 
         // When
-        documentationsRubricsUtils.addRubricsToModel(model, simsId, graph, List.of(rubric));
+        documentationRubricsRepository.addRubricsToModel(model, simsId, graph, List.of(rubric));
 
         // Then
         // Le modèle devrait contenir uniquement la relation avec le metadata report,
@@ -263,7 +263,7 @@ class DocumentationsRubricsUtilsTest {
         setupBasicMocks(attributeId, "dateAttribute");
 
         // When
-        documentationsRubricsUtils.addRubricsToModel(model, simsId, graph, List.of(rubric));
+        documentationRubricsRepository.addRubricsToModel(model, simsId, graph, List.of(rubric));
 
         // Then
         assertFalse(model.isEmpty(), "Le modèle ne devrait pas être vide");
@@ -294,7 +294,7 @@ class DocumentationsRubricsUtilsTest {
         when(codeListService.getCodeUri(codeListId, code)).thenReturn(codeUri);
 
         // When
-        documentationsRubricsUtils.addRubricsToModel(model, simsId, graph, List.of(rubric));
+        documentationRubricsRepository.addRubricsToModel(model, simsId, graph, List.of(rubric));
 
         // Then
         assertFalse(model.isEmpty(), "Le modèle ne devrait pas être vide");
@@ -323,7 +323,7 @@ class DocumentationsRubricsUtilsTest {
         when(organisationLookup.resolve(orgaId)).thenReturn(Optional.of(orgaUri));
 
         // When
-        documentationsRubricsUtils.addRubricsToModel(model, simsId, graph, List.of(rubric));
+        documentationRubricsRepository.addRubricsToModel(model, simsId, graph, List.of(rubric));
 
         // Then
         assertFalse(model.isEmpty(), "Le modèle ne devrait pas être vide");
@@ -352,7 +352,7 @@ class DocumentationsRubricsUtilsTest {
         when(organisationLookup.resolve(orgaIri)).thenReturn(Optional.of(orgaIri));
 
         // When
-        documentationsRubricsUtils.addRubricsToModel(model, simsId, graph, List.of(rubric));
+        documentationRubricsRepository.addRubricsToModel(model, simsId, graph, List.of(rubric));
 
         // Then
         boolean hasOrgaUri = model.stream()
@@ -377,7 +377,7 @@ class DocumentationsRubricsUtilsTest {
         setupBasicMocks(attributeId, "geoAttribute");
 
         // When
-        documentationsRubricsUtils.addRubricsToModel(model, simsId, graph, List.of(rubric));
+        documentationRubricsRepository.addRubricsToModel(model, simsId, graph, List.of(rubric));
 
         // Then
         assertFalse(model.isEmpty(), "Le modèle ne devrait pas être vide");
@@ -400,13 +400,13 @@ class DocumentationsRubricsUtilsTest {
         rubric.setRangeType(RangeType.STRING.getJsonType());
         rubric.setLabelLg1("valeur");
 
-        when(msdUtils.getMetadataAttributesUri())
+        when(metadataStructureDefRepository.getMetadataAttributesUri())
                 .thenReturn(Map.of("OTHER_ATTRIBUTE", "http://rdf.insee.fr/def/base/simsv2fr/attribut/other"));
 
         // When / Then
         RmesBadRequestException exception = assertThrows(
                 RmesBadRequestException.class,
-                () -> documentationsRubricsUtils.addRubricsToModel(model, simsId, graph, List.of(rubric)));
+                () -> documentationRubricsRepository.addRubricsToModel(model, simsId, graph, List.of(rubric)));
 
         assertEquals(HttpStatus.SC_BAD_REQUEST, exception.getStatus());
         assertTrue(
@@ -436,7 +436,7 @@ class DocumentationsRubricsUtilsTest {
 
         // When / Then : pas d'exception, la rubrique fantôme est ignorée
         assertDoesNotThrow(
-                () -> documentationsRubricsUtils.addRubricsToModel(model, simsId, graph, List.of(phantom, valid)));
+                () -> documentationRubricsRepository.addRubricsToModel(model, simsId, graph, List.of(phantom, valid)));
 
         // L'attribut valide est tout de même traité
         boolean hasValidAttribute =
@@ -458,7 +458,7 @@ class DocumentationsRubricsUtilsTest {
         jsonRubric.put(Constants.LABEL_LG2, "# Title\n\nThis is a **test**");
 
         // When - forXml = true devrait convertir markdown vers XHTML et échapper le XML
-        DocumentationRubric result = documentationsRubricsUtils.buildRubricFromJson(jsonRubric, true);
+        DocumentationRubric result = documentationRubricsRepository.buildRubricFromJson(jsonRubric, true);
 
         // Then
         assertNotNull(result);
@@ -487,7 +487,7 @@ class DocumentationsRubricsUtilsTest {
         jsonRubric.put(Constants.LABEL_LG2, "# Title");
 
         // When - forXml = false ne devrait pas convertir
-        DocumentationRubric result = documentationsRubricsUtils.buildRubricFromJson(jsonRubric, false);
+        DocumentationRubric result = documentationRubricsRepository.buildRubricFromJson(jsonRubric, false);
 
         // Then
         assertNotNull(result);
@@ -506,7 +506,7 @@ class DocumentationsRubricsUtilsTest {
         jsonRubric.put(Constants.LABEL_LG2, "Simple title");
 
         // When - forXml = true ne devrait pas convertir les STRING en HTML
-        DocumentationRubric result = documentationsRubricsUtils.buildRubricFromJson(jsonRubric, true);
+        DocumentationRubric result = documentationRubricsRepository.buildRubricFromJson(jsonRubric, true);
 
         // Then
         assertNotNull(result);
@@ -522,7 +522,7 @@ class DocumentationsRubricsUtilsTest {
         JSONObject jsonRubric = frequencyCodeListRubric("M");
 
         // When
-        DocumentationRubric result = documentationsRubricsUtils.buildRubricFromJson(jsonRubric, false);
+        DocumentationRubric result = documentationRubricsRepository.buildRubricFromJson(jsonRubric, false);
 
         // Then
         assertFrequencyCodeListRubric(result);
@@ -538,7 +538,7 @@ class DocumentationsRubricsUtilsTest {
         JSONObject jsonRubric = frequencyCodeListRubric(values);
 
         // When
-        DocumentationRubric result = documentationsRubricsUtils.buildRubricFromJson(jsonRubric, false);
+        DocumentationRubric result = documentationRubricsRepository.buildRubricFromJson(jsonRubric, false);
 
         // Then
         assertFrequencyCodeListRubric(result);

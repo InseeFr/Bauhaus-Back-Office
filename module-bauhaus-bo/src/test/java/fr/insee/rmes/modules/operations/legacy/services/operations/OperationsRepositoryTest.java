@@ -19,7 +19,7 @@ import fr.insee.rmes.modules.operation.domain.event.OperationSaved;
 import fr.insee.rmes.modules.operations.legacy.model.Operation;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationsOperationQueries;
 import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.DocumentationsUtils;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.LegacyDocumentationRepository;
 import fr.insee.rmes.modules.operations.legacy.services.famopeserind_utils.OperationsObjectMapper;
 import fr.insee.rmes.modules.operations.operations.domain.model.commands.OperationCommand;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
@@ -67,7 +67,7 @@ class OperationsRepositoryTest {
     ApplicationEventPublisher events;
 
     @Mock
-    DocumentationsUtils documentationsUtils;
+    LegacyDocumentationRepository legacyDocumentationRepository;
 
     @Mock
     OperationPublication operationPublication;

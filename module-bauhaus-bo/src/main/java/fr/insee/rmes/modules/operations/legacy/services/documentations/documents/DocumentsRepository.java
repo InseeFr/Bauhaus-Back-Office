@@ -8,10 +8,10 @@ import fr.insee.rmes.json.JSONUtils;
 import fr.insee.rmes.modules.commons.configuration.StorageProperties;
 import fr.insee.rmes.modules.commons.domain.port.serverside.FilesOperations;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.model.documentations.Document;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationDocumentsQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
@@ -36,9 +36,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component
-public class DocumentsUtils extends RdfService {
+public class DocumentsRepository extends RdfService {
     private static final String SCHEME_FILE = "file://";
-    static final Logger logger = LoggerFactory.getLogger(DocumentsUtils.class);
+    static final Logger logger = LoggerFactory.getLogger(DocumentsRepository.class);
     public static final Pattern VALID_FILENAME_PATTERN = Pattern.compile("^[A-Za-z0-9_-]+\\.[A-Za-z]+$");
 
     private final FilesOperations filesOperations;
@@ -48,16 +48,16 @@ public class DocumentsUtils extends RdfService {
 
     private final BauhausIriFactory iriFactory;
 
-    public DocumentsUtils(
+    public DocumentsRepository(
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             FilesOperations filesOperations,
             StorageProperties storageProperties,
             OperationDocumentsQueries operationDocumentsQueries,
             BauhausIriFactory iriFactory) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.iriFactory = iriFactory;
         this.filesOperations = filesOperations;
         this.storageProperties = storageProperties;

@@ -12,17 +12,17 @@ import fr.insee.rmes.graphdb.ontologies.INSEE;
 import fr.insee.rmes.modules.commons.configuration.swagger.model.IdLabelTwoLangs;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operation.domain.event.BilingualLabel;
 import fr.insee.rmes.modules.operation.domain.event.OperationSaved;
 import fr.insee.rmes.modules.operations.legacy.model.Operation;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationSeriesQueries;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationsOperationQueries;
 import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.DocumentationsUtils;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.LegacyDocumentationRepository;
 import fr.insee.rmes.modules.operations.legacy.services.famopeserind_utils.OperationsObjectMapper;
 import fr.insee.rmes.modules.operations.operations.domain.model.commands.OperationCommand;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
@@ -53,7 +53,7 @@ public class OperationsRepository extends RdfService {
 
     private final OperationsObjectMapper operationsObjectMapper;
 
-    private final DocumentationsUtils documentationsUtils;
+    private final LegacyDocumentationRepository legacyDocumentationRepository;
 
     private final OperationsParentRepository operationsParentRepository;
 
@@ -74,9 +74,9 @@ public class OperationsRepository extends RdfService {
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
             BauhausLanguagesProperties languages,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             OperationsObjectMapper operationsObjectMapper,
-            DocumentationsUtils documentationsUtils,
+            LegacyDocumentationRepository legacyDocumentationRepository,
             OperationsParentRepository operationsParentRepository,
             OperationPublication operationPublication,
             OperationsOperationQueries operationsOperationQueries,
@@ -84,11 +84,11 @@ public class OperationsRepository extends RdfService {
             BauhausUriBuilder bauhausUriBuilder,
             ApplicationEventPublisher events,
             BauhausIriFactory iriFactory) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.iriFactory = iriFactory;
         this.languages = languages;
         this.operationsObjectMapper = operationsObjectMapper;
-        this.documentationsUtils = documentationsUtils;
+        this.legacyDocumentationRepository = legacyDocumentationRepository;
         this.operationsParentRepository = operationsParentRepository;
         this.operationPublication = operationPublication;
         this.operationsOperationQueries = operationsOperationQueries;
@@ -166,7 +166,7 @@ public class OperationsRepository extends RdfService {
         operation.setModified(DateUtils.getCurrentDate());
 
         String status = operationsParentRepository.getValidationStatus(id);
-        documentationsUtils.updateDocumentationTitle(
+        legacyDocumentationRepository.updateDocumentationTitle(
                 operation.getIdSims(), operation.getPrefLabelLg1(), operation.getPrefLabelLg2());
         if (status.equals(ValidationStatus.UNPUBLISHED.getValue()) || status.equals(Constants.UNDEFINED)) {
             createRdfOperation(operation, null, ValidationStatus.UNPUBLISHED);

@@ -3,9 +3,9 @@ package fr.insee.rmes.modules.structures.legacy.services.impl;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
 import fr.insee.rmes.json.JSONUtils;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.structures.infrastructure.graphdb.StructureQueries;
 import fr.insee.rmes.modules.structures.legacy.services.StructureComponent;
 import fr.insee.rmes.modules.structures.legacy.services.persistence.StructureComponentRepository;
@@ -35,10 +35,10 @@ public class StructureComponentImpl extends RdfService implements StructureCompo
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             StructureComponentRepository structureComponentRepository,
             StructureQueries structureQueries) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.structureComponentRepository = structureComponentRepository;
         this.structureQueries = structureQueries;
     }

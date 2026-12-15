@@ -4,9 +4,9 @@ import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.ObjectType;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationIndicatorsQueries;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationQueries;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationSeriesQueries;
@@ -51,7 +51,7 @@ public class OperationsParentRepository extends RdfService {
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             OperationIndicatorsQueries operationIndicatorsQueries,
             OperationsOperationQueries operationsOperationQueries,
             DocumentationQueries documentationQueries,
@@ -60,7 +60,7 @@ public class OperationsParentRepository extends RdfService {
             OperationSeriesQueries operationSeriesQueries,
             OrganisationLookup organisationLookup,
             BauhausIriFactory iriFactory) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.iriFactory = iriFactory;
         this.operationIndicatorsQueries = operationIndicatorsQueries;
         this.operationsOperationQueries = operationsOperationQueries;

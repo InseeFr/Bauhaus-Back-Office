@@ -8,8 +8,8 @@ import fr.insee.rmes.AppSpringBootTest;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.datasets.distributions.model.Distribution;
 import fr.insee.rmes.modules.datasets.distributions.model.PatchDistribution;
 import fr.insee.rmes.modules.datasets.legacy.queries.DatasetDistributionQueries;
@@ -43,7 +43,7 @@ class DistributionServiceImplTest {
     RepositoryGestion repositoryGestion;
 
     @MockitoBean
-    PublicationUtils publicationUtils;
+    ResourcePublisher resourcePublisher;
 
     @MockitoBean
     IdGenerator idGenerator;
@@ -282,7 +282,7 @@ class DistributionServiceImplTest {
         givenDistributionWithValidationState("Unpublished");
 
         String id = distributionService.publishDistribution("1");
-        verify(publicationUtils)
+        verify(resourcePublisher)
                 .publishResource(
                         iri,
                         Set.of(),

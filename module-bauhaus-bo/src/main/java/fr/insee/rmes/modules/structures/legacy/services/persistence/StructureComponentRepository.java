@@ -12,10 +12,10 @@ import fr.insee.rmes.graphdb.ontologies.QB;
 import fr.insee.rmes.json.JSONUtils;
 import fr.insee.rmes.modules.codeslists.codeslists.infrastructure.graphdb.CodeListsQueries;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.concepts.legacy.queries.ConceptConceptsQueries;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import fr.insee.rmes.modules.structures.components.domain.model.MutualizedComponent;
@@ -66,13 +66,13 @@ public class StructureComponentRepository extends RdfService {
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
             BauhausLanguagesProperties languages,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             ComponentPublication componentPublication,
             StructureQueries structureQueries,
             CodeListsQueries codeListsQueries,
             ConceptConceptsQueries conceptConceptsQueries,
             BauhausIriFactory iriFactory) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.languages = languages;
         this.iriFactory = iriFactory;
         this.componentPublication = componentPublication;
@@ -434,7 +434,7 @@ public class StructureComponentRepository extends RdfService {
     }
 
     public String publishComponent(JSONObject component) throws RmesException {
-        PublicationUtils.rejectIfAlreadyPublished(
+        ResourcePublisher.rejectIfAlreadyPublished(
                 "Component", component.optString(Constants.ID), component.optString(Constants.VALIDATION_STATE));
 
         if (jsonObjecthasPropertyNullOrEmpty(component, Constants.CREATOR)) {

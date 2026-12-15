@@ -9,8 +9,8 @@ import fr.insee.rmes.exceptions.errors.IndicatorErrorCode;
 import fr.insee.rmes.graphdb.ObjectType;
 import fr.insee.rmes.modules.commons.legacy.model.links.OperationsLink;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.model.Indicator;
 import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
@@ -31,7 +31,7 @@ public class IndicatorPublication implements ObjectPublication<Indicator> {
     final OperationsParentRepository operationsParentRepository;
     final RepositoryGestion repoGestion;
     final RepositoryPublication repositoryPublication;
-    final PublicationUtils publicationUtils;
+    final ResourcePublisher resourcePublisher;
 
     private final BauhausIriFactory iriFactory;
 
@@ -39,19 +39,19 @@ public class IndicatorPublication implements ObjectPublication<Indicator> {
             OperationsParentRepository operationsParentRepository,
             RepositoryGestion repoGestion,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             BauhausIriFactory iriFactory) {
         this.iriFactory = iriFactory;
         this.operationsParentRepository = operationsParentRepository;
         this.repoGestion = repoGestion;
         this.repositoryPublication = repositoryPublication;
-        this.publicationUtils = publicationUtils;
+        this.resourcePublisher = resourcePublisher;
     }
 
     @Override
     public void validate(Indicator indicator) throws RmesException {
 
-        PublicationUtils.rejectIfAlreadyPublished(
+        ResourcePublisher.rejectIfAlreadyPublished(
                 "Indicator",
                 indicator.getId(),
                 operationsParentRepository.getIndicatorsValidationStatus(indicator.getId()));
@@ -93,7 +93,7 @@ public class IndicatorPublication implements ObjectPublication<Indicator> {
             throw new RmesException(
                     HttpStatus.SC_INTERNAL_SERVER_ERROR, e.getMessage(), Constants.REPOSITORY_EXCEPTION);
         }
-        Resource indicatorToPublishRessource = publicationUtils.tranformBaseURIToPublish(indicator);
+        Resource indicatorToPublishRessource = resourcePublisher.tranformBaseURIToPublish(indicator);
         repositoryPublication.publishResource(indicatorToPublishRessource, description, "indicator", productsGraph);
         repositoryPublication.publishResource(indicatorToPublishRessource, dates, "indicator", operationsGraph);
     }
@@ -116,7 +116,7 @@ public class IndicatorPublication implements ObjectPublication<Indicator> {
             // nothing, wouldn't copy this attr
             return;
         }
-        Resource subject = publicationUtils.tranformBaseURIToPublish(st.getSubject());
+        Resource subject = resourcePublisher.tranformBaseURIToPublish(st.getSubject());
         if (pred.endsWith(Constants.WASGENERATEDBY)
                 || pred.endsWith(Constants.SEEALSO)
                 || pred.endsWith(Constants.REPLACES)
@@ -128,7 +128,7 @@ public class IndicatorPublication implements ObjectPublication<Indicator> {
             model.add(
                     subject,
                     st.getPredicate(),
-                    publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                    resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                     graph);
         } else {
             // Literals

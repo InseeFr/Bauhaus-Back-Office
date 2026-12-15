@@ -14,7 +14,7 @@ import fr.insee.rmes.modules.organisations.domain.model.OrganisationOption;
 import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationService;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Language;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
-import fr.insee.rmes.utils.ExportUtils;
+import fr.insee.rmes.utils.ExportResponseBuilder;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.WriteListener;
 import jakarta.servlet.http.HttpServletResponse;
@@ -40,7 +40,7 @@ class CollectionExportBuilderTest {
     private RepositoryGestion repoGestion;
 
     @Mock
-    private ExportUtils exportUtils;
+    private ExportResponseBuilder exportResponseBuilder;
 
     @Mock
     private HttpServletResponse response;
@@ -62,7 +62,7 @@ class CollectionExportBuilderTest {
     @BeforeEach
     void setUp() throws Exception {
         collectionExportBuilder = new CollectionExportBuilder(
-                repoGestion, null, null, null, organisationService, exportUtils, conceptCollectionsQueries);
+                repoGestion, null, null, null, organisationService, exportResponseBuilder, conceptCollectionsQueries);
         lenient().when(conceptCollectionsQueries.collectionQuery(anyString())).thenReturn("mock-query");
         lenient()
                 .when(conceptCollectionsQueries.collectionConceptsQuery(anyString()))
@@ -183,13 +183,13 @@ class CollectionExportBuilderTest {
         // Given
         String fileName = "collection-export";
         Map<String, String> xmlContent = collectionXmlContent();
-        ResponseEntity<?> expectedResponse = givenOdtExportResponse(exportUtils);
+        ResponseEntity<?> expectedResponse = givenOdtExportResponse(exportResponseBuilder);
 
         // When
         ResponseEntity<?> result = collectionExportBuilder.exportAsResponse(fileName, xmlContent, true, true, false);
 
         // Then
-        assertSameResponseExportedOnceAsOdt(exportUtils, expectedResponse, result);
+        assertSameResponseExportedOnceAsOdt(exportResponseBuilder, expectedResponse, result);
     }
 
     @Test
@@ -198,13 +198,13 @@ class CollectionExportBuilderTest {
         String fileName = "collection-export";
         Map<String, String> xmlContent = collectionXmlContent();
         Language lg = Language.lg1;
-        ResponseEntity<?> expectedResponse = givenOdtExportResponse(exportUtils);
+        ResponseEntity<?> expectedResponse = givenOdtExportResponse(exportResponseBuilder);
 
         // When
         ResponseEntity<?> result = collectionExportBuilder.exportAsResponseODT(fileName, xmlContent, true, lg);
 
         // Then
-        assertSameResponseExportedOnceAsOdt(exportUtils, expectedResponse, result);
+        assertSameResponseExportedOnceAsOdt(exportResponseBuilder, expectedResponse, result);
     }
 
     @Test
@@ -214,7 +214,8 @@ class CollectionExportBuilderTest {
         Map<String, String> xmlContent = collectionXmlContent();
         ResponseEntity<?> expectedResponse = ResponseEntity.ok(new ByteArrayResource(new byte[0]));
 
-        when(exportUtils.exportAsODS(anyString(), anyMap(), anyString(), anyString(), anyString(), anyString()))
+        when(exportResponseBuilder.exportAsODS(
+                        anyString(), anyMap(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn((ResponseEntity) expectedResponse);
 
         // When
@@ -223,7 +224,7 @@ class CollectionExportBuilderTest {
         // Then
         assertNotNull(result);
         assertEquals(expectedResponse, result);
-        verify(exportUtils, times(1))
+        verify(exportResponseBuilder, times(1))
                 .exportAsODS(anyString(), anyMap(), anyString(), anyString(), anyString(), anyString());
     }
 
@@ -342,13 +343,13 @@ class CollectionExportBuilderTest {
             }
         });
 
-        when(exportUtils.exportAsInputStream(
+        when(exportResponseBuilder.exportAsInputStream(
                         anyString(), anyMap(), anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(new ByteArrayInputStream(new byte[0]));
     }
 
     private void verifyDocumentsExportedAsInputStream() throws RmesException {
-        verify(exportUtils, atLeastOnce())
+        verify(exportResponseBuilder, atLeastOnce())
                 .exportAsInputStream(
                         anyString(), anyMap(), anyString(), anyString(), anyString(), anyString(), anyString());
     }

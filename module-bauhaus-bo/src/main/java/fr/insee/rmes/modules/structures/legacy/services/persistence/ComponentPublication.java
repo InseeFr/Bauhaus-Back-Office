@@ -2,9 +2,9 @@ package fr.insee.rmes.modules.structures.legacy.services.persistence;
 
 import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.utils.IdGenerator;
 import org.apache.http.HttpStatus;
@@ -25,8 +25,8 @@ public class ComponentPublication extends RdfService {
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+            ResourcePublisher resourcePublisher) {
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
     }
 
     /**
@@ -52,13 +52,13 @@ public class ComponentPublication extends RdfService {
                         || pred.endsWith(Constants.CONCEPT)
                         || pred.endsWith("range")) {
                     model.add(
-                            publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                            resourcePublisher.tranformBaseURIToPublish(st.getSubject()),
                             st.getPredicate(),
-                            publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                            resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                             graph);
                 } else {
                     model.add(
-                            publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                            resourcePublisher.tranformBaseURIToPublish(st.getSubject()),
                             st.getPredicate(),
                             st.getObject(),
                             graph);
@@ -68,7 +68,7 @@ public class ComponentPublication extends RdfService {
             throw new RmesException(
                     HttpStatus.SC_INTERNAL_SERVER_ERROR, e.getMessage(), Constants.REPOSITORY_EXCEPTION);
         }
-        Resource componentToPublishRessource = publicationUtils.tranformBaseURIToPublish(component);
+        Resource componentToPublishRessource = resourcePublisher.tranformBaseURIToPublish(component);
         repositoryPublication.publishResource(componentToPublishRessource, model, type.toString(), graph);
     }
 }

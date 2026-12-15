@@ -12,8 +12,8 @@ import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
 import fr.insee.rmes.json.JSONUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationSeriesQueries;
 import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
@@ -48,7 +48,7 @@ class SeriesPublicationTest {
     OperationsParentRepository operationsParentRepository;
 
     @Mock
-    PublicationUtils publicationUtils;
+    ResourcePublisher resourcePublisher;
 
     @Mock
     RepositoryGestion repoGestion;
@@ -98,7 +98,7 @@ class SeriesPublicationTest {
     void setUp() {
         seriesPublication = new SeriesPublication(
                 operationsParentRepository,
-                publicationUtils,
+                resourcePublisher,
                 repoGestion,
                 repositoryPublication,
                 operationSeriesQueries,
@@ -150,9 +150,9 @@ class SeriesPublicationTest {
     void publishSeries_shouldThrowRmesNotFoundException_whenSeriesDoesNotExist() throws RmesException {
         givenValidatedFamily();
 
-        try (MockedStatic<PublicationUtils> mockedPublicationUtils = mockStatic(PublicationUtils.class)) {
+        try (MockedStatic<ResourcePublisher> mockedResourcePublisher = mockStatic(ResourcePublisher.class)) {
 
-            givenPublishableSeries(mockedPublicationUtils);
+            givenPublishableSeries(mockedResourcePublisher);
 
             when(repoGestion.getStatements(repositoryConnection, SERIES_IRI, GRAPH))
                     .thenReturn(statements);
@@ -203,7 +203,7 @@ class SeriesPublicationTest {
 
         seriesPublication.transformSubjectAndObject(model, statement, GRAPH);
 
-        verify(publicationUtils, times(2)).tranformBaseURIToPublish(resource);
+        verify(resourcePublisher, times(2)).tranformBaseURIToPublish(resource);
         assertThat(model).hasSize(1);
     }
 
@@ -211,7 +211,7 @@ class SeriesPublicationTest {
     void constructor_shouldCreateInstanceWithAllDependencies() {
         SeriesPublication publication = new SeriesPublication(
                 operationsParentRepository,
-                publicationUtils,
+                resourcePublisher,
                 repoGestion,
                 repositoryPublication,
                 operationSeriesQueries,
@@ -242,7 +242,7 @@ class SeriesPublicationTest {
     void publishSeries_shouldHandlePredicatesCorrectly() throws RmesException {
         publishExistingSeries(new JSONArray());
 
-        verify(publicationUtils, times(1)).tranformBaseURIToPublish(any(Resource.class));
+        verify(resourcePublisher, times(1)).tranformBaseURIToPublish(any(Resource.class));
     }
 
     /**
@@ -252,11 +252,11 @@ class SeriesPublicationTest {
     @Test
     void publishSeries_shouldRewriteTheCreatorOrganisationToThePublicationBase() throws RmesException {
         SimpleValueFactory vf = SimpleValueFactory.getInstance();
-        PublicationUtils realPublicationUtils =
-                new PublicationUtils("http://bauhaus/", "http://id.insee.fr/", null, null);
+        ResourcePublisher realResourcePublisher =
+                new ResourcePublisher("http://bauhaus/", "http://id.insee.fr/", null, null);
         SeriesPublication publication = new SeriesPublication(
                 operationsParentRepository,
-                realPublicationUtils,
+                realResourcePublisher,
                 repoGestion,
                 repositoryPublication,
                 operationSeriesQueries,
@@ -294,9 +294,9 @@ class SeriesPublicationTest {
     private void assertPublicationRejectedUntilTheFamilyIsPublished(String familyStatus) throws RmesException {
         when(operationsParentRepository.getValidationStatus(FAMILY_ID)).thenReturn(familyStatus);
 
-        try (MockedStatic<PublicationUtils> mockedPublicationUtils = mockStatic(PublicationUtils.class)) {
-            mockedPublicationUtils
-                    .when(() -> PublicationUtils.isUnublished(familyStatus))
+        try (MockedStatic<ResourcePublisher> mockedResourcePublisher = mockStatic(ResourcePublisher.class)) {
+            mockedResourcePublisher
+                    .when(() -> ResourcePublisher.isUnublished(familyStatus))
                     .thenReturn(true);
 
             RmesBadRequestException exception = assertThrows(
@@ -313,10 +313,10 @@ class SeriesPublicationTest {
     private void publishExistingSeries(JSONArray operations) throws RmesException {
         givenValidatedFamily();
 
-        try (MockedStatic<PublicationUtils> mockedPublicationUtils = mockStatic(PublicationUtils.class);
+        try (MockedStatic<ResourcePublisher> mockedResourcePublisher = mockStatic(ResourcePublisher.class);
                 MockedStatic<JSONUtils> mockedJSONUtils = mockStatic(JSONUtils.class)) {
 
-            givenPublishableSeries(mockedPublicationUtils);
+            givenPublishableSeries(mockedResourcePublisher);
             givenStatementsOfAnExistingSeries(mockedJSONUtils, operations);
 
             seriesPublication.publishSeries(SERIES_ID, seriesJson, GRAPH);
@@ -329,9 +329,9 @@ class SeriesPublicationTest {
         when(repoGestion.getConnection()).thenReturn(repositoryConnection);
     }
 
-    private void givenPublishableSeries(MockedStatic<PublicationUtils> mockedPublicationUtils) {
-        mockedPublicationUtils
-                .when(() -> PublicationUtils.isUnublished(ValidationStatus.VALIDATED.getValue()))
+    private void givenPublishableSeries(MockedStatic<ResourcePublisher> mockedResourcePublisher) {
+        mockedResourcePublisher
+                .when(() -> ResourcePublisher.isUnublished(ValidationStatus.VALIDATED.getValue()))
                 .thenReturn(false);
     }
 
@@ -354,13 +354,13 @@ class SeriesPublicationTest {
 
         when(statements.hasNext()).thenReturn(true, false);
 
-        when(publicationUtils.tranformBaseURIToPublish(any(Resource.class))).thenReturn(resource);
+        when(resourcePublisher.tranformBaseURIToPublish(any(Resource.class))).thenReturn(resource);
     }
 
     private void givenStatementLinkingResources() {
         when(statement.getSubject()).thenReturn(resource);
         when(statement.getPredicate()).thenReturn(iri);
         when(statement.getObject()).thenReturn(resource);
-        when(publicationUtils.tranformBaseURIToPublish(any(Resource.class))).thenReturn(resource);
+        when(resourcePublisher.tranformBaseURIToPublish(any(Resource.class))).thenReturn(resource);
     }
 }

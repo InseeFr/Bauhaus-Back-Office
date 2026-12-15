@@ -12,15 +12,15 @@ import fr.insee.rmes.json.JSONUtils;
 import fr.insee.rmes.modules.codeslists.legacy.services.CodeListService;
 import fr.insee.rmes.modules.codeslists.legacy.services.LangService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.geographies.legacy.services.GeographyService;
 import fr.insee.rmes.modules.operations.legacy.model.documentations.Document;
 import fr.insee.rmes.modules.operations.legacy.model.documentations.DocumentationRubric;
 import fr.insee.rmes.modules.operations.legacy.model.documentations.RangeType;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsUtils;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsRepository;
 import fr.insee.rmes.modules.operations.msd.infrastructure.graphdb.DocumentationQueries;
 import fr.insee.rmes.modules.organisations.legacy.services.OrganizationRepository;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
@@ -47,11 +47,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component
-public class DocumentationsRubricsUtils extends RdfService {
+public class DocumentationRubricsRepository extends RdfService {
 
     private final BauhausLanguagesProperties languages;
 
-    static final Logger logger = LoggerFactory.getLogger(DocumentationsRubricsUtils.class);
+    static final Logger logger = LoggerFactory.getLogger(DocumentationRubricsRepository.class);
 
     /**
      * idAttribute de la rubrique « fantôme » que la requête de lecture
@@ -63,11 +63,11 @@ public class DocumentationsRubricsUtils extends RdfService {
     private static final String METADATA_REPORT_PHANTOM_ID =
             StringUtils.upperCase(StringUtils.substringAfterLast(SDMX_MM.METADATA_REPORT_PREDICATE.stringValue(), "/"));
 
-    private final MetadataStructureDefUtils msdUtils;
+    private final MetadataStructureDefRepository metadataStructureDefRepository;
 
     private final DocumentationQueries documentationQueries;
 
-    private DocumentsUtils docUtils;
+    private DocumentsRepository documentsRepository;
 
     private final OrganizationRepository organizationRepository;
 
@@ -81,27 +81,27 @@ public class DocumentationsRubricsUtils extends RdfService {
 
     private final BauhausIriFactory iriFactory;
 
-    public DocumentationsRubricsUtils(
+    public DocumentationRubricsRepository(
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
             BauhausLanguagesProperties languages,
-            PublicationUtils publicationUtils,
-            MetadataStructureDefUtils msdUtils,
+            ResourcePublisher resourcePublisher,
+            MetadataStructureDefRepository metadataStructureDefRepository,
             DocumentationQueries documentationQueries,
-            DocumentsUtils docUtils,
+            DocumentsRepository documentsRepository,
             OrganizationRepository organizationRepository,
             fr.insee.rmes.modules.organisations.legacy.services.OrganisationLookup organisationLookup,
             CodeListService codeListService,
             LangService langService,
             GeographyService geoService,
             BauhausIriFactory iriFactory) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.iriFactory = iriFactory;
         this.languages = languages;
-        this.msdUtils = msdUtils;
+        this.metadataStructureDefRepository = metadataStructureDefRepository;
         this.documentationQueries = documentationQueries;
-        this.docUtils = docUtils;
+        this.documentsRepository = documentsRepository;
         this.organizationRepository = organizationRepository;
         this.organisationLookup = organisationLookup;
         this.codeListService = codeListService;
@@ -109,8 +109,8 @@ public class DocumentationsRubricsUtils extends RdfService {
         this.geoService = geoService;
     }
 
-    public void setDocUtils(DocumentsUtils documentsUtils) {
-        this.docUtils = documentsUtils;
+    public void setDocumentsRepository(DocumentsRepository documentsRepository) {
+        this.documentsRepository = documentsRepository;
     }
 
     /**
@@ -195,7 +195,7 @@ public class DocumentationsRubricsUtils extends RdfService {
 
     private void clearDocuments(String idSims, JSONObject rubric, String hasDocLg) throws RmesException {
         if (rubric.getBoolean(hasDocLg)) {
-            JSONArray listDoc = docUtils.getListDocumentLink(
+            JSONArray listDoc = documentsRepository.getListDocumentLink(
                     idSims,
                     rubric.getString(Constants.ID_ATTRIBUTE),
                     hasDocLg.equals(Constants.HAS_DOC_LG1) ? languages.lg1() : languages.lg2());
@@ -217,7 +217,7 @@ public class DocumentationsRubricsUtils extends RdfService {
      */
     public void addRubricsToModel(Model model, String simsId, Resource graph, List<DocumentationRubric> rubrics)
             throws RmesException {
-        Map<String, String> attributesUriList = msdUtils.getMetadataAttributesUri();
+        Map<String, String> attributesUriList = metadataStructureDefRepository.getMetadataAttributesUri();
         IRI simsUri = iriFactory.objectIri(ObjectType.DOCUMENTATION, simsId);
 
         for (DocumentationRubric rubric : rubrics) {
@@ -350,7 +350,7 @@ public class DocumentationsRubricsUtils extends RdfService {
             if (StringUtils.isNotEmpty(rubric.getLabelLg1())) {
                 RdfTriples.addString(textUriLg1, RDF.VALUE, rubric.getLabelLg1(), languages.lg1(), model, graph);
             }
-            docUtils.addDocumentsAndLinksToRubric(model, graph, rubric.getDocumentsLg1(), textUriLg1);
+            documentsRepository.addDocumentsAndLinksToRubric(model, graph, rubric.getDocumentsLg1(), textUriLg1);
         }
         if (rubric.hasRichTextLg2()) {
             IRI textUriLg2 =
@@ -362,7 +362,7 @@ public class DocumentationsRubricsUtils extends RdfService {
             if (StringUtils.isNotEmpty(rubric.getLabelLg2())) {
                 RdfTriples.addString(textUriLg2, RDF.VALUE, rubric.getLabelLg2(), languages.lg2(), model, graph);
             }
-            docUtils.addDocumentsAndLinksToRubric(model, graph, rubric.getDocumentsLg2(), textUriLg2);
+            documentsRepository.addDocumentsAndLinksToRubric(model, graph, rubric.getDocumentsLg2(), textUriLg2);
         }
     }
 
@@ -461,7 +461,9 @@ public class DocumentationsRubricsUtils extends RdfService {
 
         JSONArray documents = rubric.getJSONArray(documentsWithRubricLang);
 
-        JSONUtils.stream(documents).map(docUtils::buildDocumentFromJson).forEach(docs::add);
+        JSONUtils.stream(documents)
+                .map(documentsRepository::buildDocumentFromJson)
+                .forEach(docs::add);
         if (documentsWithRubricLang.equals(Constants.DOCUMENTS_LG1)) {
             documentationRubric.setDocumentsLg1(docs);
         } else {

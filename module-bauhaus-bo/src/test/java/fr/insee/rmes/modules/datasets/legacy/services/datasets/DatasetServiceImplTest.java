@@ -11,9 +11,9 @@ import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
 import fr.insee.rmes.exceptions.RmesRuntimeBadRequestException;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.datasets.datasets.model.Dataset;
 import fr.insee.rmes.modules.datasets.datasets.model.PatchDataset;
 import fr.insee.rmes.modules.datasets.legacy.queries.DatasetDistributionQueries;
@@ -48,7 +48,7 @@ class DatasetServiceImplTest {
 
     private SeriesRepository seriesRepository;
     private IdGenerator idGenerator;
-    private PublicationUtils publicationUtils;
+    private ResourcePublisher resourcePublisher;
     private RepositoryGestion repositoryGestion;
     private DatasetQueries datasetQueries;
     private DatasetDistributionQueries datasetDistributionQueries;
@@ -71,7 +71,7 @@ class DatasetServiceImplTest {
     void setUp() throws RmesException {
         seriesRepository = mock(SeriesRepository.class);
         idGenerator = mock(IdGenerator.class);
-        publicationUtils = mock(PublicationUtils.class);
+        resourcePublisher = mock(ResourcePublisher.class);
         repositoryGestion = mock(RepositoryGestion.class);
         // Contrat de RepositoryGestion : une requête sans résultat rend un tableau vide, jamais
         // null. Le défaut du mock (null) mentirait sur ce contrat et masquerait les NPE réels.
@@ -88,7 +88,7 @@ class DatasetServiceImplTest {
                 idGenerator,
                 mock(RepositoryPublication.class),
                 new BauhausLanguagesProperties("fr", "en"),
-                publicationUtils,
+                resourcePublisher,
                 seriesRepository,
                 datasetQueries,
                 datasetDistributionQueries,
@@ -474,9 +474,9 @@ class DatasetServiceImplTest {
 
         String id = datasetService.publishDataset("1");
 
-        verify(publicationUtils)
+        verify(resourcePublisher)
                 .publishResource(iri, Set.of("processStep", "archiveUnit", "validationState"), DATASETS_GRAPH);
-        verify(publicationUtils).publishResource(catalogRecordIri, Set.of("creator", "contributor"), DATASETS_GRAPH);
+        verify(resourcePublisher).publishResource(catalogRecordIri, Set.of("creator", "contributor"), DATASETS_GRAPH);
         Assertions.assertEquals("1", id);
     }
 

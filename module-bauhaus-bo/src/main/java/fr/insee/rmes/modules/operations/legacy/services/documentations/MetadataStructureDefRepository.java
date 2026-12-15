@@ -3,10 +3,10 @@ package fr.insee.rmes.modules.operations.legacy.services.documentations;
 import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.json.JSONUtils;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.model.documentations.RangeType;
 import fr.insee.rmes.modules.operations.msd.infrastructure.graphdb.DocumentationQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
@@ -22,20 +22,20 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component
-public class MetadataStructureDefUtils extends RdfService {
+public class MetadataStructureDefRepository extends RdfService {
 
     private static final String RANGE = "range";
-    static final Logger logger = LoggerFactory.getLogger(MetadataStructureDefUtils.class);
+    static final Logger logger = LoggerFactory.getLogger(MetadataStructureDefRepository.class);
 
     private final DocumentationQueries documentationQueries;
 
-    public MetadataStructureDefUtils(
+    public MetadataStructureDefRepository(
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             DocumentationQueries documentationQueries) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.documentationQueries = documentationQueries;
     }
 

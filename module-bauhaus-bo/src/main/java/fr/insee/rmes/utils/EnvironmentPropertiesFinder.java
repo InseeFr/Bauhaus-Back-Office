@@ -6,7 +6,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 @Component
-public record PropertiesUtils(Environment environment) implements BauhausUriBuilder.PropertiesFinder {
+public record EnvironmentPropertiesFinder(Environment environment) implements BauhausUriBuilder.PropertiesFinder {
 
     public Optional<String> findByName(String name) {
         if (name == null) {

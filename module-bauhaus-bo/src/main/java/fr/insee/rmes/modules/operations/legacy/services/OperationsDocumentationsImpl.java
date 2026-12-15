@@ -2,12 +2,12 @@ package fr.insee.rmes.modules.operations.legacy.services;
 
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.QueryUtils;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.model.documentations.Documentation;
 import fr.insee.rmes.modules.operations.legacy.model.documentations.MSD;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.DocumentationsUtils;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.LegacyDocumentationRepository;
 import fr.insee.rmes.modules.operations.msd.domain.port.serverside.DocumentationRepository;
 import fr.insee.rmes.modules.operations.msd.infrastructure.graphdb.DocumentationQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
@@ -29,7 +29,7 @@ public class OperationsDocumentationsImpl extends RdfService implements Operatio
 
     private final org.springframework.core.io.Resource simsDefaultValue;
 
-    private final DocumentationsUtils documentationsUtils;
+    private final LegacyDocumentationRepository legacyDocumentationRepository;
 
     private final OperationsParentRepository operationsParentRepository;
 
@@ -41,15 +41,15 @@ public class OperationsDocumentationsImpl extends RdfService implements Operatio
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             @Value("classpath:bauhaus-sims.json") org.springframework.core.io.Resource simsDefaultValue,
-            DocumentationsUtils documentationsUtils,
+            LegacyDocumentationRepository legacyDocumentationRepository,
             OperationsParentRepository operationsParentRepository,
             DocumentationRepository documentationRepository,
             DocumentationQueries documentationQueries) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.simsDefaultValue = simsDefaultValue;
-        this.documentationsUtils = documentationsUtils;
+        this.legacyDocumentationRepository = legacyDocumentationRepository;
         this.operationsParentRepository = operationsParentRepository;
         this.documentationRepository = documentationRepository;
         this.documentationQueries = documentationQueries;
@@ -75,23 +75,23 @@ public class OperationsDocumentationsImpl extends RdfService implements Operatio
 
     @Override
     public MSD getMSD() throws RmesException {
-        return documentationsUtils.getMSD();
+        return legacyDocumentationRepository.getMSD();
     }
 
     @Override
     public String getMetadataReport(String id) throws RmesException {
-        JSONObject documentation = documentationsUtils.getDocumentationByIdSims(id);
+        JSONObject documentation = legacyDocumentationRepository.getDocumentationByIdSims(id);
         return documentation.toString();
     }
 
     @Override
     public Documentation getFullSimsForXml(String id) throws RmesException {
-        return documentationsUtils.getFullSimsForXml(id);
+        return legacyDocumentationRepository.getFullSimsForXml(id);
     }
 
     @Override
     public String getFullSimsForJson(String id) throws RmesException {
-        return documentationsUtils.getFullSimsForJson(id).toString();
+        return legacyDocumentationRepository.getFullSimsForJson(id).toString();
     }
 
     @Override
@@ -104,7 +104,7 @@ public class OperationsDocumentationsImpl extends RdfService implements Operatio
      */
     @Override
     public String createMetadataReport(Documentation sims) throws RmesException {
-        return documentationsUtils.setMetadataReport(null, sims, true);
+        return legacyDocumentationRepository.setMetadataReport(null, sims, true);
     }
 
     /**
@@ -112,7 +112,7 @@ public class OperationsDocumentationsImpl extends RdfService implements Operatio
      */
     @Override
     public void setMetadataReport(String id, Documentation sims) throws RmesException {
-        documentationsUtils.setMetadataReport(id, sims, false);
+        legacyDocumentationRepository.setMetadataReport(id, sims, false);
     }
 
     /**
@@ -120,7 +120,7 @@ public class OperationsDocumentationsImpl extends RdfService implements Operatio
      */
     @Override
     public void deleteMetadataReport(String id) throws RmesException {
-        documentationsUtils.deleteMetadataReport(id);
+        legacyDocumentationRepository.deleteMetadataReport(id);
     }
 
     /**
@@ -128,6 +128,6 @@ public class OperationsDocumentationsImpl extends RdfService implements Operatio
      */
     @Override
     public void publishMetadataReport(String id) throws RmesException {
-        documentationsUtils.publishMetadataReport(id);
+        legacyDocumentationRepository.publishMetadataReport(id);
     }
 }

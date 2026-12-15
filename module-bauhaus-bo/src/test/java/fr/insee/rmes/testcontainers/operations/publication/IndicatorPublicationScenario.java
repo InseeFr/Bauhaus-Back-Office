@@ -11,8 +11,8 @@ import fr.insee.rmes.graphdb.RdfConnectionDetails;
 import fr.insee.rmes.graphdb.RepositoryUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
 import fr.insee.rmes.modules.operations.legacy.services.indicators.IndicatorPublication;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
@@ -126,7 +126,7 @@ interface IndicatorPublicationScenario {
                 mock(OperationsParentRepository.class),
                 gestion,
                 publication,
-                new PublicationUtils(GESTION_BASE, PUBLICATION_BASE, null, null),
+                new ResourcePublisher(GESTION_BASE, PUBLICATION_BASE, null, null),
                 iriFactory());
     }
 

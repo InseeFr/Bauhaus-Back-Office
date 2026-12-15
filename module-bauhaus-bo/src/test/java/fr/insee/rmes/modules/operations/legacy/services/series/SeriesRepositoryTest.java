@@ -22,7 +22,7 @@ import fr.insee.rmes.modules.operation.domain.event.BilingualLabel;
 import fr.insee.rmes.modules.operation.domain.event.SeriesSaved;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationSeriesQueries;
 import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.DocumentationsUtils;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.LegacyDocumentationRepository;
 import fr.insee.rmes.modules.operations.legacy.services.famopeserind_utils.OperationsObjectMapper;
 import fr.insee.rmes.modules.operations.legacy.services.series.validation.SeriesValidator;
 import fr.insee.rmes.modules.operations.series.domain.model.Series;
@@ -264,7 +264,7 @@ class SeriesRepositoryTest {
                 operationsObjectMapper,
                 parents,
                 null,
-                mock(DocumentationsUtils.class),
+                mock(LegacyDocumentationRepository.class),
                 uriBuilder,
                 mock(SeriesValidator.class),
                 null,

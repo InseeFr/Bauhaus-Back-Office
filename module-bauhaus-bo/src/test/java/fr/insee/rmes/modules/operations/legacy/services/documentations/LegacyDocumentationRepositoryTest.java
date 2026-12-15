@@ -48,7 +48,7 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-class DocumentationsUtilsTest {
+class LegacyDocumentationRepositoryTest {
 
     @Mock
     private RepositoryGestion repoGestion;
@@ -60,7 +60,7 @@ class DocumentationsUtilsTest {
     private OperationsParentRepository operationsParentRepository;
 
     @Mock
-    private DocumentationsRubricsUtils documentationsRubricsUtils;
+    private DocumentationRubricsRepository documentationRubricsRepository;
 
     @Mock
     private DocumentationPublication documentationPublication;
@@ -78,7 +78,7 @@ class DocumentationsUtilsTest {
             DocumentationsPropertiesStub.stub());
 
     @InjectMocks
-    private DocumentationsUtils documentationsUtils;
+    private LegacyDocumentationRepository legacyDocumentationRepository;
 
     @Test
     void saveRdfMetadataReport_addsAdmsIdentifierTriple() throws RmesException {
@@ -86,7 +86,7 @@ class DocumentationsUtilsTest {
         sims.setId("1500");
         IRI target = SimpleValueFactory.getInstance().createIRI("http://bauhaus/operations/series/s1");
 
-        documentationsUtils.saveRdfMetadataReport(sims, target, ValidationStatus.UNPUBLISHED);
+        legacyDocumentationRepository.saveRdfMetadataReport(sims, target, ValidationStatus.UNPUBLISHED);
 
         ArgumentCaptor<Model> captor = ArgumentCaptor.forClass(Model.class);
         verify(repoGestion).replaceGraph(any(Resource.class), captor.capture(), any());
@@ -101,8 +101,8 @@ class DocumentationsUtilsTest {
         String idSims = "2025";
         when(documentationQueries.getDocumentationTitleQuery(idSims)).thenReturn("mock-title-query");
         when(repoGestion.getResponseAsObject("mock-title-query")).thenReturn(new JSONObject());
-        RmesException exception =
-                assertThrows(RmesNotFoundException.class, () -> documentationsUtils.getDocumentationByIdSims(idSims));
+        RmesException exception = assertThrows(
+                RmesNotFoundException.class, () -> legacyDocumentationRepository.getDocumentationByIdSims(idSims));
         assertTrue(exception.getDetails().contains("Documentation not found"));
     }
 
@@ -113,7 +113,7 @@ class DocumentationsUtilsTest {
         when(repoGestion.getResponseAsObject("mock-title-query")).thenReturn(new JSONObject());
 
         RmesException exception =
-                assertThrows(RmesNotFoundException.class, () -> documentationsUtils.deleteMetadataReport(id));
+                assertThrows(RmesNotFoundException.class, () -> legacyDocumentationRepository.deleteMetadataReport(id));
 
         assertTrue(exception.getDetails().contains("Documentation not found"));
     }
@@ -129,7 +129,7 @@ class DocumentationsUtilsTest {
                 .thenReturn(new JSONObject().put(Constants.LABEL_LG1, "Sims"));
         when(documentationQueries.deleteGraph(any(Resource.class))).thenReturn("delete-graph-query");
 
-        documentationsUtils.deleteMetadataReport(id);
+        legacyDocumentationRepository.deleteMetadataReport(id);
 
         verify(repoGestion).executeUpdate("delete-graph-query");
         verify(repositoryPublication).executeUpdate("delete-graph-query");
@@ -139,8 +139,8 @@ class DocumentationsUtilsTest {
     void shouldThrowRmesNotFoundExceptionIfParentTargetIsUnpublished() throws RmesException {
         String[] target = {"series", ""};
         when(operationsParentRepository.getDocumentationTargetTypeAndId("1")).thenReturn(target);
-        RmesException exception =
-                assertThrows(RmesNotFoundException.class, () -> documentationsUtils.publishMetadataReport("1"));
+        RmesException exception = assertThrows(
+                RmesNotFoundException.class, () -> legacyDocumentationRepository.publishMetadataReport("1"));
         assertTrue(exception.getDetails().contains("target not found for this Sims"));
     }
 
@@ -151,8 +151,8 @@ class DocumentationsUtilsTest {
         givenMetadataReportState("1", ValidationStatus.UNPUBLISHED);
         when(operationsParentRepository.getValidationStatus("seriesExample"))
                 .thenReturn(ValidationStatus.UNPUBLISHED.toString());
-        RmesException exception =
-                assertThrows(RmesBadRequestException.class, () -> documentationsUtils.publishMetadataReport("1"));
+        RmesException exception = assertThrows(
+                RmesBadRequestException.class, () -> legacyDocumentationRepository.publishMetadataReport("1"));
         assertTrue(exception
                 .getDetails()
                 .contains("This metadataReport cannot be published before its target is published. "));
@@ -165,8 +165,8 @@ class DocumentationsUtilsTest {
         when(operationsParentRepository.getDocumentationTargetTypeAndId("1")).thenReturn(target);
         givenMetadataReportState("1", ValidationStatus.VALIDATED);
 
-        RmesException exception =
-                assertThrows(RmesBadRequestException.class, () -> documentationsUtils.publishMetadataReport("1"));
+        RmesException exception = assertThrows(
+                RmesBadRequestException.class, () -> legacyDocumentationRepository.publishMetadataReport("1"));
 
         assertTrue(exception.getDetails().contains("\"code\":1301"));
         assertTrue(exception.getDetails().contains("MetadataReport: 1"));
@@ -196,9 +196,9 @@ class DocumentationsUtilsTest {
 
         String[] st = new String[] {Constants.OPERATION_UP, "s8888"};
 
-        when(documentationsRubricsUtils.buildRubricFromJson(letterA, true)).thenReturn(docA);
-        when(documentationsRubricsUtils.buildRubricFromJson(letterB, true)).thenReturn(docB);
-        when(documentationsRubricsUtils.buildRubricFromJson(letterC, true)).thenReturn(docC);
+        when(documentationRubricsRepository.buildRubricFromJson(letterA, true)).thenReturn(docA);
+        when(documentationRubricsRepository.buildRubricFromJson(letterB, true)).thenReturn(docB);
+        when(documentationRubricsRepository.buildRubricFromJson(letterC, true)).thenReturn(docC);
         when(operationsParentRepository.getDocumentationTargetTypeAndId(anyString()))
                 .thenReturn(st);
 
@@ -210,7 +210,7 @@ class DocumentationsUtilsTest {
                 .put(Constants.LABEL_LG1, "Rapport de métadonnées 9999")
                 .put(Constants.LABEL_LG2, "Metadata report 9999");
 
-        Documentation sims = documentationsUtils.buildDocumentationFromJson(jsonSims, true);
+        Documentation sims = legacyDocumentationRepository.buildDocumentationFromJson(jsonSims, true);
 
         boolean idAttributeAValue =
                 "IDATTRIBUTEA".equals(sims.getRubrics().getFirst().getIdAttribute());
@@ -234,7 +234,7 @@ class DocumentationsUtilsTest {
         lenient().when(repoGestion.getResponseAsObject(anyString())).thenReturn(new JSONObject());
 
         try {
-            documentationsUtils.setMetadataReport(null, body, true);
+            legacyDocumentationRepository.setMetadataReport(null, body, true);
         } catch (RmesBadRequestException e) {
             if (e.getDetails().contains("Cannot create Sims for a series which already has operations")) {
                 fail("La création d'un SIMS sur une série avec opérations ne devrait plus lever 406 : "
@@ -253,7 +253,7 @@ class DocumentationsUtilsTest {
                 .put("masLabelLg2", "masLabelLg2Value")
                 .put("idParent", "idParentValue")
                 .put("isPresentational", true);
-        MAS mas = documentationsUtils.buildMSDRubricFromJson(jsonMsdRubric);
+        MAS mas = legacyDocumentationRepository.buildMSDRubricFromJson(jsonMsdRubric);
         boolean idMasIsCorrect = Objects.equals(mas.getIdMas(), jsonMsdRubric.getString("idMas"));
         boolean masLabelLg1IsCorrect = Objects.equals(mas.getMasLabelLg1(), jsonMsdRubric.getString("masLabelLg1"));
         boolean masLabelLg2IsCorrect = Objects.equals(mas.getMasLabelLg2(), jsonMsdRubric.getString("masLabelLg2"));
@@ -275,7 +275,7 @@ class DocumentationsUtilsTest {
                 .put("exceptionExample", "RmesExceptionExample")
                 .put("idParent", "idParentValue");
         JSONArray jsonArray = new JSONArray().put(jsonMsdRubricOne).put(jsonMsdRubricTwo);
-        MSD mds = documentationsUtils.buildMSDFromJson(jsonArray);
+        MSD mds = legacyDocumentationRepository.buildMSDFromJson(jsonArray);
         boolean verifyVariableIdMas =
                 Objects.equals(mds.getMasList().getFirst().getIdMas(), jsonMsdRubricOne.getString("idMas"));
         boolean verifyVariableMasLabelLg1 =

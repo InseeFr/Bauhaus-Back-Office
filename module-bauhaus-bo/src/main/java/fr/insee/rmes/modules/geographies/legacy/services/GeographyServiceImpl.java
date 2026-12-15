@@ -11,10 +11,10 @@ import fr.insee.rmes.graphdb.QueryUtils;
 import fr.insee.rmes.graphdb.ontologies.GEO;
 import fr.insee.rmes.graphdb.ontologies.IGEO;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.geographies.infrastructure.graphdb.GeographyQueries;
 import fr.insee.rmes.modules.geographies.model.GeoFeature;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
@@ -59,10 +59,10 @@ public class GeographyServiceImpl extends RdfService implements GeographyService
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
             BauhausLanguagesProperties languages,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             GeographyQueries geographyQueries,
             BauhausIriFactory iriFactory) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.iriFactory = iriFactory;
         this.languages = languages;
         this.geographyQueries = geographyQueries;

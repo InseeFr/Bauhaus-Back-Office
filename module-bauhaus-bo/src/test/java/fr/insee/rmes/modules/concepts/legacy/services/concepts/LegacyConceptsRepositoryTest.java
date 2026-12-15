@@ -16,8 +16,8 @@ import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
 import fr.insee.rmes.graphdb.ObjectType;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.concepts.collections.domain.port.clientside.CollectionsService;
 import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptsFetchException;
 import fr.insee.rmes.modules.concepts.concept.domain.port.clientside.ConceptsService;
@@ -62,7 +62,7 @@ class LegacyConceptsRepositoryTest {
     private IdGenerator idGenerator;
 
     @Mock
-    private PublicationUtils publicationUtils;
+    private ResourcePublisher resourcePublisher;
 
     @Mock
     private NotesRepository notesRepository;
@@ -88,7 +88,7 @@ class LegacyConceptsRepositoryTest {
                 repoGestion,
                 idGenerator,
                 repositoryPublication,
-                publicationUtils,
+                resourcePublisher,
                 conceptConceptsQueries,
                 null,
                 iriFactory);
@@ -100,7 +100,7 @@ class LegacyConceptsRepositoryTest {
                 idGenerator,
                 repositoryPublication,
                 new BauhausLanguagesProperties("fr", "en"),
-                publicationUtils,
+                resourcePublisher,
                 conceptsPublication,
                 noteManager,
                 5,
@@ -256,7 +256,7 @@ class LegacyConceptsRepositoryTest {
 
         // Mock publicationUtils to return valid IRI/Resource objects
         Resource mockResource = factory.createIRI("http://example.com/concept");
-        when(publicationUtils.tranformBaseURIToPublish(any())).thenReturn(mockResource);
+        when(resourcePublisher.tranformBaseURIToPublish(any())).thenReturn(mockResource);
 
         // When
         legacyConceptsRepository.conceptsValidation(body);

@@ -6,9 +6,9 @@ import fr.insee.rmes.exceptions.ErrorCodes;
 import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.utils.IdGenerator;
@@ -35,10 +35,10 @@ public class OperationPublication extends RdfService {
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             OperationsParentRepository operationsParentRepository,
             BauhausIriFactory iriFactory) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.iriFactory = iriFactory;
         this.operationsParentRepository = operationsParentRepository;
     }
@@ -46,7 +46,7 @@ public class OperationPublication extends RdfService {
     String[] ignoredAttrs = {"validationState", "hasPart", Constants.PUBLISHER, Constants.CONTRIBUTOR};
 
     public void publishOperation(String operationId, JSONObject operationJson, Resource graph) throws RmesException {
-        PublicationUtils.rejectIfAlreadyPublished(
+        ResourcePublisher.rejectIfAlreadyPublished(
                 "Operation", operationId, operationsParentRepository.getFamOpSerValidationStatus(operationId));
 
         checkSeriesIsPublished(operationId, operationJson);
@@ -64,18 +64,18 @@ public class OperationPublication extends RdfService {
                 // Other URI to transform
                 if (st.getPredicate().toString().endsWith("isPartOf")) {
                     model.add(
-                            publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                            resourcePublisher.tranformBaseURIToPublish(st.getSubject()),
                             st.getPredicate(),
-                            publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                            resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                             graph);
-                } else if (PublicationUtils.stringEndsWithItemFromList(
+                } else if (ResourcePublisher.stringEndsWithItemFromList(
                         st.getPredicate().toString(), ignoredAttrs)) {
                     // nothing, wouldn't copy this attr
                 }
                 // Literals
                 else {
                     model.add(
-                            publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                            resourcePublisher.tranformBaseURIToPublish(st.getSubject()),
                             st.getPredicate(),
                             st.getObject(),
                             graph);
@@ -86,7 +86,7 @@ public class OperationPublication extends RdfService {
             throw new RmesException(
                     HttpStatus.SC_INTERNAL_SERVER_ERROR, e.getMessage(), Constants.REPOSITORY_EXCEPTION);
         }
-        Resource operationToPublishRessource = publicationUtils.tranformBaseURIToPublish(operation);
+        Resource operationToPublishRessource = resourcePublisher.tranformBaseURIToPublish(operation);
         repositoryPublication.publishResource(operationToPublishRessource, model, "operation", graph);
     }
 
@@ -94,7 +94,7 @@ public class OperationPublication extends RdfService {
         String seriesId = operationJson.getJSONObject("series").getString(Constants.ID);
         String status = operationsParentRepository.getValidationStatus(seriesId);
 
-        if (PublicationUtils.isUnublished(status)) {
+        if (ResourcePublisher.isUnublished(status)) {
             throw new RmesBadRequestException(
                     ErrorCodes.OPERATION_VALIDATION_UNPUBLISHED_SERIES,
                     "This operation cannot be published before its series is published",
@@ -109,9 +109,9 @@ public class OperationPublication extends RdfService {
             while (hasPartStatements.hasNext()) {
                 Statement hpst = hasPartStatements.next();
                 model.add(
-                        publicationUtils.tranformBaseURIToPublish(hpst.getSubject()),
+                        resourcePublisher.tranformBaseURIToPublish(hpst.getSubject()),
                         hpst.getPredicate(),
-                        publicationUtils.tranformBaseURIToPublish((Resource) hpst.getObject()),
+                        resourcePublisher.tranformBaseURIToPublish((Resource) hpst.getObject()),
                         graph);
             }
         }

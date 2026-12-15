@@ -12,8 +12,8 @@ import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.graphdb.RepositoryInitiator;
 import fr.insee.rmes.graphdb.RepositoryUtils;
 import fr.insee.rmes.json.JSONUtils;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.datasets.datasets.model.WasDerivedFrom;
 import fr.insee.rmes.modules.datasets.legacy.queries.DatasetDistributionQueries;
 import fr.insee.rmes.modules.datasets.legacy.queries.DatasetQueries;
@@ -63,7 +63,7 @@ class DatasetLineageIntegrationTest extends WithGraphDBContainer {
                 mock(IdGenerator.class),
                 mock(RepositoryPublication.class),
                 languages,
-                mock(PublicationUtils.class),
+                mock(ResourcePublisher.class),
                 seriesRepository,
                 new DatasetQueries(languages),
                 new DatasetDistributionQueries(languages),

@@ -13,10 +13,10 @@ import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.PartialC
 import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.serverside.ClassificationsRepository;
 import fr.insee.rmes.modules.commons.hexagonal.ServerSideAdaptor;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import fr.insee.rmes.modules.shared_kernel.infrastructure.publication.ObjectPublished;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
@@ -60,14 +60,14 @@ public class GraphDBClassificationsRepository extends RdfService implements Clas
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
             BauhausLanguagesProperties languages,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             ClassificationNoteWriter classificationNoteService,
             ClassificationsQueries classificationsQueries,
             GraphsProperties graphs,
             BauhausIriFactory iriFactory,
             ClassificationPublisher classificationPublisher,
             ApplicationEventPublisher events) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.classificationPublisher = classificationPublisher;
         this.events = events;
         this.languages = languages;

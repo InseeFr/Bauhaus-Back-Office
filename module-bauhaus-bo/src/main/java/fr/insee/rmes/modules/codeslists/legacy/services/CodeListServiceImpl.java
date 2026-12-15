@@ -17,10 +17,10 @@ import fr.insee.rmes.modules.codeslists.partialcodeslists.model.PartialCodesList
 import fr.insee.rmes.modules.commons.configuration.swagger.model.code_list.CodeList;
 import fr.insee.rmes.modules.commons.configuration.swagger.model.code_list.Page;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import fr.insee.rmes.modules.shared_kernel.infrastructure.publication.ObjectPublished;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
@@ -72,12 +72,12 @@ public class CodeListServiceImpl extends RdfService implements CodeListService {
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
             BauhausLanguagesProperties languages,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             CodeListPublication codeListPublication,
             CodeListsQueries codeListsQueries,
             ApplicationEventPublisher events,
             BauhausIriFactory iriFactory) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.languages = languages;
         this.codeListPublication = codeListPublication;
         this.codeListsQueries = codeListsQueries;
@@ -395,7 +395,7 @@ public class CodeListServiceImpl extends RdfService implements CodeListService {
     public void publishCodeList(String id, CodeListKind kind) throws RmesException {
 
         JSONObject codesList = getDetailedPartialCodesListJson(id);
-        PublicationUtils.rejectIfAlreadyPublished("Codes list", id, codesList.optString(VALIDATION_STATE));
+        ResourcePublisher.rejectIfAlreadyPublished("Codes list", id, codesList.optString(VALIDATION_STATE));
 
         String iri = codesList.getString("iri");
         IRI codelist = RdfTriples.iriAsIs(iri);

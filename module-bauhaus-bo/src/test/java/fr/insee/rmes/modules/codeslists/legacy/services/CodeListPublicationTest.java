@@ -10,8 +10,8 @@ import static org.mockito.Mockito.when;
 import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import java.util.Arrays;
 import java.util.Collections;
@@ -48,7 +48,7 @@ class CodeListPublicationTest {
     RepositoryPublication repositoryPublication;
 
     @Mock
-    PublicationUtils publicationUtils;
+    ResourcePublisher resourcePublisher;
 
     @Mock
     GenericStatement statement;
@@ -126,7 +126,7 @@ class CodeListPublicationTest {
         RepositoryResult<Statement> fakeRepositoryResult =
                 new RepositoryResult<>(new CloseableIteratorIteration<>(fakeStatements.iterator()));
 
-        when(publicationUtils.tranformBaseURIToPublish(subject)).thenReturn(subject);
+        when(resourcePublisher.tranformBaseURIToPublish(subject)).thenReturn(subject);
         when(repositoryGestion.getConnection()).thenReturn(null);
         when(repositoryGestion.getStatementsPredicateObject(any(), eq(SKOS.IN_SCHEME), any(), eq(GRAPH)))
                 .thenReturn(new RepositoryResult<>(new CloseableIteratorIteration<>(codeStatement.iterator())));
@@ -166,7 +166,7 @@ class CodeListPublicationTest {
                 valueFactory.createLiteral("DG75-F302"),
                 graph);
 
-        when(publicationUtils.tranformBaseURIToPublish(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(resourcePublisher.tranformBaseURIToPublish(any())).thenAnswer(invocation -> invocation.getArgument(0));
         when(repositoryGestion.getConnection()).thenReturn(null);
         when(repositoryGestion.getStatements(any(), eq(codeListIri), eq(GRAPH)))
                 .thenReturn(new RepositoryResult<>(new CloseableIteratorIteration<>(

@@ -19,12 +19,12 @@ import fr.insee.rmes.modules.commons.domain.model.Document;
 import fr.insee.rmes.modules.commons.domain.port.serverside.FilesOperations;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationDocumentsQueries;
 import fr.insee.rmes.modules.operations.legacy.services.documentations.DocumentationPublication;
 import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsPublication;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsUtils;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsRepository;
 import fr.insee.rmes.modules.operations.msd.DocumentationConfiguration;
 import fr.insee.rmes.modules.organisations.OrganisationsProperties;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
@@ -203,7 +203,8 @@ interface DocumentationPublicationScenario {
     private DocumentationPublication documentationPublication(RepositoryGestion gestion) {
         RepositoryPublication publication = new RepositoryPublication(
                 connectionDetails().getUrlServer(), connectionDetails().repositoryId(), repositoryUtils());
-        PublicationUtils publicationUtils = new PublicationUtils(GESTION_BASE, PUBLICATION_BASE, gestion, publication);
+        ResourcePublisher resourcePublisher =
+                new ResourcePublisher(GESTION_BASE, PUBLICATION_BASE, gestion, publication);
         FilesOperations files = mock(FilesOperations.class);
         when(files.exists(any(Document.class))).thenReturn(true);
         StorageProperties storage = new StorageProperties("/gestion", "/publication");
@@ -212,14 +213,14 @@ interface DocumentationPublicationScenario {
                         GESTION_BASE, "documents/page", "codes", "documents/document", "produits/indicateur"),
                 new BauhausLanguagesProperties("fr", "en"),
                 GraphsPropertiesStub.stub());
-        DocumentsUtils documentsUtils =
-                new DocumentsUtils(gestion, null, publication, publicationUtils, files, storage, queries, iriFactory());
+        DocumentsRepository documentsRepository = new DocumentsRepository(
+                gestion, null, publication, resourcePublisher, files, storage, queries, iriFactory());
         DocumentsPublication documentsPublication = new DocumentsPublication(
                 gestion,
                 null,
                 publication,
-                publicationUtils,
-                documentsUtils,
+                resourcePublisher,
+                documentsRepository,
                 files,
                 storage,
                 new DocumentsStorageProperties("/gestion", WEB4G),
@@ -228,7 +229,7 @@ interface DocumentationPublicationScenario {
         return new DocumentationPublication(
                 gestion,
                 publication,
-                publicationUtils,
+                resourcePublisher,
                 documentsPublication,
                 new DocumentationConfiguration(
                         new DocumentationConfiguration.Geographie("territoire"),

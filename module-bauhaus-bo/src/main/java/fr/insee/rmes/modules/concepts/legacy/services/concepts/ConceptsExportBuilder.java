@@ -7,9 +7,9 @@ import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.json.JSONUtils;
 import fr.insee.rmes.modules.commons.domain.model.DisseminationStatus;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.concepts.legacy.model.ConceptForExport;
 import fr.insee.rmes.modules.concepts.legacy.queries.ConceptConceptsQueries;
 import fr.insee.rmes.modules.organisations.domain.model.OrganisationOption;
@@ -35,7 +35,7 @@ public class ConceptsExportBuilder extends RdfService {
 
     private final LegacyConceptsRepository legacyConceptsRepository;
     private final OrganisationService organisationService;
-    private final ExportUtils exportUtils;
+    private final ExportResponseBuilder exportResponseBuilder;
     private final ConceptConceptsQueries conceptConceptsQueries;
 
     private static final String XSL_FILE = "/xslTransformerFiles/rmes2odt.xsl";
@@ -46,15 +46,15 @@ public class ConceptsExportBuilder extends RdfService {
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             LegacyConceptsRepository legacyConceptsRepository,
             OrganisationService organisationService,
-            ExportUtils exportUtils,
+            ExportResponseBuilder exportResponseBuilder,
             ConceptConceptsQueries conceptConceptsQueries) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.legacyConceptsRepository = legacyConceptsRepository;
         this.organisationService = organisationService;
-        this.exportUtils = exportUtils;
+        this.exportResponseBuilder = exportResponseBuilder;
         this.conceptConceptsQueries = conceptConceptsQueries;
     }
 
@@ -94,7 +94,7 @@ public class ConceptsExportBuilder extends RdfService {
             concept.addNotes(notes);
 
             // format specific data
-            concept.setIsValidated(ExportUtils.toValidationStatus(concept.getIsValidated(), false));
+            concept.setIsValidated(ExportResponseBuilder.toValidationStatus(concept.getIsValidated(), false));
             concept.setDisseminationStatus(DisseminationStatus.getEnumLabel(concept.getDisseminationStatus()));
             concept.setCreated(DateUtils.toDate(concept.getCreated()));
             concept.setModified(DateUtils.toDate(concept.getModified()));
@@ -123,7 +123,7 @@ public class ConceptsExportBuilder extends RdfService {
             throws RmesException {
         String parametersXML = XsltUtils.buildParams(lg1, lg2, includeEmptyFields, Constants.CONCEPT);
         xmlContent.put(Constants.PARAMETERS_FILE, parametersXML);
-        return exportUtils.exportAsODT(fileName, xmlContent, XSL_FILE, XML_PATTERN, ZIP, Constants.CONCEPT);
+        return exportResponseBuilder.exportAsODT(fileName, xmlContent, XSL_FILE, XML_PATTERN, ZIP, Constants.CONCEPT);
     }
 
     public InputStream exportAsInputStream(
@@ -131,7 +131,7 @@ public class ConceptsExportBuilder extends RdfService {
             throws RmesException {
         String parametersXML = XsltUtils.buildParams(lg1, lg2, includeEmptyFields, Constants.CONCEPT);
         xmlContent.put(Constants.PARAMETERS_FILE, parametersXML);
-        return exportUtils.exportAsInputStream(
+        return exportResponseBuilder.exportAsInputStream(
                 fileName, xmlContent, XSL_FILE, XML_PATTERN, ZIP, Constants.CONCEPT, FilesUtils.ODT_EXTENSION);
     }
 }

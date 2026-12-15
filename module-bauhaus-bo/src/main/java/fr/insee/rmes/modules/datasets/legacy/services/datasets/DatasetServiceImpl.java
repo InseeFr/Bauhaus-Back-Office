@@ -10,10 +10,10 @@ import fr.insee.rmes.exceptions.RmesNotFoundException;
 import fr.insee.rmes.graphdb.ontologies.ADMS;
 import fr.insee.rmes.graphdb.ontologies.INSEE;
 import fr.insee.rmes.json.JSONUtils;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.datasets.datasets.model.*;
 import fr.insee.rmes.modules.datasets.legacy.queries.DatasetDistributionQueries;
 import fr.insee.rmes.modules.datasets.legacy.queries.DatasetQueries;
@@ -90,7 +90,7 @@ public class DatasetServiceImpl extends RdfService implements DatasetService {
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
             BauhausLanguagesProperties languages,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             SeriesRepository seriesRepository,
             @Qualifier("sparqlDatasetQueries") DatasetQueries datasetQueries,
             DatasetDistributionQueries datasetDistributionQueries,
@@ -105,7 +105,7 @@ public class DatasetServiceImpl extends RdfService implements DatasetService {
             @Value("${fr.insee.rmes.bauhaus.adms.identifiantsAlternatifs.baseURI}")
                     String identifiantsAlternatifsBaseUri,
             ApplicationEventPublisher events) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.languages = languages;
         this.seriesRepository = seriesRepository;
         this.datasetQueries = datasetQueries;
@@ -162,15 +162,15 @@ public class DatasetServiceImpl extends RdfService implements DatasetService {
 
     @Override
     public String publishDataset(String id) throws RmesException {
-        PublicationUtils.rejectIfAlreadyPublished(
+        ResourcePublisher.rejectIfAlreadyPublished(
                 "Dataset", id, getDatasetByID(id).getValidationState());
 
         IRI iri = RdfTriples.iriAsIs(getDatasetsBaseUri() + "/" + id);
         IRI catalogRecordIri = RdfTriples.iriAsIs(getCatalogRecordBaseUri() + "/" + id);
 
         Resource graph = RdfTriples.iriAsIs(getDatasetsGraph());
-        publicationUtils.publishResource(iri, Set.of("processStep", "archiveUnit", "validationState"), graph);
-        publicationUtils.publishResource(catalogRecordIri, Set.of(CREATOR, CONTRIBUTOR), graph);
+        resourcePublisher.publishResource(iri, Set.of("processStep", "archiveUnit", "validationState"), graph);
+        resourcePublisher.publishResource(catalogRecordIri, Set.of(CREATOR, CONTRIBUTOR), graph);
         events.publishEvent(new ObjectPublished(iri, graph));
 
         return id;

@@ -4,9 +4,9 @@ import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.QueryUtils;
 import fr.insee.rmes.modules.commons.configuration.swagger.model.IdLabelTwoLangs;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.services.famopeserind_utils.OperationsObjectMapper;
 import fr.insee.rmes.modules.organisations.domain.OrganisationLabel;
 import fr.insee.rmes.modules.organisations.infrastructure.graphdb.OrganizationQueries;
@@ -27,10 +27,10 @@ public class OrganizationRepository extends RdfService {
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             OperationsObjectMapper operationsObjectMapper,
             OrganizationQueries organizationQueries) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.operationsObjectMapper = operationsObjectMapper;
         this.organizationQueries = organizationQueries;
     }

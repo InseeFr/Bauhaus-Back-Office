@@ -6,7 +6,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import fr.insee.rmes.domain.exceptions.RmesException;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.DocumentationsUtils;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.LegacyDocumentationRepository;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,14 +18,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class OperationsDocumentationsImplTest {
 
     @Mock
-    private DocumentationsUtils documentationsUtils;
+    private LegacyDocumentationRepository legacyDocumentationRepository;
 
     private OperationsDocumentationsImpl metadataReportService;
 
     @BeforeEach
     void setUp() {
-        metadataReportService =
-                new OperationsDocumentationsImpl(null, null, null, null, null, documentationsUtils, null, null, null);
+        metadataReportService = new OperationsDocumentationsImpl(
+                null, null, null, null, null, legacyDocumentationRepository, null, null, null);
     }
 
     @Test
@@ -37,13 +37,13 @@ class OperationsDocumentationsImplTest {
         expectedDocumentation.put("labelLg1", "Documentation test");
         expectedDocumentation.put("labelLg2", "Test documentation");
 
-        when(documentationsUtils.getDocumentationByIdSims(simsId)).thenReturn(expectedDocumentation);
+        when(legacyDocumentationRepository.getDocumentationByIdSims(simsId)).thenReturn(expectedDocumentation);
 
         // When
         String result = metadataReportService.getMetadataReport(simsId);
 
         // Then
-        verify(documentationsUtils).getDocumentationByIdSims(simsId);
+        verify(legacyDocumentationRepository).getDocumentationByIdSims(simsId);
         assertEquals(expectedDocumentation.toString(), result);
     }
 
@@ -53,13 +53,13 @@ class OperationsDocumentationsImplTest {
         String simsId = "2000";
         JSONObject emptyDocumentation = new JSONObject();
 
-        when(documentationsUtils.getDocumentationByIdSims(simsId)).thenReturn(emptyDocumentation);
+        when(legacyDocumentationRepository.getDocumentationByIdSims(simsId)).thenReturn(emptyDocumentation);
 
         // When
         String result = metadataReportService.getMetadataReport(simsId);
 
         // Then
-        verify(documentationsUtils).getDocumentationByIdSims(simsId);
+        verify(legacyDocumentationRepository).getDocumentationByIdSims(simsId);
         assertEquals("{}", result);
     }
 
@@ -70,7 +70,7 @@ class OperationsDocumentationsImplTest {
         RmesException expectedException =
                 new RmesException(404, "Documentation not found", "No documentation with id: " + simsId);
 
-        when(documentationsUtils.getDocumentationByIdSims(simsId)).thenThrow(expectedException);
+        when(legacyDocumentationRepository.getDocumentationByIdSims(simsId)).thenThrow(expectedException);
 
         // When / Then
         RmesException exception = assertThrows(RmesException.class, () -> {
@@ -78,6 +78,6 @@ class OperationsDocumentationsImplTest {
         });
 
         assertEquals(expectedException.getMessage(), exception.getMessage());
-        verify(documentationsUtils).getDocumentationByIdSims(simsId);
+        verify(legacyDocumentationRepository).getDocumentationByIdSims(simsId);
     }
 }

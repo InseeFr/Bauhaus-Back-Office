@@ -16,8 +16,8 @@ import fr.insee.rmes.modules.commons.legacy.model.links.OperationsLink;
 import fr.insee.rmes.modules.operations.legacy.model.Indicator;
 import fr.insee.rmes.modules.operations.legacy.model.documentations.Documentation;
 import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.DocumentationsUtils;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsUtils;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.LegacyDocumentationRepository;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsRepository;
 import fr.insee.rmes.modules.operations.legacy.services.indicators.IndicatorsRepository;
 import fr.insee.rmes.modules.operations.legacy.services.operations.OperationsRepository;
 import fr.insee.rmes.modules.operations.legacy.services.series.SeriesRepository;
@@ -26,7 +26,7 @@ import fr.insee.rmes.modules.organisations.domain.model.OrganisationOption;
 import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationRepository;
 import fr.insee.rmes.modules.organisations.legacy.services.OrganizationsService;
 import fr.insee.rmes.utils.EncodingType;
-import fr.insee.rmes.utils.ExportUtils;
+import fr.insee.rmes.utils.ExportResponseBuilder;
 import fr.insee.rmes.utils.FilesUtils;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -56,7 +56,7 @@ class DocumentationExportTest {
     private IndicatorsRepository indicatorsRepository;
 
     @Mock
-    private ExportUtils exportUtils;
+    private ExportResponseBuilder exportResponseBuilder;
 
     @Mock
     private CodesListExport codeListService;
@@ -65,7 +65,7 @@ class DocumentationExportTest {
     private OperationsParentRepository operationsParentRepository;
 
     @Mock
-    private DocumentationsUtils documentationsUtils;
+    private LegacyDocumentationRepository legacyDocumentationRepository;
 
     @Mock
     private OrganizationsService organizationsService;
@@ -74,13 +74,13 @@ class DocumentationExportTest {
     private OrganisationRepository organisationRepository;
 
     @Mock
-    private DocumentsUtils documentsUtils;
+    private DocumentsRepository documentsRepository;
 
     private DocumentationExport documentationExport() {
         return new DocumentationExport(
                 50,
-                documentsUtils,
-                exportUtils,
+                documentsRepository,
+                exportResponseBuilder,
                 seriesRepository,
                 operationsRepository,
                 indicatorsRepository,
@@ -88,7 +88,7 @@ class DocumentationExportTest {
                 codeListService,
                 organizationsService,
                 organisationRepository,
-                documentationsUtils);
+                legacyDocumentationRepository);
     }
 
     /** La série est servie en XML, et aucune organisation n'est connue du référentiel. */
@@ -105,8 +105,8 @@ class DocumentationExportTest {
         document.put("url", "file://doc.doc");
         document.put("id", "1");
 
-        when(documentsUtils.getDocumentsUriAndUrlForSims("sims123")).thenReturn(new JSONArray().put(document));
-        when(documentsUtils.existsInStorage(any())).thenReturn(false);
+        when(documentsRepository.getDocumentsUriAndUrlForSims("sims123")).thenReturn(new JSONArray().put(document));
+        when(documentsRepository.existsInStorage(any())).thenReturn(false);
         var sims = new JSONObject();
         sims.put("id", "sims123");
         sims.put("labelLg1", "simsLabel");
@@ -120,7 +120,7 @@ class DocumentationExportTest {
         DocumentationExport documentationExport = documentationExport();
 
         InputStream inputStreamMock = mock(InputStream.class);
-        when(exportUtils.exportAsInputStream(
+        when(exportResponseBuilder.exportAsInputStream(
                         "simslabel", xmlContent, xslFile, xmlPattern, zip, objectType, FilesUtils.ODT_EXTENSION))
                 .thenReturn(inputStreamMock);
         when(inputStreamMock.readAllBytes()).thenReturn(new byte[0]);
@@ -136,7 +136,7 @@ class DocumentationExportTest {
 
     @Test
     void export_as_zip_should_name_the_archive_without_any_diacritic() throws Exception {
-        when(documentsUtils.getDocumentsUriAndUrlForSims("sims123")).thenReturn(new JSONArray());
+        when(documentsRepository.getDocumentsUriAndUrlForSims("sims123")).thenReturn(new JSONArray());
         var sims = new JSONObject();
         sims.put("id", "sims123");
         sims.put("labelLg1", "Rapport qualité : Enquête « Emploi » 2022");
@@ -145,7 +145,7 @@ class DocumentationExportTest {
         DocumentationExport documentationExport = documentationExport();
 
         InputStream inputStreamMock = mock(InputStream.class);
-        when(exportUtils.exportAsInputStream(any(), any(), any(), any(), any(), any(), any()))
+        when(exportResponseBuilder.exportAsInputStream(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(inputStreamMock);
         when(inputStreamMock.readAllBytes()).thenReturn(new byte[0]);
 
@@ -170,11 +170,12 @@ class DocumentationExportTest {
 
         Resource resource = new ByteArrayResource("Mocked Document Content".getBytes());
 
-        when(documentationsUtils.getDocumentationByIdSims(id)).thenReturn(new JSONObject().put("labelLg1", "labelLg1"));
+        when(legacyDocumentationRepository.getDocumentationByIdSims(id))
+                .thenReturn(new JSONObject().put("labelLg1", "labelLg1"));
         when(operationsParentRepository.getDocumentationTargetTypeAndId(id))
                 .thenReturn(new String[] {targetType, "someId"});
-        when(documentationsUtils.getFullSimsForXml(id)).thenReturn(new Documentation());
-        when(exportUtils.exportAsODT(any(), any(), any(), any(), any(), any()))
+        when(legacyDocumentationRepository.getFullSimsForXml(id)).thenReturn(new Documentation());
+        when(exportResponseBuilder.exportAsODT(any(), any(), any(), any(), any(), any()))
                 .thenReturn(ResponseEntity.ok().body(resource));
 
         ResponseEntity<Resource> response =
@@ -195,7 +196,7 @@ class DocumentationExportTest {
 
         when(operationsParentRepository.getDocumentationTargetTypeAndId(id))
                 .thenReturn(new String[] {"someTargetType", "someId"});
-        when(documentationsUtils.getFullSimsForXml(id)).thenReturn(new Documentation());
+        when(legacyDocumentationRepository.getFullSimsForXml(id)).thenReturn(new Documentation());
 
         RmesBadRequestException exception = assertThrows(
                 RmesBadRequestException.class,
@@ -214,7 +215,7 @@ class DocumentationExportTest {
         boolean lg2 = false;
         String targetType = "someTargetType";
 
-        when(exportUtils.exportFilesAsResponse(any()))
+        when(exportResponseBuilder.exportFilesAsResponse(any()))
                 .thenReturn(ResponseEntity.ok().body("Mocked File Content"));
 
         ResponseEntity<Object> response =
@@ -247,7 +248,7 @@ class DocumentationExportTest {
                         "DG75-G450", new OrganisationOption("DG75-G450", "Organisation DG75-G450")));
 
         // Mock documentation
-        when(documentationsUtils.getFullSimsForXml(id)).thenReturn(new Documentation());
+        when(legacyDocumentationRepository.getFullSimsForXml(id)).thenReturn(new Documentation());
 
         // Mock code lists (empty for simplicity)
         when(codeListService.exportCodesList(any()))
@@ -376,7 +377,7 @@ class DocumentationExportTest {
                         Map.of("DG75-L002", new OrganisationOption("DG75-L002", "Administration du comité du Label")));
 
         // Mock documentation
-        when(documentationsUtils.getFullSimsForXml(id)).thenReturn(new Documentation());
+        when(legacyDocumentationRepository.getFullSimsForXml(id)).thenReturn(new Documentation());
 
         // When
         String targetType = documentationExport.getXmlContent(id, xmlContent);

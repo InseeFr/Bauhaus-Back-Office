@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
 
-class PropertiesUtilsTest {
+class EnvironmentPropertiesFinderTest {
 
     @Test
     void shouldFindByName() {
@@ -13,9 +13,9 @@ class PropertiesUtilsTest {
         MockEnvironment mockEnvironment = new MockEnvironment();
         mockEnvironment.setProperty("myKey", "myProperties");
 
-        PropertiesUtils propertiesUtils = new PropertiesUtils(mockEnvironment);
+        EnvironmentPropertiesFinder environmentPropertiesFinder = new EnvironmentPropertiesFinder(mockEnvironment);
 
-        String response = propertiesUtils.findByName("myKey").toString();
+        String response = environmentPropertiesFinder.findByName("myKey").toString();
         assertEquals("Optional[myProperties]", response);
     }
 }

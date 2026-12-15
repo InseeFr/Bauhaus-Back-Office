@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.insee.rmes.domain.exceptions.RmesException;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -33,8 +33,8 @@ class ConceptsPublicationTest {
     void setUp() {
         // Same gestion and publication base URI keeps `tranformBaseURIToPublish` as identity
         // so we can focus on which triples the publication step adds to the model.
-        PublicationUtils publicationUtils = new PublicationUtils(BASE_URI, BASE_URI, null, null);
-        conceptsPublication = new ConceptsPublication(null, null, null, publicationUtils, null, null, null);
+        ResourcePublisher resourcePublisher = new ResourcePublisher(BASE_URI, BASE_URI, null, null);
+        conceptsPublication = new ConceptsPublication(null, null, null, resourcePublisher, null, null, null);
     }
 
     @Test

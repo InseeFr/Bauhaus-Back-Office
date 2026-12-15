@@ -8,8 +8,8 @@ import static org.mockito.Mockito.when;
 
 import fr.insee.rmes.AppSpringBootTest;
 import fr.insee.rmes.domain.exceptions.RmesException;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import java.util.Collections;
 import java.util.List;
@@ -50,7 +50,7 @@ class ClassificationPublisherTest {
     RepositoryPublication repositoryPublication;
 
     @Spy
-    PublicationUtils publicationUtils = new PublicationUtils("http://bauhaus/", "http://publication/", null, null);
+    ResourcePublisher resourcePublisher = new ResourcePublisher("http://bauhaus/", "http://publication/", null, null);
 
     @Test
     void should_throw_rmes_exception_when_publish_classification() throws RmesException {

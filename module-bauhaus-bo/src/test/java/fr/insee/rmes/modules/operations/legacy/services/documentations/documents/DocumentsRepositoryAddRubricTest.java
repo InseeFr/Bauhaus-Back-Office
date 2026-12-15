@@ -23,7 +23,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-class DocumentsUtilsAddRubricTest extends AbstractDocumentsUtilsTest {
+class DocumentsRepositoryAddRubricTest extends AbstractDocumentsRepositoryTest {
 
     private static final SimpleValueFactory FACTORY = SimpleValueFactory.getInstance();
 
@@ -33,7 +33,7 @@ class DocumentsUtilsAddRubricTest extends AbstractDocumentsUtilsTest {
 
     @BeforeEach
     void setUp() {
-        documentsUtils = newDocumentsUtils();
+        documentsRepository = newDocumentsRepository();
         model = new LinkedHashModel();
         graph = FACTORY.createIRI("http://rdf.insee.fr/graphes/qualite/rapport/9999");
         textUri = FACTORY.createIRI("http://bauhaus/qualite/attribut/9999/S.3.1/texte");
@@ -46,7 +46,7 @@ class DocumentsUtilsAddRubricTest extends AbstractDocumentsUtilsTest {
         IRI doc710 = doc("710");
         IRI doc711 = doc("711");
 
-        documentsUtils.addDocumentsAndLinksToRubric(
+        documentsRepository.addDocumentsAndLinksToRubric(
                 model, graph, List.of(asDocument(doc709), asDocument(doc710), asDocument(doc711)), textUri);
 
         Resource head = uniqueAdditionalMaterialHead();
@@ -62,7 +62,7 @@ class DocumentsUtilsAddRubricTest extends AbstractDocumentsUtilsTest {
     void shouldProduceSingletonRdfListForOneDocument() throws RmesException {
         IRI doc709 = doc("709");
 
-        documentsUtils.addDocumentsAndLinksToRubric(model, graph, List.of(asDocument(doc709)), textUri);
+        documentsRepository.addDocumentsAndLinksToRubric(model, graph, List.of(asDocument(doc709)), textUri);
 
         Resource head = uniqueAdditionalMaterialHead();
         List<Value> orderedDocs = walkList(head);
@@ -74,8 +74,8 @@ class DocumentsUtilsAddRubricTest extends AbstractDocumentsUtilsTest {
     @Test
     @DisplayName("Une liste vide ou null n'attache aucun additionalMaterial")
     void shouldNotAttachAnythingForEmptyOrNullList() throws RmesException {
-        documentsUtils.addDocumentsAndLinksToRubric(model, graph, List.of(), textUri);
-        documentsUtils.addDocumentsAndLinksToRubric(model, graph, null, textUri);
+        documentsRepository.addDocumentsAndLinksToRubric(model, graph, List.of(), textUri);
+        documentsRepository.addDocumentsAndLinksToRubric(model, graph, null, textUri);
 
         assertThat(model.filter(textUri, INSEE.ADDITIONALMATERIAL, null))
                 .as("Aucun triplet additionalMaterial ne doit être créé")
@@ -88,7 +88,7 @@ class DocumentsUtilsAddRubricTest extends AbstractDocumentsUtilsTest {
         IRI doc709 = doc("709");
         IRI doc710 = doc("710");
 
-        documentsUtils.addDocumentsAndLinksToRubric(
+        documentsRepository.addDocumentsAndLinksToRubric(
                 model, graph, List.of(asDocument(doc709), asDocument(doc710)), textUri);
 
         Set<Value> heads = model.filter(textUri, INSEE.ADDITIONALMATERIAL, null).objects();

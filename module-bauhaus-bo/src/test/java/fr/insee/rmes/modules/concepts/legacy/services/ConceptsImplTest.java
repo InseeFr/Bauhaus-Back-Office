@@ -29,7 +29,7 @@ import fr.insee.rmes.modules.organisations.domain.model.OrganisationOption;
 import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationService;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Language;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
-import fr.insee.rmes.utils.ExportUtils;
+import fr.insee.rmes.utils.ExportResponseBuilder;
 import fr.insee.rmes.utils.FilesUtils;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -165,7 +165,7 @@ class ConceptsImplTest {
                 null,
                 legacyConceptsRepository,
                 organisationService,
-                new ExportUtils(200, null),
+                new ExportResponseBuilder(200, null),
                 conceptConceptsQueries);
 
         ConceptsImpl conceptsImpl = new ConceptsImpl(

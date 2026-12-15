@@ -1,6 +1,6 @@
 package fr.insee.rmes.modules.commons.legacy.services.rdf_utils;
 
-import static fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils.stringEndsWithItemFromList;
+import static fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher.stringEndsWithItemFromList;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -12,7 +12,7 @@ import org.eclipse.rdf4j.model.base.InternedIRI;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
-class PublicationUtilsTest {
+class ResourcePublisherTest {
 
     @Mock
     RepositoryGestion repositoryGestion;
@@ -25,13 +25,13 @@ class PublicationUtilsTest {
 
         Resource myResource1 = new InternedIRI("myNamespace", "mylocalName");
         Resource myResource2 = new InternedIRI("gestion.baseURI", ".mylocalName");
-        PublicationUtils myPublicationUtils = new PublicationUtils(
+        ResourcePublisher myResourcePublisher = new ResourcePublisher(
                 "gestion.baseURI.", "publication.baseURI.", repositoryGestion, repositoryPublication);
 
-        boolean myResponse1 = !myResource1.toString().contains(myPublicationUtils.baseUriGestion());
+        boolean myResponse1 = !myResource1.toString().contains(myResourcePublisher.baseUriGestion());
         String myResponse2 = myResource2
                 .toString()
-                .replace(myPublicationUtils.baseUriGestion(), myPublicationUtils.baseUriPublication());
+                .replace(myResourcePublisher.baseUriGestion(), myResourcePublisher.baseUriPublication());
 
         assertTrue(myResponse1 && ("publication.baseURI.mylocalName").equals(myResponse2));
     }
@@ -49,25 +49,25 @@ class PublicationUtilsTest {
     @Test
     void testIsUnpublished() {
         String unpublishedStatus = ValidationStatus.UNPUBLISHED.getValue();
-        assertTrue(PublicationUtils.isUnublished(unpublishedStatus));
+        assertTrue(ResourcePublisher.isUnublished(unpublishedStatus));
 
         String undefinedStatus = Constants.UNDEFINED;
-        assertTrue(PublicationUtils.isUnublished(undefinedStatus));
+        assertTrue(ResourcePublisher.isUnublished(undefinedStatus));
 
         String otherStatus = "OTHER_STATUS";
-        assertFalse(PublicationUtils.isUnublished(otherStatus));
+        assertFalse(ResourcePublisher.isUnublished(otherStatus));
 
-        assertFalse(PublicationUtils.isUnublished(null));
+        assertFalse(ResourcePublisher.isUnublished(null));
     }
 
     @Test
     void testIsPublished() {
-        assertTrue(PublicationUtils.isPublished(ValidationStatus.VALIDATED.getValue()));
-        assertTrue(PublicationUtils.isPublished("validated"));
+        assertTrue(ResourcePublisher.isPublished(ValidationStatus.VALIDATED.getValue()));
+        assertTrue(ResourcePublisher.isPublished("validated"));
 
-        assertFalse(PublicationUtils.isPublished(ValidationStatus.MODIFIED.getValue()));
-        assertFalse(PublicationUtils.isPublished(ValidationStatus.UNPUBLISHED.getValue()));
-        assertFalse(PublicationUtils.isPublished(Constants.UNDEFINED));
-        assertFalse(PublicationUtils.isPublished(null));
+        assertFalse(ResourcePublisher.isPublished(ValidationStatus.MODIFIED.getValue()));
+        assertFalse(ResourcePublisher.isPublished(ValidationStatus.UNPUBLISHED.getValue()));
+        assertFalse(ResourcePublisher.isPublished(Constants.UNDEFINED));
+        assertFalse(ResourcePublisher.isPublished(null));
     }
 }

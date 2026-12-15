@@ -25,12 +25,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
-public record PublicationUtils(
+public record ResourcePublisher(
         String baseUriGestion,
         String baseUriPublication,
         RepositoryGestion repositoryGestion,
         RepositoryPublication repositoryPublication) {
-    public PublicationUtils(
+    public ResourcePublisher(
             @Value("${" + BASE_URI_GESTION + "}") String baseUriGestion,
             @Value("${" + BASE_URI_PUBLICATION + "}") String baseUriPublication,
             RepositoryGestion repositoryGestion,

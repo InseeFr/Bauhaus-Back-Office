@@ -2,7 +2,7 @@ package fr.insee.rmes.utils;
 
 import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsUtils;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsRepository;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import java.io.*;
 import java.net.URL;
@@ -28,19 +28,20 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
 @Component
-public class ExportUtils {
-    private static final Logger logger = LoggerFactory.getLogger(ExportUtils.class);
+public class ExportResponseBuilder {
+    private static final Logger logger = LoggerFactory.getLogger(ExportResponseBuilder.class);
     private static final String CAN_T_GENERATE_CODEBOOK = "Can't generate codebook";
     private static final String NULL_STREAM = "Stream is null";
 
     final int maxLength;
 
-    final DocumentsUtils documentsUtils;
+    final DocumentsRepository documentsRepository;
 
-    public ExportUtils(
-            @Value("${fr.insee.rmes.bauhaus.filenames.maxlength}") int maxLength, DocumentsUtils documentsUtils) {
+    public ExportResponseBuilder(
+            @Value("${fr.insee.rmes.bauhaus.filenames.maxlength}") int maxLength,
+            DocumentsRepository documentsRepository) {
         this.maxLength = maxLength;
-        this.documentsUtils = documentsUtils;
+        this.documentsRepository = documentsRepository;
     }
 
     public ResponseEntity<Resource> exportAsODT(

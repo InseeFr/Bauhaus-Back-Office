@@ -17,8 +17,8 @@ import fr.insee.rmes.graphdb.ObjectType;
 import fr.insee.rmes.modules.commons.legacy.model.links.OperationsLink;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.model.Indicator;
 import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
@@ -62,7 +62,7 @@ class IndicatorPublicationTest {
     private RepositoryPublication repositoryPublication;
 
     @Spy
-    private PublicationUtils publicationUtils = new PublicationUtils(GESTION, PUBLICATION, null, null);
+    private ResourcePublisher resourcePublisher = new ResourcePublisher(GESTION, PUBLICATION, null, null);
 
     @Spy
     private BauhausIriFactory iriFactory = new BauhausIriFactory(

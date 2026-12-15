@@ -2,9 +2,9 @@ package fr.insee.rmes.modules.structures.legacy.services.persistence;
 
 import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.utils.IdGenerator;
 import org.apache.http.HttpStatus;
@@ -24,8 +24,8 @@ public class StructurePublication extends RdfService {
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+            ResourcePublisher resourcePublisher) {
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
     }
 
     private void copyTriplet(
@@ -35,13 +35,13 @@ public class StructurePublication extends RdfService {
             while (statements.hasNext()) {
                 Statement st = statements.next();
                 String pred = st.getPredicate().toString();
-                if (PublicationUtils.stringEndsWithItemFromList(pred, denyList)) {
+                if (ResourcePublisher.stringEndsWithItemFromList(pred, denyList)) {
                     // nothing, wouldn't copy this attr
                 } else if (pred.endsWith("component")) {
                     model.add(
-                            publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                            resourcePublisher.tranformBaseURIToPublish(st.getSubject()),
                             st.getPredicate(),
-                            publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                            resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                             graph);
 
                     copyTriplet(
@@ -52,13 +52,13 @@ public class StructurePublication extends RdfService {
                             graph);
                 } else if (pred.endsWith("attribute") || pred.endsWith("measure") || pred.endsWith("dimension")) {
                     model.add(
-                            publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                            resourcePublisher.tranformBaseURIToPublish(st.getSubject()),
                             st.getPredicate(),
-                            publicationUtils.tranformBaseURIToPublish((Resource) st.getObject()),
+                            resourcePublisher.tranformBaseURIToPublish((Resource) st.getObject()),
                             graph);
                 } else {
                     model.add(
-                            publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                            resourcePublisher.tranformBaseURIToPublish(st.getSubject()),
                             st.getPredicate(),
                             st.getObject(),
                             graph);
@@ -85,7 +85,7 @@ public class StructurePublication extends RdfService {
                     new String[] {"validationState", Constants.CREATOR, Constants.CONTRIBUTOR},
                     graph);
         }
-        Resource structureToPublish = publicationUtils.tranformBaseURIToPublish(structure);
+        Resource structureToPublish = resourcePublisher.tranformBaseURIToPublish(structure);
 
         repositoryPublication.clearStructureAndComponentForAllRepositories(structureToPublish, graph);
         repositoryPublication.publishResource(structureToPublish, model, "Structure", graph);

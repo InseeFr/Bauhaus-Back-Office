@@ -22,7 +22,7 @@ import fr.insee.rmes.modules.operations.indicators.domain.model.commands.Indicat
 import fr.insee.rmes.modules.operations.legacy.model.Indicator;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationIndicatorsQueries;
 import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.DocumentationsUtils;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.LegacyDocumentationRepository;
 import fr.insee.rmes.modules.operations.legacy.services.famopeserind_utils.OperationsObjectMapper;
 import fr.insee.rmes.modules.organisations.legacy.services.OrganisationLookup;
 import fr.insee.rmes.modules.organisations.legacy.services.OrganizationsService;
@@ -65,7 +65,7 @@ public class IndicatorsRepository {
 
     final OperationsParentRepository operationsParentRepository;
 
-    private final DocumentationsUtils documentationsUtils;
+    private final LegacyDocumentationRepository legacyDocumentationRepository;
     private final BauhausUriBuilder bauhausUriBuilder;
     private final BauhausLanguagesProperties languages;
     private final OperationIndicatorsQueries operationIndicatorsQueries;
@@ -81,7 +81,7 @@ public class IndicatorsRepository {
             IndicatorPublication indicatorPublication,
             OperationsObjectMapper operationsObjectMapper,
             OperationsParentRepository operationsParentRepository,
-            DocumentationsUtils documentationsUtils,
+            LegacyDocumentationRepository legacyDocumentationRepository,
             BauhausUriBuilder bauhausUriBuilder,
             BauhausLanguagesProperties languages,
             OperationIndicatorsQueries operationIndicatorsQueries,
@@ -95,7 +95,7 @@ public class IndicatorsRepository {
         this.indicatorPublication = indicatorPublication;
         this.operationsObjectMapper = operationsObjectMapper;
         this.operationsParentRepository = operationsParentRepository;
-        this.documentationsUtils = documentationsUtils;
+        this.legacyDocumentationRepository = legacyDocumentationRepository;
         this.bauhausUriBuilder = bauhausUriBuilder;
         this.languages = languages;
         this.operationIndicatorsQueries = operationIndicatorsQueries;
@@ -290,7 +290,7 @@ public class IndicatorsRepository {
 
         String status = operationsParentRepository.getIndicatorsValidationStatus(id);
 
-        documentationsUtils.updateDocumentationTitle(
+        legacyDocumentationRepository.updateDocumentationTitle(
                 indicator.getIdSims(), indicator.getPrefLabelLg1(), indicator.getPrefLabelLg2());
         if (status.equals(ValidationStatus.UNPUBLISHED.getValue()) || status.equals(Constants.UNDEFINED)) {
             createRdfIndicator(indicator, ValidationStatus.UNPUBLISHED);

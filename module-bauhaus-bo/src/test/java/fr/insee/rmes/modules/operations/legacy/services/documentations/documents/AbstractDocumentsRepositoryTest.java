@@ -12,8 +12,8 @@ import fr.insee.rmes.modules.commons.configuration.StorageProperties;
 import fr.insee.rmes.modules.commons.domain.port.serverside.FilesOperations;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationDocumentsQueries;
 import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
@@ -25,7 +25,7 @@ import java.util.Optional;
 import org.mockito.Mock;
 
 /** Socle des tests de {@link DocumentsUtils} : ses collaborateurs simulés et les fabriques communes. */
-abstract class AbstractDocumentsUtilsTest {
+abstract class AbstractDocumentsRepositoryTest {
 
     @Mock
     RepositoryGestion repoGestion;
@@ -37,7 +37,7 @@ abstract class AbstractDocumentsUtilsTest {
     RepositoryPublication repositoryPublication;
 
     @Mock
-    PublicationUtils publicationUtils;
+    ResourcePublisher resourcePublisher;
 
     @Mock
     OperationsParentRepository operationsParentRepository;
@@ -54,7 +54,7 @@ abstract class AbstractDocumentsUtilsTest {
     @Mock
     DocumentsStorageProperties documentsStorage;
 
-    DocumentsUtils documentsUtils;
+    DocumentsRepository documentsRepository;
 
     /** Documents sous http://bauhaus/documents/document, liens sous http://bauhaus/documents/page. */
     static BauhausIriFactory documentAndLinkIriFactory() {
@@ -68,12 +68,12 @@ abstract class AbstractDocumentsUtilsTest {
                 DocumentationsPropertiesStub.stub());
     }
 
-    DocumentsUtils newDocumentsUtils() {
-        return new DocumentsUtils(
+    DocumentsRepository newDocumentsRepository() {
+        return new DocumentsRepository(
                 repoGestion,
                 idGenerator,
                 repositoryPublication,
-                publicationUtils,
+                resourcePublisher,
                 filesOperations,
                 storageProperties,
                 operationDocumentsQueries,

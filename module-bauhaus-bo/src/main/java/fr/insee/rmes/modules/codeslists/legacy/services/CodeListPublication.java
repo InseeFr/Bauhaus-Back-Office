@@ -4,10 +4,10 @@ import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
 import fr.insee.rmes.exceptions.errors.CodesListErrorCodes;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.utils.IdGenerator;
 import org.apache.http.HttpStatus;
@@ -31,8 +31,8 @@ public class CodeListPublication extends RdfService {
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+            ResourcePublisher resourcePublisher) {
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
     }
 
     private void checkIfResourceExists(RepositoryResult<Statement> statements, Resource codeList)
@@ -73,15 +73,15 @@ public class CodeListPublication extends RdfService {
                     publishSeeAlsoTriplets(object, graph, connection);
 
                     model.add(
-                            publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                            resourcePublisher.tranformBaseURIToPublish(st.getSubject()),
                             st.getPredicate(),
-                            publicationUtils.tranformBaseURIToPublish(
+                            resourcePublisher.tranformBaseURIToPublish(
                                     RdfTriples.iriAsIs(st.getObject().stringValue())),
                             graph);
 
                 } else {
                     model.add(
-                            publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                            resourcePublisher.tranformBaseURIToPublish(st.getSubject()),
                             st.getPredicate(),
                             st.getObject(),
                             graph);
@@ -90,7 +90,7 @@ public class CodeListPublication extends RdfService {
 
             addCodesStatement(codeListOrCode, graph, connection);
 
-            Resource codeListPublishResource = publicationUtils.tranformBaseURIToPublish(codeListOrCode);
+            Resource codeListPublishResource = resourcePublisher.tranformBaseURIToPublish(codeListOrCode);
             repositoryPublication.publishResource(codeListPublishResource, model, Constants.CODELIST, graph);
         } finally {
             repoGestion.closeStatements(statements);
@@ -133,20 +133,20 @@ public class CodeListPublication extends RdfService {
                                 .toString()
                                 .equalsIgnoreCase(codeStatement.getPredicate().toString())) {
                     model.add(
-                            publicationUtils.tranformBaseURIToPublish(codeStatement.getSubject()),
+                            resourcePublisher.tranformBaseURIToPublish(codeStatement.getSubject()),
                             codeStatement.getPredicate(),
-                            publicationUtils.tranformBaseURIToPublish(
+                            resourcePublisher.tranformBaseURIToPublish(
                                     RdfTriples.iriAsIs(codeStatement.getObject().stringValue())),
                             graph);
                 } else {
                     model.add(
-                            publicationUtils.tranformBaseURIToPublish(codeStatement.getSubject()),
+                            resourcePublisher.tranformBaseURIToPublish(codeStatement.getSubject()),
                             codeStatement.getPredicate(),
                             codeStatement.getObject(),
                             graph);
                 }
             }
-            Resource codePublishResource = publicationUtils.tranformBaseURIToPublish(st.getSubject());
+            Resource codePublishResource = resourcePublisher.tranformBaseURIToPublish(st.getSubject());
             repositoryPublication.publishResource(codePublishResource, model, Constants.CODELIST, graph);
         }
     }
@@ -168,13 +168,13 @@ public class CodeListPublication extends RdfService {
                 }
 
                 model.add(
-                        publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                        resourcePublisher.tranformBaseURIToPublish(st.getSubject()),
                         st.getPredicate(),
                         st.getObject(),
                         graph);
             }
 
-            Resource codeListPublishResource = publicationUtils.tranformBaseURIToPublish(seeAlsoIri);
+            Resource codeListPublishResource = resourcePublisher.tranformBaseURIToPublish(seeAlsoIri);
             repositoryPublication.publishResource(codeListPublishResource, model, Constants.CODELIST, graph);
 
         } catch (RepositoryException e) {

@@ -13,10 +13,10 @@ import fr.insee.rmes.graphdb.ontologies.INSEE;
 import fr.insee.rmes.graphdb.ontologies.QB;
 import fr.insee.rmes.json.JSONUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import fr.insee.rmes.modules.structures.components.domain.model.MutualizedComponent;
 import fr.insee.rmes.modules.structures.infrastructure.graphdb.StructureQueries;
@@ -73,13 +73,13 @@ public class StructureRepository extends RdfService {
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
             BauhausLanguagesProperties languages,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             StructureComponent structureComponent,
             StructureQueries structureQueries,
             StructureComponentRepository structureComponentRepository,
             StructurePublication structurePublication,
             BauhausIriFactory iriFactory) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.languages = languages;
         this.structureComponent = structureComponent;
         this.structureQueries = structureQueries;
@@ -461,7 +461,7 @@ public class StructureRepository extends RdfService {
     }
 
     public String publishStructure(JSONObject structure) throws RmesException {
-        PublicationUtils.rejectIfAlreadyPublished(
+        ResourcePublisher.rejectIfAlreadyPublished(
                 "Structure", structure.optString(Constants.ID), structure.optString("validationState"));
 
         if (structure.isNull(Constants.CREATOR) || "".equals(structure.getString(Constants.CREATOR))) {

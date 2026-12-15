@@ -10,8 +10,8 @@ import fr.insee.rmes.graphdb.RdfConnectionDetails;
 import fr.insee.rmes.graphdb.RepositoryUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.concepts.collections.infrastructure.graphdb.GraphDBCollectionProperties;
 import fr.insee.rmes.modules.concepts.legacy.queries.ConceptConceptsQueries;
 import fr.insee.rmes.modules.concepts.legacy.services.publication.ConceptsPublication;
@@ -267,7 +267,7 @@ interface ConceptsPublicationScenario {
                 gestion,
                 null,
                 publication,
-                new PublicationUtils(GESTION_BASE, PUBLICATION_BASE, null, null),
+                new ResourcePublisher(GESTION_BASE, PUBLICATION_BASE, null, null),
                 new ConceptConceptsQueries(new BauhausLanguagesProperties("fr", "en"), GraphsPropertiesStub.stub()),
                 new GraphDBCollectionProperties(CONCEPTS_GRAPH, GESTION_BASE + "concepts/definitions"),
                 iriFactory());

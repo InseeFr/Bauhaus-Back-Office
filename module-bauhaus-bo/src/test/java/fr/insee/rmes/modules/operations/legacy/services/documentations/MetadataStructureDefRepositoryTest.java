@@ -19,7 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-class MetadataStructureDefUtilsTest {
+class MetadataStructureDefRepositoryTest {
 
     @Mock
     RepositoryGestion repoGestion;
@@ -28,7 +28,7 @@ class MetadataStructureDefUtilsTest {
     DocumentationQueries documentationQueries;
 
     @InjectMocks
-    MetadataStructureDefUtils metadataStructureDefUtils;
+    MetadataStructureDefRepository metadataStructureDefRepository;
 
     JSONObject correctJsonObject =
             new JSONObject().put(Constants.ID, "Constants.ID").put(Constants.URI, "Constants.URI");
@@ -39,15 +39,15 @@ class MetadataStructureDefUtilsTest {
     void shouldThrowARmesExceptionWhenTransformRangeType() {
         JSONObject mas = new JSONObject().put("keyExample", "valueExample");
         RmesException exception =
-                assertThrows(RmesException.class, () -> metadataStructureDefUtils.transformRangeType(mas));
+                assertThrows(RmesException.class, () -> metadataStructureDefRepository.transformRangeType(mas));
         assertTrue(exception.getDetails().contains("At least one attribute don't have range"));
     }
 
     @Test
     void shouldThrowAnIllegalArgumentExceptionWhenTransformRangeType() {
         JSONObject mas = new JSONObject().put("range", "rangeValue");
-        IllegalArgumentException exception =
-                assertThrows(IllegalArgumentException.class, () -> metadataStructureDefUtils.transformRangeType(mas));
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class, () -> metadataStructureDefRepository.transformRangeType(mas));
         assertTrue(exception.getMessage().contains("Not a valid (absolute) IRI:"));
     }
 
@@ -55,7 +55,7 @@ class MetadataStructureDefUtilsTest {
     void shouldTransformRangeType() throws RmesException {
         JSONObject jsonObjectBefore =
                 new JSONObject().put("range", "urn:example:example").put(Constants.CODELIST, "value");
-        metadataStructureDefUtils.transformRangeType(jsonObjectBefore);
+        metadataStructureDefRepository.transformRangeType(jsonObjectBefore);
         boolean isRangeKeyRemoved = !jsonObjectBefore.has("range");
         boolean isConstantsCodeListKeyRemoved = !jsonObjectBefore.has(Constants.CODELIST);
         boolean isConstantsRangeTypeKeyAdded = jsonObjectBefore.has(Constants.RANGE_TYPE);
@@ -66,7 +66,7 @@ class MetadataStructureDefUtilsTest {
     void shouldGetMetadataAttributesUriWhenAttributesEmpty() throws RmesException {
         when(documentationQueries.getAttributesUriQuery()).thenReturn("mock-attributes-query");
         when(repoGestion.getResponseAsArray("mock-attributes-query")).thenReturn(new JSONArray());
-        Map<String, String> actual = metadataStructureDefUtils.getMetadataAttributesUri();
+        Map<String, String> actual = metadataStructureDefRepository.getMetadataAttributesUri();
         assertEquals(new HashMap<>(), actual);
     }
 
@@ -74,7 +74,7 @@ class MetadataStructureDefUtilsTest {
     void shouldGetMetadataAttributesUriWhenAttributesNotEmpty() throws RmesException {
         when(documentationQueries.getAttributesUriQuery()).thenReturn("mock-attributes-query");
         when(repoGestion.getResponseAsArray("mock-attributes-query")).thenReturn(array);
-        Map<String, String> actual = metadataStructureDefUtils.getMetadataAttributesUri();
+        Map<String, String> actual = metadataStructureDefRepository.getMetadataAttributesUri();
         assertEquals("{CONSTANTS.ID=Constants.URI}", actual.toString());
     }
 }

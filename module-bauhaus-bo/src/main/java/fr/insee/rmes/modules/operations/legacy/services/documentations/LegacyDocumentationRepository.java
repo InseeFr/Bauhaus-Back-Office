@@ -15,9 +15,9 @@ import fr.insee.rmes.graphdb.ontologies.INSEE;
 import fr.insee.rmes.graphdb.ontologies.SDMX_MM;
 import fr.insee.rmes.json.JSONUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.model.documentations.Documentation;
 import fr.insee.rmes.modules.operations.legacy.model.documentations.DocumentationRubric;
 import fr.insee.rmes.modules.operations.legacy.model.documentations.MAS;
@@ -48,27 +48,27 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 @Component
-public class DocumentationsUtils {
+public class LegacyDocumentationRepository {
 
-    static final Logger logger = LoggerFactory.getLogger(DocumentationsUtils.class);
+    static final Logger logger = LoggerFactory.getLogger(LegacyDocumentationRepository.class);
 
     private final RepositoryGestion repoGestion;
     private final RepositoryPublication repositoryPublication;
     private final BauhausLanguagesProperties languages;
     private final DocumentationsProperties documentations;
-    private final DocumentationsRubricsUtils documentationsRubricsUtils;
+    private final DocumentationRubricsRepository documentationRubricsRepository;
     private final DocumentationPublication documentationPublication;
     private final OperationsParentRepository operationsParentRepository;
     private final DocumentationQueries documentationQueries;
 
     private final BauhausIriFactory iriFactory;
 
-    public DocumentationsUtils(
+    public LegacyDocumentationRepository(
             RepositoryGestion repoGestion,
             RepositoryPublication repositoryPublication,
             BauhausLanguagesProperties languages,
             DocumentationsProperties documentations,
-            DocumentationsRubricsUtils documentationsRubricsUtils,
+            DocumentationRubricsRepository documentationRubricsRepository,
             DocumentationPublication documentationPublication,
             OperationsParentRepository operationsParentRepository,
             DocumentationQueries documentationQueries,
@@ -78,7 +78,7 @@ public class DocumentationsUtils {
         this.repositoryPublication = repositoryPublication;
         this.languages = languages;
         this.documentations = documentations;
-        this.documentationsRubricsUtils = documentationsRubricsUtils;
+        this.documentationRubricsRepository = documentationRubricsRepository;
         this.documentationPublication = documentationPublication;
         this.operationsParentRepository = operationsParentRepository;
         this.documentationQueries = documentationQueries;
@@ -106,7 +106,7 @@ public class DocumentationsUtils {
         doc.put(Constants.ID, idSims);
 
         // Get all rubrics
-        documentationsRubricsUtils.getAllRubricsJson(idSims, doc);
+        documentationRubricsRepository.getAllRubricsJson(idSims, doc);
         return doc;
     }
 
@@ -156,7 +156,7 @@ public class DocumentationsUtils {
             JSONArray docRubrics = jsonSims.getJSONArray("rubrics");
 
             JSONUtils.stream(docRubrics)
-                    .map(rubric -> documentationsRubricsUtils.buildRubricFromJson(rubric, forXml))
+                    .map(rubric -> documentationRubricsRepository.buildRubricFromJson(rubric, forXml))
                     .forEach(rubrics::add);
             sims.setRubrics(rubrics);
         }
@@ -239,11 +239,11 @@ public class DocumentationsUtils {
             throw new RmesNotFoundException(ErrorCodes.SIMS_UNKNOWN_TARGET, "target not found for this Sims", id);
         }
 
-        PublicationUtils.rejectIfAlreadyPublished("MetadataReport", id, getDocumentationValidationStatus(id));
+        ResourcePublisher.rejectIfAlreadyPublished("MetadataReport", id, getDocumentationValidationStatus(id));
 
         /* Check if the target is already published - otherwise an unauthorizedException is thrown. */
         String status = operationsParentRepository.getValidationStatus(targetId);
-        if (PublicationUtils.isUnublished(status)) {
+        if (ResourcePublisher.isUnublished(status)) {
             throw new RmesBadRequestException(
                     ErrorCodes.OPERATION_VALIDATION_UNPUBLISHED_PARENT,
                     "This metadataReport cannot be published before its target is published. ",
@@ -387,7 +387,7 @@ public class DocumentationsUtils {
         RdfTriples.addDateTime(simsUri, DCTERMS.CREATED, sims.getCreated(), model, graph);
         RdfTriples.addDateTime(simsUri, DCTERMS.MODIFIED, sims.getUpdated(), model, graph);
 
-        documentationsRubricsUtils.addRubricsToModel(model, sims.getId(), graph, sims.getRubrics());
+        documentationRubricsRepository.addRubricsToModel(model, sims.getId(), graph, sims.getRubrics());
 
         repoGestion.replaceGraph(graph, model, null);
     }

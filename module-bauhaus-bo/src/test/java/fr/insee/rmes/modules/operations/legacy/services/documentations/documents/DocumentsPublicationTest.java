@@ -16,8 +16,8 @@ import fr.insee.rmes.modules.commons.configuration.StorageProperties;
 import fr.insee.rmes.modules.commons.domain.model.Document;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import java.util.List;
 import java.util.Optional;
@@ -48,7 +48,7 @@ class DocumentsPublicationTest {
     private static final Resource DOCUMENTS_GRAPH = VF.createIRI("http://rdf.insee.fr/graphes/qualite/documents");
 
     @Mock
-    private DocumentsUtils docUtils;
+    private DocumentsRepository documentsRepository;
 
     @Mock
     private fr.insee.rmes.modules.commons.domain.port.serverside.FilesOperations filesOperations;
@@ -60,7 +60,7 @@ class DocumentsPublicationTest {
     private RepositoryPublication repositoryPublication;
 
     @Spy
-    private PublicationUtils publicationUtils = new PublicationUtils(GESTION, PUBLICATION, null, null);
+    private ResourcePublisher resourcePublisher = new ResourcePublisher(GESTION, PUBLICATION, null, null);
 
     @Spy
     private StorageProperties storageProperties = new StorageProperties("/gestion", "/publication");
@@ -83,10 +83,10 @@ class DocumentsPublicationTest {
                 .put(new JSONObject().put("id", "1").put("url", "file:///gestion/doc1.pdf"))
                 .put(new JSONObject().put("id", "2").put("url", "file:///gestion/doc2.pdf"))
                 .put(new JSONObject().put("id", "3").put("url", "file:///gestion/doc3.pdf"));
-        when(docUtils.getListDocumentSims("sims1")).thenReturn(documents);
-        when(docUtils.existsInStorage("doc1.pdf")).thenReturn(false);
-        when(docUtils.existsInStorage("doc2.pdf")).thenReturn(true);
-        when(docUtils.existsInStorage("doc3.pdf")).thenReturn(false);
+        when(documentsRepository.getListDocumentSims("sims1")).thenReturn(documents);
+        when(documentsRepository.existsInStorage("doc1.pdf")).thenReturn(false);
+        when(documentsRepository.existsInStorage("doc2.pdf")).thenReturn(true);
+        when(documentsRepository.existsInStorage("doc3.pdf")).thenReturn(false);
 
         Set<String> missing = documentsPublication.findMissingDocuments("sims1");
 
@@ -99,9 +99,9 @@ class DocumentsPublicationTest {
         JSONArray documents = new JSONArray()
                 .put(new JSONObject().put("id", "1").put("url", "file:///gestion/doc1.pdf"))
                 .put(new JSONObject().put("id", "2").put("url", "file:///gestion/doc2.pdf"));
-        when(docUtils.getListDocumentSims("sims1")).thenReturn(documents);
-        when(docUtils.existsInStorage("doc1.pdf")).thenReturn(true);
-        when(docUtils.existsInStorage("doc2.pdf")).thenReturn(true);
+        when(documentsRepository.getListDocumentSims("sims1")).thenReturn(documents);
+        when(documentsRepository.existsInStorage("doc1.pdf")).thenReturn(true);
+        when(documentsRepository.existsInStorage("doc2.pdf")).thenReturn(true);
 
         assertThat(documentsPublication.findMissingDocuments("sims1")).isEmpty();
     }
@@ -112,11 +112,11 @@ class DocumentsPublicationTest {
      */
     @Test
     void shouldCopyTheFileAndRewriteTheUrlOfEachPublishedDocument() throws RmesException {
-        when(docUtils.getListDocumentSims("sims1"))
+        when(documentsRepository.getListDocumentSims("sims1"))
                 .thenReturn(
                         new JSONArray().put(new JSONObject().put("id", "1").put("url", "file:///gestion/doc1.pdf")));
-        when(docUtils.getIdFromJson(any(JSONObject.class))).thenReturn(1);
-        when(docUtils.getListLinksSims("sims1")).thenReturn(new JSONArray());
+        when(documentsRepository.getIdFromJson(any(JSONObject.class))).thenReturn(1);
+        when(documentsRepository.getListLinksSims("sims1")).thenReturn(new JSONArray());
         IRI document = iriFactory.document("1");
         when(repoGestion.getConnection()).thenReturn(null);
         when(repoGestion.getStatements(any(), eq(document), eq(DOCUMENTS_GRAPH)))
@@ -141,10 +141,10 @@ class DocumentsPublicationTest {
 
     @Test
     void shouldPublishTheLinksOfTheSimsUnderTheirPublicationUri() throws RmesException {
-        when(docUtils.getListDocumentSims("sims1")).thenReturn(new JSONArray());
-        when(docUtils.getListLinksSims("sims1"))
+        when(documentsRepository.getListDocumentSims("sims1")).thenReturn(new JSONArray());
+        when(documentsRepository.getListLinksSims("sims1"))
                 .thenReturn(new JSONArray().put(new JSONObject().put("id", "2").put("url", "http://lien")));
-        when(docUtils.getIdFromJson(any(JSONObject.class))).thenReturn(2);
+        when(documentsRepository.getIdFromJson(any(JSONObject.class))).thenReturn(2);
         IRI link = iriFactory.link("2");
         when(repoGestion.getConnection()).thenReturn(null);
         when(repoGestion.getStatements(any(), eq(link), eq(DOCUMENTS_GRAPH)))

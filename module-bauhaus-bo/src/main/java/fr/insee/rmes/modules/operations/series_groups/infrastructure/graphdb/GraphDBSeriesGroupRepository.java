@@ -9,8 +9,8 @@ import fr.insee.rmes.json.JSONUtils;
 import fr.insee.rmes.modules.commons.hexagonal.ServerSideAdaptor;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.series_groups.domain.model.PartialSeriesGroup;
 import fr.insee.rmes.modules.operations.series_groups.domain.model.SeriesGroup;
 import fr.insee.rmes.modules.operations.series_groups.domain.model.SeriesGroupMember;
@@ -42,7 +42,7 @@ public class GraphDBSeriesGroupRepository implements SeriesGroupRepository {
 
     private final RepositoryGestion repositoryGestion;
     private final SeriesGroupQueries queries;
-    private final PublicationUtils publicationUtils;
+    private final ResourcePublisher resourcePublisher;
     private final BauhausLanguagesProperties languages;
     private final BauhausIriFactory iriFactory;
     private final BauhausUriBuilder uriBuilder;
@@ -51,14 +51,14 @@ public class GraphDBSeriesGroupRepository implements SeriesGroupRepository {
     public GraphDBSeriesGroupRepository(
             RepositoryGestion repositoryGestion,
             SeriesGroupQueries queries,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             BauhausLanguagesProperties languages,
             BauhausIriFactory iriFactory,
             BauhausUriBuilder uriBuilder,
             ApplicationEventPublisher events) {
         this.repositoryGestion = repositoryGestion;
         this.queries = queries;
-        this.publicationUtils = publicationUtils;
+        this.resourcePublisher = resourcePublisher;
         this.languages = languages;
         this.iriFactory = iriFactory;
         this.uriBuilder = uriBuilder;
@@ -142,7 +142,7 @@ public class GraphDBSeriesGroupRepository implements SeriesGroupRepository {
     public void publish(String id) throws RmesException {
         IRI groupIri = groupIri(id);
         Resource graph = iriFactory.operationsGraph();
-        publicationUtils.publishResource(groupIri, Set.of(Constants.VALIDATION_STATE, Constants.CONTRIBUTOR), graph);
+        resourcePublisher.publishResource(groupIri, Set.of(Constants.VALIDATION_STATE, Constants.CONTRIBUTOR), graph);
         events.publishEvent(new ObjectPublished(groupIri, graph));
     }
 

@@ -14,8 +14,8 @@ import fr.insee.rmes.graphdb.RepositoryInitiator;
 import fr.insee.rmes.graphdb.RepositoryUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.services.documentations.DocumentationPublication;
 import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsPublication;
 import fr.insee.rmes.modules.operations.msd.DocumentationConfiguration;
@@ -64,7 +64,7 @@ class DocumentationPublicationTest extends WithGraphDBContainer {
                 getRdfGestionConnectionDetails().repositoryId(),
                 repositoryUtils);
 
-        PublicationUtils publicationUtils = new PublicationUtils(
+        ResourcePublisher resourcePublisher = new ResourcePublisher(
                 "http://bauhaus/", "http://publication/", repositoryGestion, repositoryPublication);
 
         // Create DocumentsPublication mock (we don't need to test document publication here)
@@ -76,7 +76,7 @@ class DocumentationPublicationTest extends WithGraphDBContainer {
         documentationPublication = new DocumentationPublication(
                 repositoryGestion,
                 repositoryPublication,
-                publicationUtils,
+                resourcePublisher,
                 documentsPublication,
                 documentationConfiguration,
                 new OrganisationsProperties("organisations"),

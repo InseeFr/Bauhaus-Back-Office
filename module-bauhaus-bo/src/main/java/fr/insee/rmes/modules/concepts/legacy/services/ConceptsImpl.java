@@ -6,9 +6,9 @@ import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.exceptions.RmesUnauthorizedException;
 import fr.insee.rmes.graphdb.QueryUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.concepts.collections.domain.port.serverside.CollectionRepository;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptForAdvancedSearch;
 import fr.insee.rmes.modules.concepts.legacy.model.*;
@@ -59,7 +59,7 @@ public class ConceptsImpl extends RdfService implements ConceptsService {
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             LegacyConceptsRepository legacyConceptsRepository,
             ConceptsExportBuilder conceptsExport,
             CollectionExportBuilder collectionExport,
@@ -68,7 +68,7 @@ public class ConceptsImpl extends RdfService implements ConceptsService {
             ConceptCollectionsQueries conceptCollectionsQueries,
             ConceptConceptsQueries conceptConceptsQueries,
             BauhausIriFactory iriFactory) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.legacyConceptsRepository = legacyConceptsRepository;
         this.conceptsExport = conceptsExport;
         this.collectionExport = collectionExport;

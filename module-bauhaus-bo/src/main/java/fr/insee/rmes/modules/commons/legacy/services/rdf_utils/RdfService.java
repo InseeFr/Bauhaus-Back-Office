@@ -12,17 +12,17 @@ public abstract class RdfService {
 
     protected final RepositoryPublication repositoryPublication;
 
-    protected final PublicationUtils publicationUtils;
+    protected final ResourcePublisher resourcePublisher;
 
     protected RdfService(
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils) {
+            ResourcePublisher resourcePublisher) {
         this.repoGestion = repoGestion;
         this.idGenerator = idGenerator;
         this.repositoryPublication = repositoryPublication;
-        this.publicationUtils = publicationUtils;
+        this.resourcePublisher = resourcePublisher;
     }
 
     /**
@@ -30,12 +30,12 @@ public abstract class RdfService {
      * relu est {@code null} hors de GraphDB, le graphe vient donc de l'appelant.
      */
     public void transformTripleToPublish(Model model, Statement st, Resource graph) {
-        Resource subject = publicationUtils.tranformBaseURIToPublish(st.getSubject());
+        Resource subject = resourcePublisher.tranformBaseURIToPublish(st.getSubject());
         IRI predicateIRI = RdfTriples.iriAsIs(
-                publicationUtils.tranformBaseURIToPublish(st.getPredicate()).stringValue());
+                resourcePublisher.tranformBaseURIToPublish(st.getPredicate()).stringValue());
         Value object = st.getObject();
         if (st.getObject() instanceof Resource resource) {
-            object = publicationUtils.tranformBaseURIToPublish(resource);
+            object = resourcePublisher.tranformBaseURIToPublish(resource);
         }
 
         model.add(subject, predicateIRI, object, graph);

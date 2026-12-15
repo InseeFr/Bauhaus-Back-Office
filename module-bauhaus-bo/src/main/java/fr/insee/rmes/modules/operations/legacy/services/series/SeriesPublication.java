@@ -7,9 +7,9 @@ import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
 import fr.insee.rmes.json.JSONUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationSeriesQueries;
 import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
@@ -48,7 +48,7 @@ public class SeriesPublication {
             Set.of(Constants.ISVALIDATED, Constants.VALIDATION_STATE, Constants.HAS_PART);
 
     private final OperationsParentRepository operationsParentRepository;
-    private final PublicationUtils publicationUtils;
+    private final ResourcePublisher resourcePublisher;
     private final RepositoryGestion repoGestion;
     private final RepositoryPublication repositoryPublication;
     private final OperationSeriesQueries operationSeriesQueries;
@@ -57,14 +57,14 @@ public class SeriesPublication {
 
     public SeriesPublication(
             OperationsParentRepository operationsParentRepository,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             RepositoryGestion repoGestion,
             RepositoryPublication repositoryPublication,
             OperationSeriesQueries operationSeriesQueries,
             BauhausIriFactory iriFactory) {
         this.iriFactory = iriFactory;
         this.operationsParentRepository = operationsParentRepository;
-        this.publicationUtils = publicationUtils;
+        this.resourcePublisher = resourcePublisher;
         this.repoGestion = repoGestion;
         this.repositoryPublication = repositoryPublication;
         this.operationSeriesQueries = operationSeriesQueries;
@@ -78,13 +78,13 @@ public class SeriesPublication {
     }
 
     public void publishSeries(String id, JSONObject series, Resource graph) throws RmesException {
-        PublicationUtils.rejectIfAlreadyPublished(
+        ResourcePublisher.rejectIfAlreadyPublished(
                 "Series", id, operationsParentRepository.getFamOpSerValidationStatus(id));
 
         String familyId = series.getJSONObject(Constants.FAMILY).getString(Constants.ID);
         String status = operationsParentRepository.getValidationStatus(familyId);
 
-        if (PublicationUtils.isUnublished(status)) {
+        if (ResourcePublisher.isUnublished(status)) {
             throw new RmesBadRequestException(
                     ErrorCodes.SERIES_VALIDATION_UNPUBLISHED_FAMILY,
                     "This Series cannot be published before its family is published",
@@ -106,7 +106,7 @@ public class SeriesPublication {
             readAllTriplets(
                     statements, model, hasPartStatements, replacesStatements, isReplacedByStatements, resource, graph);
         }
-        Resource seriesToPublishResource = publicationUtils.tranformBaseURIToPublish(resource);
+        Resource seriesToPublishResource = resourcePublisher.tranformBaseURIToPublish(resource);
         repositoryPublication.publishResource(seriesToPublishResource, model, "serie", graph);
     }
 
@@ -127,7 +127,7 @@ public class SeriesPublication {
                 transformSubjectAndObject(model, st, graph);
             } else if (PREDICATES_TO_IGNORE.stream().noneMatch(predicate::endsWith)) {
                 model.add(
-                        publicationUtils.tranformBaseURIToPublish(st.getSubject()),
+                        resourcePublisher.tranformBaseURIToPublish(st.getSubject()),
                         st.getPredicate(),
                         st.getObject(),
                         graph);
@@ -150,9 +150,9 @@ public class SeriesPublication {
         JSONUtils.stream(operations)
                 .map(operation -> operation.getString("operation"))
                 .forEach(iri -> model.add(
-                        publicationUtils.tranformBaseURIToPublish(resource),
+                        resourcePublisher.tranformBaseURIToPublish(resource),
                         DCTERMS.HAS_PART,
-                        publicationUtils.tranformBaseURIToPublish(RdfTriples.iriAsIs(iri)),
+                        resourcePublisher.tranformBaseURIToPublish(RdfTriples.iriAsIs(iri)),
                         graph));
     }
 
@@ -165,9 +165,9 @@ public class SeriesPublication {
 
     public void transformSubjectAndObject(Model model, Statement statement, Resource graph) {
         model.add(
-                publicationUtils.tranformBaseURIToPublish(statement.getSubject()),
+                resourcePublisher.tranformBaseURIToPublish(statement.getSubject()),
                 statement.getPredicate(),
-                publicationUtils.tranformBaseURIToPublish((Resource) statement.getObject()),
+                resourcePublisher.tranformBaseURIToPublish((Resource) statement.getObject()),
                 graph);
     }
 }

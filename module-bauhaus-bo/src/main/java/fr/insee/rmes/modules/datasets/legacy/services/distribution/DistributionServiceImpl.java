@@ -8,10 +8,10 @@ import fr.insee.rmes.exceptions.ErrorCodes;
 import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
 import fr.insee.rmes.graphdb.ontologies.INSEE;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.datasets.distributions.model.Distribution;
 import fr.insee.rmes.modules.datasets.distributions.model.DistributionsForSearch;
 import fr.insee.rmes.modules.datasets.distributions.model.PartialDistribution;
@@ -63,7 +63,7 @@ public class DistributionServiceImpl extends RdfService implements DistributionS
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
             BauhausLanguagesProperties languages,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             @Value("${fr.insee.rmes.bauhaus.datasets.graph}") String datasetsGraphSuffix,
             @Value("${fr.insee.rmes.bauhaus.datasets.baseURI}") String datasetsBaseUriSuffix,
             @Value("${fr.insee.rmes.bauhaus.baseGraph}") String baseGraph,
@@ -72,7 +72,7 @@ public class DistributionServiceImpl extends RdfService implements DistributionS
             @Value("${fr.insee.rmes.bauhaus.adms.graph}") String admsGraphSuffix,
             DatasetDistributionQueries datasetDistributionQueries,
             ApplicationEventPublisher events) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.languages = languages;
         this.datasetsGraphSuffix = datasetsGraphSuffix;
         this.datasetsBaseUriSuffix = datasetsBaseUriSuffix;
@@ -176,13 +176,13 @@ public class DistributionServiceImpl extends RdfService implements DistributionS
 
     @Override
     public String publishDistribution(String id) throws RmesException {
-        PublicationUtils.rejectIfAlreadyPublished(
+        ResourcePublisher.rejectIfAlreadyPublished(
                 "Distribution", id, getDistributionByID(id).getValidationState());
 
         IRI iri = getDistributionIri(id);
 
         Resource graph = RdfTriples.iriAsIs(getDistributionGraph());
-        publicationUtils.publishResource(iri, Set.of(), graph);
+        resourcePublisher.publishResource(iri, Set.of(), graph);
         events.publishEvent(new ObjectPublished(iri, graph));
 
         return id;

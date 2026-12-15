@@ -11,10 +11,10 @@ import fr.insee.rmes.modules.commons.configuration.StorageProperties;
 import fr.insee.rmes.modules.commons.domain.model.Document;
 import fr.insee.rmes.modules.commons.domain.port.serverside.FilesOperations;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.PublicationUtils;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfService;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.legacy.queries.OperationDocumentsQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.utils.IdGenerator;
@@ -38,7 +38,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class DocumentsPublication extends RdfService {
 
-    private final DocumentsUtils docUtils;
+    private final DocumentsRepository documentsRepository;
 
     private final FilesOperations filesOperations;
 
@@ -55,16 +55,16 @@ public class DocumentsPublication extends RdfService {
             RepositoryGestion repoGestion,
             IdGenerator idGenerator,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
-            DocumentsUtils docUtils,
+            ResourcePublisher resourcePublisher,
+            DocumentsRepository documentsRepository,
             FilesOperations filesOperations,
             StorageProperties storageProperties,
             DocumentsStorageProperties documentsStorage,
             OperationDocumentsQueries operationDocumentsQueries,
             BauhausIriFactory iriFactory) {
-        super(repoGestion, idGenerator, repositoryPublication, publicationUtils);
+        super(repoGestion, idGenerator, repositoryPublication, resourcePublisher);
         this.iriFactory = iriFactory;
-        this.docUtils = docUtils;
+        this.documentsRepository = documentsRepository;
         this.filesOperations = filesOperations;
         this.storageProperties = storageProperties;
         this.documentsStorage = documentsStorage;
@@ -82,13 +82,13 @@ public class DocumentsPublication extends RdfService {
      * @return the ids of the missing documents (empty if every document exists)
      */
     public Set<String> findMissingDocuments(String idSims) throws RmesException {
-        JSONArray listDoc = docUtils.getListDocumentSims(idSims);
+        JSONArray listDoc = documentsRepository.getListDocumentSims(idSims);
         Set<String> missingDocuments = new HashSet<>();
         for (Object doc : listDoc) {
             JSONObject document = (JSONObject) doc;
-            String filename =
-                    DocumentsUtils.getDocumentNameFromUrl(DocumentsUtils.getDocumentUrlFromDocument(document));
-            if (!docUtils.existsInStorage(filename)) {
+            String filename = DocumentsRepository.getDocumentNameFromUrl(
+                    DocumentsRepository.getDocumentUrlFromDocument(document));
+            if (!documentsRepository.existsInStorage(filename)) {
                 missingDocuments.add(document.getString(Constants.ID));
             }
         }
@@ -103,16 +103,17 @@ public class DocumentsPublication extends RdfService {
     public void publishAllDocumentsInSims(String idSims, Resource graph) throws RmesException {
 
         // Get all documents
-        JSONArray listDoc = docUtils.getListDocumentSims(idSims);
+        JSONArray listDoc = documentsRepository.getListDocumentSims(idSims);
 
         Map<Integer, String> mapIdUrls = new HashMap<>();
         listDoc.forEach(doc -> mapIdUrls.put(
-                docUtils.getIdFromJson((JSONObject) doc), DocumentsUtils.getDocumentUrlFromDocument((JSONObject) doc)));
+                documentsRepository.getIdFromJson((JSONObject) doc),
+                DocumentsRepository.getDocumentUrlFromDocument((JSONObject) doc)));
 
         for (Map.Entry<Integer, String> doc : mapIdUrls.entrySet()) {
             String docId = doc.getKey().toString();
             String originalPath = doc.getValue();
-            String filename = DocumentsUtils.getDocumentNameFromUrl(originalPath);
+            String filename = DocumentsRepository.getDocumentNameFromUrl(originalPath);
             // Publish the physical files
 
             filesOperations.copy(
@@ -126,9 +127,9 @@ public class DocumentsPublication extends RdfService {
         }
 
         // Get all links
-        JSONArray listLinks = docUtils.getListLinksSims(idSims);
+        JSONArray listLinks = documentsRepository.getListLinksSims(idSims);
         for (Object link : listLinks) {
-            String id = docUtils.getIdFromJson((JSONObject) link).toString();
+            String id = documentsRepository.getIdFromJson((JSONObject) link).toString();
             Resource linkResource = iriFactory.objectIriPublication(ObjectType.LINK, id);
             repositoryPublication.publishResource(
                     linkResource, getLinkModelToPublish(id, graph), ObjectType.LINK.labelType(), graph);
@@ -150,8 +151,8 @@ public class DocumentsPublication extends RdfService {
             while (documentStatements.hasNext()) {
                 Statement st = documentStatements.next();
                 if (st.getPredicate().toString().endsWith(Constants.URL)) {
-                    Resource subject = publicationUtils.tranformBaseURIToPublish(st.getSubject());
-                    IRI predicate = RdfTriples.iriAsIs(publicationUtils
+                    Resource subject = resourcePublisher.tranformBaseURIToPublish(st.getSubject());
+                    IRI predicate = RdfTriples.iriAsIs(resourcePublisher
                             .tranformBaseURIToPublish(st.getPredicate())
                             .stringValue());
                     String newUrl = documentsStorage.baseUrl() + "/" + filename;
@@ -159,7 +160,7 @@ public class DocumentsPublication extends RdfService {
                     Value object = RdfTriples.iri(newUrl);
                     model.add(subject, predicate, object, graph);
                 } else {
-                    Resource subject = publicationUtils.tranformBaseURIToPublish(st.getSubject());
+                    Resource subject = resourcePublisher.tranformBaseURIToPublish(st.getSubject());
                     renameAndAddTripleToModel(model, st, subject, graph);
                 }
             }
@@ -196,11 +197,11 @@ public class DocumentsPublication extends RdfService {
 
     private void transformTuplesToPublish(
             String filename, Model model, Resource document, JSONArray tuples, Resource graph) {
-        Resource newSubject = publicationUtils.tranformBaseURIToPublish(document);
+        Resource newSubject = resourcePublisher.tranformBaseURIToPublish(document);
 
         JSONUtils.stream(tuples).forEach(tuple -> {
             String predicatString = tuple.getString("predicat");
-            IRI predicate = (SimpleIRI) publicationUtils.tranformBaseURIToPublish(RdfTriples.iri(predicatString));
+            IRI predicate = (SimpleIRI) resourcePublisher.tranformBaseURIToPublish(RdfTriples.iri(predicatString));
             Value object;
             if (predicatString.endsWith(Constants.URL)) {
                 String newUrl = documentsStorage.baseUrl() + "/" + filename;
@@ -210,7 +211,7 @@ public class DocumentsPublication extends RdfService {
                 String objectString = tuple.getString("obj");
                 try {
                     object = RdfTriples.iri(objectString);
-                    object = publicationUtils.tranformBaseURIToPublish((Resource) object);
+                    object = resourcePublisher.tranformBaseURIToPublish((Resource) object);
 
                 } catch (IllegalArgumentException _) {
                     object = RdfTriples.string(objectString);
@@ -234,7 +235,7 @@ public class DocumentsPublication extends RdfService {
             }
             while (linkStatements.hasNext()) {
                 Statement st = linkStatements.next();
-                Resource subject = publicationUtils.tranformBaseURIToPublish(st.getSubject());
+                Resource subject = resourcePublisher.tranformBaseURIToPublish(st.getSubject());
                 renameAndAddTripleToModel(model, st, subject, graph);
             }
         } catch (RepositoryException e) {
@@ -250,10 +251,10 @@ public class DocumentsPublication extends RdfService {
 
     private void renameAndAddTripleToModel(Model model, Statement st, Resource subject, Resource graph) {
         IRI predicate = RdfTriples.iriAsIs(
-                publicationUtils.tranformBaseURIToPublish(st.getPredicate()).stringValue());
+                resourcePublisher.tranformBaseURIToPublish(st.getPredicate()).stringValue());
         Value object = st.getObject();
         if (st.getObject() instanceof Resource resource) {
-            object = publicationUtils.tranformBaseURIToPublish(resource);
+            object = resourcePublisher.tranformBaseURIToPublish(resource);
         }
         model.add(subject, predicate, object, graph);
     }

@@ -6,7 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mockStatic;
 
 import fr.insee.rmes.domain.exceptions.RmesException;
-import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsUtils;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsRepository;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -19,22 +19,22 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-class ExportUtilsTest {
+class ExportResponseBuilderTest {
 
     @MockitoBean
-    DocumentsUtils documentsUtils;
+    DocumentsRepository documentsRepository;
 
-    ExportUtils exportUtils = new ExportUtils(32, documentsUtils);
+    ExportResponseBuilder exportResponseBuilder = new ExportResponseBuilder(32, documentsRepository);
 
     @Test
     void shouldReturnResultsWhenValidationStatus() {
         List<String> actual = new ArrayList<>();
-        actual.add(ExportUtils.toValidationStatus("Validated", true));
-        actual.add(ExportUtils.toValidationStatus("Validated", false));
-        actual.add(ExportUtils.toValidationStatus("Modified", true));
-        actual.add(ExportUtils.toValidationStatus("Modified", false));
-        actual.add(ExportUtils.toValidationStatus("Unpublished", true));
-        actual.add(ExportUtils.toValidationStatus("Unpublished", false));
+        actual.add(ExportResponseBuilder.toValidationStatus("Validated", true));
+        actual.add(ExportResponseBuilder.toValidationStatus("Validated", false));
+        actual.add(ExportResponseBuilder.toValidationStatus("Modified", true));
+        actual.add(ExportResponseBuilder.toValidationStatus("Modified", false));
+        actual.add(ExportResponseBuilder.toValidationStatus("Unpublished", true));
+        actual.add(ExportResponseBuilder.toValidationStatus("Unpublished", false));
         assertEquals(
                 "[Publiée, Publié, Provisoire déjà publiée, Provisoire déjà publié, Provisoire, Provisoire]",
                 actual.toString());
@@ -49,8 +49,10 @@ class ExportUtilsTest {
         xmlContent.put(null, "漢字");
         xmlContent.put("--", "****");
         xmlContent.put("", "");
-        boolean actual =
-                exportUtils.exportFilesAsResponse(xmlContent).toString().startsWith("<200 OK OK,URL [");
+        boolean actual = exportResponseBuilder
+                .exportFilesAsResponse(xmlContent)
+                .toString()
+                .startsWith("<200 OK OK,URL [");
         assertTrue(actual);
     }
 
@@ -58,8 +60,8 @@ class ExportUtilsTest {
     void shouldThrowNullPointerExceptionWhenExportFilesAsResponse() {
         Map<String, String> xmlContent = new HashMap<>();
         xmlContent.put("exampleOfValue", null);
-        NullPointerException exception = assertThrows(
-                NullPointerException.class, (ThrowingRunnable) () -> exportUtils.exportFilesAsResponse(xmlContent));
+        NullPointerException exception = assertThrows(NullPointerException.class, (ThrowingRunnable)
+                () -> exportResponseBuilder.exportFilesAsResponse(xmlContent));
         assertEquals(
                 "Cannot invoke \"String.getBytes(java.nio.charset.Charset)\" because \"xmlData\" is null",
                 exception.getMessage());
@@ -71,7 +73,7 @@ class ExportUtilsTest {
         xmlContent.put("red", "strawberry");
         xmlContent.put("a".repeat(300), "too long a name for the file system");
         RmesException exception = assertThrows(
-                RmesException.class, (ThrowingRunnable) () -> exportUtils.exportFilesAsResponse(xmlContent));
+                RmesException.class, (ThrowingRunnable) () -> exportResponseBuilder.exportFilesAsResponse(xmlContent));
         assertTrue(exception.getDetails().contains("FileSystemException"));
     }
 
@@ -81,8 +83,8 @@ class ExportUtilsTest {
         xmlContent.put("red", "strawberry");
         try (MockedStatic<File> file = mockStatic(File.class)) {
             file.when(() -> File.createTempFile(any(), any())).thenThrow(new IOException("No space left on device"));
-            RmesException exception =
-                    assertThrows(RmesException.class, (ThrowingRunnable) () -> exportUtils.exportAsInputStream(
+            RmesException exception = assertThrows(
+                    RmesException.class, (ThrowingRunnable) () -> exportResponseBuilder.exportAsInputStream(
                             "fileName",
                             xmlContent,
                             "/xslTransformerFiles/sims2fodt.xsl",
@@ -99,7 +101,7 @@ class ExportUtilsTest {
         Map<String, String> xmlContent = new HashMap<>();
         xmlContent.put("red", "strawberry");
         RmesException exception =
-                assertThrows(RmesException.class, (ThrowingRunnable) () -> exportUtils.exportAsInputStream(
+                assertThrows(RmesException.class, (ThrowingRunnable) () -> exportResponseBuilder.exportAsInputStream(
                         "fileName", xmlContent, "xslFile", "xmlPattern", "zip", "objectType", "extension"));
         assertTrue(exception.getDetails().contains("TransformerConfigurationException"));
     }
@@ -138,8 +140,8 @@ class ExportUtilsTest {
         String objectType = "documentation";
         String extension = ".odt";
 
-        InputStream result =
-                exportUtils.exportAsInputStream(fileName, xmlContent, xslFile, xmlPattern, zip, objectType, extension);
+        InputStream result = exportResponseBuilder.exportAsInputStream(
+                fileName, xmlContent, xslFile, xmlPattern, zip, objectType, extension);
 
         assertNotNull(result);
         assertTrue(result.available() > 0);
