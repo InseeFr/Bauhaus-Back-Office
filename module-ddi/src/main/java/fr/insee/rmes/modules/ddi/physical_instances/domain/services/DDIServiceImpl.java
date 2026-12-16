@@ -492,6 +492,7 @@ public class DDIServiceImpl implements DDIService {
     @Override
     public void updateFullPhysicalInstance(String agencyId, String id, Ddi4Response ddi4Response) {
         validateSentinelValues(ddi4Response);
+        UniquenessValidator.validate(ddi4Response);
         // Lecture préalable de l'état stocké : les items non modifiés gardent leur date stockée, les
         // items modifiés ou nouveaux passent à « maintenant », avec propagation enfant → parent.
         // Seuls les items du payload sont relus (listes de codes et catégories comprises, sans quoi

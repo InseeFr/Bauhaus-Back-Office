@@ -19,6 +19,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.DdiItemNotFoundException;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.DuplicateDdiValueException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.InvalidRolloverException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.InvalidSentinelValuesException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.BasedOnObject;
@@ -884,6 +885,45 @@ class DDIServiceImplTest {
         assertTrue(exception.getMessage().contains("mmvr-1"));
         assertEquals(InvalidSentinelValuesException.Code.DDI_SENTINEL_REPRESENTATION_LABEL_REQUIRED, exception.code());
         assertEquals("mmvr-1", exception.params().get("id"));
+        verify(ddiRepository, never()).updateFullPhysicalInstance(anyString(), anyString(), any());
+    }
+
+    @Test
+    void shouldRejectFullUpdateWhenTwoVariablesShareTheSameName() {
+        Ddi4Variable first = new Ddi4Variable(
+                Ddi4Variable.TYPE_NAME,
+                null,
+                "urn:ddi:fr.insee:v1:1",
+                "fr.insee",
+                "v1",
+                "1",
+                null,
+                LangStrings.of("fr-FR", "AGE"),
+                LangStrings.of("fr-FR", "Âge"),
+                null,
+                null,
+                null);
+        Ddi4Variable second = new Ddi4Variable(
+                Ddi4Variable.TYPE_NAME,
+                null,
+                "urn:ddi:fr.insee:v2:1",
+                "fr.insee",
+                "v2",
+                "1",
+                null,
+                LangStrings.of("fr-FR", "AGE"),
+                LangStrings.of("fr-FR", "Âge révolu"),
+                null,
+                null,
+                null);
+        Ddi4Response incoming =
+                new Ddi4Response(Ddi4Response.SCHEMA_ID, null, null, null, List.of(first, second), null, null, null);
+
+        DuplicateDdiValueException exception = assertThrows(
+                DuplicateDdiValueException.class,
+                () -> ddiService.updateFullPhysicalInstance("fr.insee", "pi-1", incoming));
+
+        assertEquals(DuplicateDdiValueException.Code.DDI_DUPLICATE_VARIABLE_NAME, exception.code());
         verify(ddiRepository, never()).updateFullPhysicalInstance(anyString(), anyString(), any());
     }
 

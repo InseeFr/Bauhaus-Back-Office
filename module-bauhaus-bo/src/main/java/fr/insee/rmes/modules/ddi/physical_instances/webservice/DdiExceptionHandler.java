@@ -2,6 +2,7 @@ package fr.insee.rmes.modules.ddi.physical_instances.webservice;
 
 import fr.insee.rmes.modules.commons.webservice.ApiError;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.DdiItemNotFoundException;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.DuplicateDdiValueException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.InvalidReuseVariablesException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.InvalidRolloverException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.InvalidSentinelValuesException;
@@ -45,6 +46,13 @@ public class DdiExceptionHandler {
     /** Valeurs sentinelles (#1566) : labels obligatoires manquants dans le payload de save. */
     @ExceptionHandler(InvalidSentinelValuesException.class)
     public ResponseEntity<ApiError> handleInvalidSentinelValues(InvalidSentinelValuesException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new ApiError(ex.getMessage(), ex.code().name(), ex.params()));
+    }
+
+    @ExceptionHandler(DuplicateDdiValueException.class)
+    public ResponseEntity<ApiError> handleDuplicateValue(DuplicateDdiValueException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(new ApiError(ex.getMessage(), ex.code().name(), ex.params()));
