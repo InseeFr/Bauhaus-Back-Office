@@ -7,7 +7,6 @@ import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder
 import fr.insee.rmes.modules.commons.security.PublicEndpoint;
 import fr.insee.rmes.modules.commons.webservice.ApiError;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.InvalidDdi4JsonException;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi3Response;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Response;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4StudyUnitResponse;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.MutualizedCodeListCodes;
@@ -354,18 +353,18 @@ public class DdiResources {
 
     @PostMapping("/convert/ddi4-to-ddi3")
     @HasAccess(module = RBAC.Module.DDI_PHYSICALINSTANCE, privilege = RBAC.Privilege.READ)
-    public ResponseEntity<String> convertDdi4ToDdi3(@RequestBody Ddi4Response ddi4) {
+    public ResponseEntity<String> convertDdi4ToDdi3(@Valid @ContainsItems @RequestBody Ddi4Response ddi4) {
         String ddi3Xml = ddi4toDdi3ConverterService.convertDdi4ToDdi3Xml(ddi4);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_XML).body(ddi3Xml);
     }
 
     @PostMapping("/convert/ddi3-to-ddi4")
     @HasAccess(module = RBAC.Module.DDI_PHYSICALINSTANCE, privilege = RBAC.Privilege.READ)
-    public ResponseEntity<Ddi4Response> convertDdi3ToDdi4(@RequestBody Ddi3Response ddi3) {
+    public ResponseEntity<Ddi4Response> convertDdi3ToDdi4(@Valid @RequestBody Ddi3ConversionRequest ddi3) {
         String schemaUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/ddi/schema")
                 .toUriString();
-        Ddi4Response ddi4 = ddi3toDdi4ConverterService.convertDdi3ToDdi4(ddi3, schemaUrl);
+        Ddi4Response ddi4 = ddi3toDdi4ConverterService.convertDdi3ToDdi4(ddi3.toDomain(), schemaUrl);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(ddi4);
     }
 

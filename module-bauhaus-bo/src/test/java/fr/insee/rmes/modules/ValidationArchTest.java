@@ -13,6 +13,7 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.library.freeze.FreezingArchRule;
+import fr.insee.rmes.modules.ddi.physical_instances.webservice.DdiResources;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -60,6 +61,9 @@ public class ValidationArchTest {
         return new ArchCondition<>("declare @Valid on every @RequestBody parameter") {
             @Override
             public void check(JavaMethod method, ConditionEvents events) {
+                if (isValidatedAgainstTheDdi4Schema(method)) {
+                    return;
+                }
                 for (JavaParameter parameter : method.getParameters()) {
                     if (parameter.isAnnotatedWith(RequestBody.class) && !parameter.isAnnotatedWith(Valid.class)) {
                         events.add(SimpleConditionEvent.violated(
@@ -74,6 +78,11 @@ public class ValidationArchTest {
                 }
             }
         };
+    }
+
+    private static boolean isValidatedAgainstTheDdi4Schema(JavaMethod method) {
+        return method.getOwner().isEquivalentTo(DdiResources.class)
+                && method.getName().equals("validateDdi4");
     }
 
     private static boolean isJsonPart(JavaParameter parameter) {

@@ -535,7 +535,7 @@ class DdiResourcesTest {
                 .thenReturn(expectedDdi4Response);
 
         // When
-        ResponseEntity<Ddi4Response> result = ddiResources.convertDdi3ToDdi4(ddi3Request);
+        ResponseEntity<Ddi4Response> result = ddiResources.convertDdi3ToDdi4(asConversionRequest(ddi3Request));
 
         // Then
         Ddi4Response responseBody = assertOkDdi4Json(result);
@@ -577,7 +577,7 @@ class DdiResourcesTest {
                 .thenReturn(emptyDdi4);
 
         // When
-        ResponseEntity<Ddi4Response> result = ddiResources.convertDdi3ToDdi4(emptyDdi3);
+        ResponseEntity<Ddi4Response> result = ddiResources.convertDdi3ToDdi4(asConversionRequest(emptyDdi3));
 
         // Then
         assertNotNull(result);
@@ -946,6 +946,25 @@ class DdiResourcesTest {
                 List.of(),
                 List.of(),
                 null);
+    }
+
+    private static Ddi3ConversionRequest asConversionRequest(Ddi3Response ddi3) {
+        return new Ddi3ConversionRequest(
+                ddi3.options(),
+                ddi3.items().stream()
+                        .map(item -> new Ddi3ConversionRequest.Item(
+                                item.itemType(),
+                                item.agencyId(),
+                                item.version(),
+                                item.identifier(),
+                                item.item(),
+                                item.versionDate(),
+                                item.versionResponsibility(),
+                                item.isPublished(),
+                                item.isDeprecated(),
+                                item.isProvisional(),
+                                item.itemFormat()))
+                        .toList());
     }
 
     private Ddi3Response createMockDdi3Response() {
