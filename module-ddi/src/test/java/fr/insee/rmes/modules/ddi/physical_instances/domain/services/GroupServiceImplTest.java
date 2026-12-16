@@ -2,6 +2,7 @@ package fr.insee.rmes.modules.ddi.physical_instances.domain.services;
 
 import static fr.insee.rmes.modules.ddi.physical_instances.domain.services.PartialGroupFixtures.groupsInUnsortedOrder;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -14,6 +15,7 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Reference;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.serverside.GroupRepository;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -72,6 +74,15 @@ class GroupServiceImplTest {
         List<PartialGroup> result = groupService.getAll();
 
         assertThat(result).extracting(PartialGroup::label).containsExactly("Charlie", "Bravo", "alpha");
+    }
+
+    @Test
+    void findMirroring_shouldDelegateToRepository() {
+        List<String> iris = List.of("http://bauhaus/operations/serie/s1001");
+        Ddi4Group mirroring = mock(Ddi4Group.class);
+        when(groupRepository.findMirroring(iris)).thenReturn(Optional.of(mirroring));
+
+        assertThat(groupService.findMirroring(iris)).contains(mirroring);
     }
 
     @Test

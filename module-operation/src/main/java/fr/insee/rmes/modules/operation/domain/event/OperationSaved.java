@@ -10,4 +10,4 @@ package fr.insee.rmes.modules.operation.domain.event;
  * @param altLabel le libellé court ({@code skos:altLabel}), éventuellement vide
  */
 public record OperationSaved(
-        String iri, String id, String seriesIri, BilingualLabel prefLabel, BilingualLabel altLabel) {}
+        String iri, String id, String seriesIri, String seriesId, BilingualLabel prefLabel, BilingualLabel altLabel) {}

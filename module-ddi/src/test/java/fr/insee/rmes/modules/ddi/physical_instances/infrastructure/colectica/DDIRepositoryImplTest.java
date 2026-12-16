@@ -851,6 +851,96 @@ class DDIRepositoryImplTest {
     }
 
     @Test
+    void shouldNotReferenceThePhysicalInstanceTwiceWhenTheStudyUnitAlreadyReferencesIt() {
+        String instanceId = "pi-already-attached";
+        String agencyId = "fr.insee";
+        String studyUnitId = "su-target";
+        String studyUnitType = "30ea0200-7121-4f01-8d21-a931a182b86d";
+        stubPatchablePhysicalInstance(agencyId, instanceId);
+
+        String studyUnitXml = "<Fragment xmlns:r=\"ddi:reusable:3_3\" xmlns=\"ddi:instance:3_3\">"
+                + "<StudyUnit xmlns=\"ddi:studyunit:3_3\" isUniversallyUnique=\"true\">"
+                + "<r:PhysicalInstanceReference><r:Agency>" + agencyId + "</r:Agency><r:ID>" + instanceId
+                + "</r:ID><r:Version>1</r:Version><r:TypeOfObject>PhysicalInstance</r:TypeOfObject>"
+                + "</r:PhysicalInstanceReference>"
+                + "</StudyUnit></Fragment>";
+        when(colecticaClient.getItem(anyString(), anyString(), any()))
+                .thenReturn(new ColecticaItemResponse(
+                        studyUnitType,
+                        agencyId,
+                        2,
+                        studyUnitId,
+                        studyUnitXml,
+                        "2025-01-01T00:00:00",
+                        null,
+                        false,
+                        false,
+                        false,
+                        null));
+        when(instanceConfiguration.itemTypes())
+                .thenReturn(ColecticaTestItemTypes.configuredWith(Map.of("StudyUnit", studyUnitType)));
+        when(colecticaClient.createOrUpdateItems(any())).thenReturn("{}");
+
+        ddiRepository.updatePhysicalInstance(
+                agencyId,
+                instanceId,
+                new UpdatePhysicalInstanceRequest("PI", "DR", "LR", studyUnitId, agencyId, "group-1", agencyId));
+
+        ArgumentCaptor<ColecticaCreateItemRequest> bodyCaptor =
+                ArgumentCaptor.forClass(ColecticaCreateItemRequest.class);
+        verify(colecticaClient).createOrUpdateItems(bodyCaptor.capture());
+        List<Long> referencesPerSentStudyUnit = bodyCaptor.getValue().items().stream()
+                .filter(item -> studyUnitType.equals(item.itemType()))
+                .map(item -> Pattern.compile("<r:ID>" + instanceId + "</r:ID>")
+                        .matcher(item.item())
+                        .results()
+                        .count())
+                .toList();
+        assertThat(referencesPerSentStudyUnit).allMatch(count -> count <= 1);
+    }
+
+    private void stubPatchablePhysicalInstance(String agencyId, String instanceId) {
+        stubPhysicalInstanceSet(new ColecticaSetItem[] {
+            new ColecticaSetItem(instanceId, 1, agencyId), new ColecticaSetItem("dr-123", 1, agencyId)
+        });
+        Ddi4PhysicalInstance physicalInstance = new Ddi4PhysicalInstance(
+                Ddi4PhysicalInstance.TYPE_NAME,
+                CogsDate.ofDateTime("2025-01-01T00:00:00"),
+                "urn:ddi:fr.insee:" + instanceId + ":1",
+                agencyId,
+                instanceId,
+                "1",
+                null,
+                new Citation(LangStrings.of("fr-FR", "Old Label")),
+                List.of(Reference.of(agencyId, "dr-123", "1", "DataRelationship")));
+        when(ddi3ToDdi4Converter.convertDdi3ToDdi4(any(Ddi3Response.class), eq("ddi:4.0")))
+                .thenReturn(new Ddi4Response(
+                        "ddi:4.0",
+                        List.of(Reference.of(agencyId, instanceId, "1", "PhysicalInstance")),
+                        List.of(physicalInstance),
+                        List.of(),
+                        List.of(),
+                        List.of(),
+                        List.of(),
+                        null));
+        when(ddi4ToDdi3Converter.convertDdi4ToDdi3(any()))
+                .thenReturn(new Ddi3Response(
+                        null,
+                        List.of(new Ddi3Response.Ddi3Item(
+                                "a51e85bb-6259-4488-8df2-f08cb43485f8",
+                                agencyId,
+                                "1",
+                                instanceId,
+                                "<PhysicalInstance>PI</PhysicalInstance>",
+                                "2025-01-01T00:00:00",
+                                null,
+                                false,
+                                false,
+                                false,
+                                "DDI"))));
+    }
+
+    @Test
     void getPhysicalInstanceCodeLists_keepsOnlyCodeListAndCategoryItems() {
         // L'endpoint /codeslists doit fonctionner sans repasser par getPhysicalInstance
         // (qui n'inclut plus les CodeList). On filtre côté repo pour ne convertir que
@@ -2468,6 +2558,100 @@ class DDIRepositoryImplTest {
         });
 
         assertThat(ddiRepository.refreshStudyUnitsByOperationCache()).isEqualTo(1);
+    }
+
+    @Test
+    void findStudyUnitMirroring_readsTheLatestStudyUnitFoundByUserIdInColectica() {
+        String managementIri = "http://bauhaus/operations/operation/op1";
+        List<String> iris = List.of("http://id.insee.fr/operations/operation/op1", managementIri);
+        String xml = studyUnitFragment(managementIri, "");
+        when(colecticaClient.queryByUserIds(List.of(STUDY_UNIT_ITEM_TYPE), iris))
+                .thenReturn(studyUnitQueryResponse("int.legacy", "su-legacy"));
+        when(colecticaClient.getItem("int.legacy", "su-legacy", "1"))
+                .thenReturn(studyUnitItemResponse("int.legacy", "su-legacy", xml));
+        Ddi4StudyUnit legacy = new Ddi4StudyUnit(
+                Ddi4StudyUnit.TYPE_NAME, null, null, "int.legacy", "su-legacy", "1", null, managementIri, null);
+        when(ddi3ToDdi4Converter.toStudyUnit(xml)).thenReturn(legacy);
+
+        Optional<Ddi4StudyUnit> found = ddiRepository.findStudyUnitMirroring(iris);
+
+        assertThat(found).contains(legacy);
+        verify(colecticaClient, never()).getDescriptions(anyList());
+    }
+
+    @Test
+    void findStudyUnitMirroring_isEmptyWhenColecticaFindsNoStudyUnitWithTheIris() {
+        when(colecticaClient.queryByUserIds(anyList(), anyList()))
+                .thenReturn(new ColecticaResponse(List.of(), 0, 0, null, null, null));
+
+        assertThat(ddiRepository.findStudyUnitMirroring(List.of("http://id.insee.fr/op1")))
+                .isEmpty();
+        verify(colecticaClient, never()).getItem(anyString(), anyString(), anyString());
+    }
+
+    private static final String LEGACY_GROUP_XML = """
+            <Fragment xmlns="ddi:instance:3_3" xmlns:r="ddi:reusable:3_3" xmlns:g="ddi:group:3_3">
+              <g:Group>
+                <r:Agency>int.legacy</r:Agency>
+                <r:ID>grp-legacy</r:ID>
+                <r:UserID typeOfUserID="URI">http://bauhaus/operations/serie/s1001</r:UserID>
+              </g:Group>
+            </Fragment>""";
+
+    @Test
+    void findGroupMirroring_readsTheLatestGroupFoundByUserIdInColectica() {
+        List<String> iris =
+                List.of("http://id.insee.fr/operations/serie/s1001", "http://bauhaus/operations/serie/s1001");
+        when(colecticaClient.queryByUserIds(List.of(GROUP_ITEM_TYPE), iris))
+                .thenReturn(new ColecticaResponse(
+                        List.of(aColecticaItem(GROUP_ITEM_TYPE, "grp-legacy")
+                                .agency("int.legacy")
+                                .version(3)
+                                .build()),
+                        1,
+                        1,
+                        null,
+                        null,
+                        null));
+        when(colecticaClient.getItem("int.legacy", "grp-legacy", "3"))
+                .thenReturn(new ColecticaItemResponse(
+                        GROUP_ITEM_TYPE,
+                        "int.legacy",
+                        3,
+                        "grp-legacy",
+                        LEGACY_GROUP_XML,
+                        "2025-01-01T00:00:00",
+                        null,
+                        false,
+                        false,
+                        false,
+                        null));
+        Ddi4Group legacy = new Ddi4Group(
+                Ddi4Group.TYPE_NAME,
+                null,
+                null,
+                "int.legacy",
+                "grp-legacy",
+                "3",
+                null,
+                null,
+                null,
+                List.of("http://bauhaus/operations/serie/s1001"),
+                null,
+                null);
+        when(ddi3ToDdi4Converter.toGroup(LEGACY_GROUP_XML)).thenReturn(legacy);
+
+        assertThat(ddiRepository.findGroupMirroring(iris)).contains(legacy);
+    }
+
+    @Test
+    void findGroupMirroring_isEmptyWhenColecticaFindsNoGroupWithTheIris() {
+        when(colecticaClient.queryByUserIds(anyList(), anyList()))
+                .thenReturn(new ColecticaResponse(List.of(), 0, 0, null, null, null));
+
+        assertThat(ddiRepository.findGroupMirroring(List.of("http://id.insee.fr/operations/serie/s9999")))
+                .isEmpty();
+        verify(colecticaClient, never()).getItem(anyString(), anyString(), anyString());
     }
 
     private void stubPhysicalInstanceCreation() {

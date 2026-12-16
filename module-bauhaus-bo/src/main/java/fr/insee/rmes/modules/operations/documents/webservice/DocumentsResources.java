@@ -6,7 +6,6 @@ import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
 import fr.insee.rmes.modules.commons.configuration.ConditionalOnModule;
 import fr.insee.rmes.modules.commons.configuration.swagger.model.Id;
-import fr.insee.rmes.modules.commons.security.PublicEndpoint;
 import fr.insee.rmes.modules.operations.documents.domain.exceptions.DocumentNotFoundException;
 import fr.insee.rmes.modules.operations.documents.domain.exceptions.DocumentRuleViolationException;
 import fr.insee.rmes.modules.operations.documents.domain.exceptions.StoredFileNotFoundException;
@@ -71,13 +70,13 @@ public class DocumentsResources {
         return ResponseEntity.ok(describe(DocumentKind.DOCUMENT, id));
     }
 
-    @PublicEndpoint
     @GetMapping(value = "/document/{id}/file", produces = "*/*")
     public ResponseEntity<Resource> downloadDocument(@PathVariable("id") String id) throws RmesException {
         try {
             StoredFile file = documents.download(checkedId(DocumentKind.DOCUMENT, id));
             return ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.name() + "\"")
+                    .header(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, HttpHeaders.CONTENT_DISPOSITION)
                     .contentType(MediaType.APPLICATION_OCTET_STREAM)
                     .body(new InputStreamResource(file.content()));
         } catch (DocumentNotFoundException _) {

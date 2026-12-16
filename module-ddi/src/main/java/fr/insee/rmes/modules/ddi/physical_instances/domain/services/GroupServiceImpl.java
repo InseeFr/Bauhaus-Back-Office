@@ -41,6 +41,11 @@ public class GroupServiceImpl extends AbstractDdiItemService<Ddi4Group> implemen
     }
 
     @Override
+    public Optional<Ddi4Group> findMirroring(Collection<String> seriesIris) {
+        return groupRepository.findMirroring(seriesIris);
+    }
+
+    @Override
     public void deprecate(Collection<String> groupIds) {
         logger.info("Deprecating {} targeted group(s)", groupIds != null ? groupIds.size() : 0);
         groupRepository.deprecate(groupIds);

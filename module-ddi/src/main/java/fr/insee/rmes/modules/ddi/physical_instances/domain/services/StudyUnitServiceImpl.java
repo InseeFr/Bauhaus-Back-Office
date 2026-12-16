@@ -41,6 +41,11 @@ public class StudyUnitServiceImpl extends AbstractDdiItemService<Ddi4StudyUnit> 
     }
 
     @Override
+    public Optional<Ddi4StudyUnit> findMirroring(Collection<String> operationIris) {
+        return studyUnitRepository.findMirroring(operationIris);
+    }
+
+    @Override
     public void addPhysicalInstance(Ddi4StudyUnit studyUnit, Reference physicalInstanceReference) {
         logger.info(
                 "Adding physical instance to study unit: id={}, piId={}",

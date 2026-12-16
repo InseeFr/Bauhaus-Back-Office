@@ -17,6 +17,8 @@ import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.Col
 import fr.insee.rmes.modules.operation.domain.event.BilingualLabel;
 import fr.insee.rmes.modules.operation.domain.event.OperationSaved;
 import fr.insee.rmes.modules.operation.domain.event.SeriesSaved;
+import fr.insee.rmes.modules.operation.operations.domain.port.serverside.OperationIrisPort;
+import fr.insee.rmes.modules.operation.series.domain.port.serverside.SeriesIrisPort;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -28,6 +30,8 @@ class OperationsMirrorConfigurationTest {
             .withBean(GroupService.class, () -> mock(GroupService.class))
             .withBean(StudyUnitService.class, () -> mock(StudyUnitService.class))
             .withBean(DDIService.class, () -> mock(DDIService.class))
+            .withBean(OperationIrisPort.class, () -> mock(OperationIrisPort.class))
+            .withBean(SeriesIrisPort.class, () -> mock(SeriesIrisPort.class))
             .withBean(ColecticaConfiguration.class, OperationsMirrorConfigurationTest::colecticaConfiguration);
 
     @Test
@@ -61,6 +65,7 @@ class OperationsMirrorConfigurationTest {
                 "http://id.insee.fr/operations/operation/o1500",
                 "o1500",
                 "http://id.insee.fr/operations/serie/s1001",
+                "s1001",
                 new BilingualLabel("Enquête emploi", null),
                 new BilingualLabel("EEC", null));
 

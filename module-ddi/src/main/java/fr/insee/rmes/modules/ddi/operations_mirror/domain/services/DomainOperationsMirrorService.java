@@ -21,6 +21,8 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.Study
 import fr.insee.rmes.modules.operation.domain.event.BilingualLabel;
 import fr.insee.rmes.modules.operation.domain.event.OperationSaved;
 import fr.insee.rmes.modules.operation.domain.event.SeriesSaved;
+import fr.insee.rmes.modules.operation.operations.domain.port.serverside.OperationIrisPort;
+import fr.insee.rmes.modules.operation.series.domain.port.serverside.SeriesIrisPort;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -61,6 +63,8 @@ public class DomainOperationsMirrorService implements OperationsMirrorService {
     private final GroupService groupService;
     private final StudyUnitService studyUnitService;
     private final DDIService ddiService;
+    private final OperationIrisPort operationIrisPort;
+    private final SeriesIrisPort seriesIrisPort;
     private final String agencyId;
     private final List<String> languages;
 
@@ -68,19 +72,24 @@ public class DomainOperationsMirrorService implements OperationsMirrorService {
             GroupService groupService,
             StudyUnitService studyUnitService,
             DDIService ddiService,
+            OperationIrisPort operationIrisPort,
+            SeriesIrisPort seriesIrisPort,
             String agencyId,
             List<String> languages) {
         this.groupService = groupService;
         this.studyUnitService = studyUnitService;
         this.ddiService = ddiService;
+        this.operationIrisPort = operationIrisPort;
+        this.seriesIrisPort = seriesIrisPort;
         this.agencyId = agencyId;
         this.languages = languages;
     }
 
     @Override
     public void mirror(SeriesSaved event) {
-        String groupId = DdiMirrorIdentity.of(event.iri());
-        Optional<Ddi4Group> existing = groupService.find(agencyId, groupId);
+        Optional<Ddi4Group> existing = findSeriesGroup(event.iri(), event.id());
+        String groupAgency = existing.map(Ddi4Group::agency).orElse(agencyId);
+        String groupId = existing.map(Ddi4Group::id).orElse(DdiMirrorIdentity.of(event.iri()));
         String version = existing.map(Ddi4Group::version).orElse(FIRST_VERSION);
         logger.info("Mirroring series {} as DDI group {} (version {})", event.iri(), groupId, version);
 
@@ -102,8 +111,8 @@ public class DomainOperationsMirrorService implements OperationsMirrorService {
         groupService.createOrUpdate(new Ddi4Group(
                 Ddi4Group.TYPE_NAME,
                 now(),
-                DdiMirrorIdentity.urn(agencyId, groupId, version),
-                agencyId,
+                DdiMirrorIdentity.urn(groupAgency, groupId, version),
+                groupAgency,
                 groupId,
                 version,
                 null,
@@ -116,31 +125,49 @@ public class DomainOperationsMirrorService implements OperationsMirrorService {
 
     @Override
     public void mirror(OperationSaved event) {
-        String studyUnitId = DdiMirrorIdentity.of(event.iri());
+        String mirrorId = DdiMirrorIdentity.of(event.iri());
+        Optional<Ddi4StudyUnit> existing = studyUnitService.find(agencyId, mirrorId);
+        boolean mirroredUnderAnotherIdentifier = false;
+        if (existing.isEmpty()) {
+            existing = studyUnitService.findMirroring(operationIrisPort.irisOf(event.id()));
+            mirroredUnderAnotherIdentifier = existing.isPresent();
+        }
+        String studyUnitAgency = existing.map(Ddi4StudyUnit::agency).orElse(agencyId);
+        String studyUnitId = existing.map(Ddi4StudyUnit::id).orElse(mirrorId);
+        String version = existing.map(Ddi4StudyUnit::version).orElse(FIRST_VERSION);
         String shortLabel = shortLabelOf(event.prefLabel(), event.altLabel());
         logger.info("Mirroring operation {} as DDI study unit {}", event.iri(), studyUnitId);
 
         // La VariableScheme avant le LogicalProduct qui la classe, lui-même avant la StudyUnit qui le
         // classe : Colectica fabrique des coquilles vides pour les items référencés qu'il ne connaît
         // pas encore, et ces coquilles ne se laissent pas réécrire à version égale.
-        Reference logicalProduct = createStudyUnitLogicalProduct(event.iri(), shortLabel);
-        Optional<Ddi4StudyUnit> existing = studyUnitService.find(agencyId, studyUnitId);
-        String version = existing.map(Ddi4StudyUnit::version).orElse(FIRST_VERSION);
+        List<Reference> carried = mirroredUnderAnotherIdentifier
+                ? existing.map(Ddi4StudyUnit::logicalProductReferences)
+                        .filter(references -> !references.isEmpty())
+                        .orElse(null)
+                : null;
+        List<Reference> logicalProducts =
+                carried != null ? carried : List.of(createStudyUnitLogicalProduct(event.iri(), shortLabel));
 
         studyUnitService.createOrUpdate(new Ddi4StudyUnit(
                 Ddi4StudyUnit.TYPE_NAME,
                 now(),
-                DdiMirrorIdentity.urn(agencyId, studyUnitId, version),
-                agencyId,
+                DdiMirrorIdentity.urn(studyUnitAgency, studyUnitId, version),
+                studyUnitAgency,
                 studyUnitId,
                 version,
                 new Citation(langStrings(event.prefLabel())),
-                event.iri(),
+                existing.map(Ddi4StudyUnit::operationIri)
+                        .filter(iri -> !iri.isBlank())
+                        .orElse(event.iri()),
                 existing.map(Ddi4StudyUnit::physicalInstanceReferences).orElse(null),
-                List.of(logicalProduct)));
+                logicalProducts));
 
         if (event.seriesIri() != null) {
-            fileUnderSeriesGroup(event.seriesIri(), studyUnitId, version);
+            fileUnderSeriesGroup(
+                    event.seriesIri(),
+                    event.seriesId(),
+                    Reference.of(studyUnitAgency, studyUnitId, version, "StudyUnit"));
         }
     }
 
@@ -191,19 +218,17 @@ public class DomainOperationsMirrorService implements OperationsMirrorService {
      * réécrit que lorsque la référence y manque : une simple modification de libellé d'opération ne
      * doit pas faire bouger le Group.
      */
-    private void fileUnderSeriesGroup(String seriesIri, String studyUnitId, String studyUnitVersion) {
-        String groupId = DdiMirrorIdentity.of(seriesIri);
-        Optional<Ddi4Group> group = groupService.find(agencyId, groupId);
+    private void fileUnderSeriesGroup(String seriesIri, String seriesId, Reference studyUnitReference) {
+        String studyUnitId = studyUnitReference.id();
+        Optional<Ddi4Group> group = findSeriesGroup(seriesIri, seriesId);
         if (group.isEmpty()) {
             logger.warn(
-                    "No DDI group {} for series {}: study unit {} stays unfiled until the series is saved again",
-                    groupId,
+                    "No DDI group for series {}: study unit {} stays unfiled until the series is saved again",
                     seriesIri,
                     studyUnitId);
             return;
         }
 
-        Reference studyUnitReference = Reference.of(agencyId, studyUnitId, studyUnitVersion, "StudyUnit");
         List<Reference> filed = group.get().studyUnitReference() == null
                 ? List.of()
                 : group.get().studyUnitReference();
@@ -216,9 +241,10 @@ public class DomainOperationsMirrorService implements OperationsMirrorService {
         groupService.createOrUpdate(new Ddi4Group(
                 Ddi4Group.TYPE_NAME,
                 now(),
-                DdiMirrorIdentity.urn(agencyId, groupId, group.get().version()),
-                agencyId,
-                groupId,
+                DdiMirrorIdentity.urn(
+                        group.get().agency(), group.get().id(), group.get().version()),
+                group.get().agency(),
+                group.get().id(),
                 group.get().version(),
                 null,
                 group.get().citation(),
@@ -422,6 +448,14 @@ public class DomainOperationsMirrorService implements OperationsMirrorService {
      * Group qui en référence plusieurs ne doit pas perdre les autres parce qu'une seule série vient
      * d'être enregistrée.
      */
+    private Optional<Ddi4Group> findSeriesGroup(String seriesIri, String seriesId) {
+        Optional<Ddi4Group> group = groupService.find(agencyId, DdiMirrorIdentity.of(seriesIri));
+        if (group.isPresent() || seriesId == null) {
+            return group;
+        }
+        return groupService.findMirroring(seriesIrisPort.irisOf(seriesId));
+    }
+
     private static List<String> seriesIrisOf(Optional<Ddi4Group> existing, String seriesIri) {
         List<String> carried = existing.map(Ddi4Group::seriesIris).orElse(null);
         if (carried == null || carried.isEmpty()) {

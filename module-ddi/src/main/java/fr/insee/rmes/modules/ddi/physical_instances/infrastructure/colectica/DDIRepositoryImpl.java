@@ -105,7 +105,7 @@ public class DDIRepositoryImpl implements DDIRepository {
             Executor cacheRefreshExecutor) {
         String defaultLang = colecticaConfiguration.langs().getFirst();
         this.defaultLang = defaultLang;
-        ColecticaLabels labels = new ColecticaLabels(defaultLang);
+        ColecticaLabels labels = new ColecticaLabels(colecticaConfiguration.langs());
         ColecticaSetReader setReader = new ColecticaSetReader(instanceConfiguration, colecticaClient);
         ColecticaVersionDates versionDates = new ColecticaVersionDates(colecticaClient, instanceConfiguration);
 
@@ -224,6 +224,16 @@ public class DDIRepositoryImpl implements DDIRepository {
     @Override
     public int refreshStudyUnitsByOperationCache() {
         return catalog.refreshStudyUnitsByOperation();
+    }
+
+    @Override
+    public Optional<Ddi4StudyUnit> findStudyUnitMirroring(Collection<String> operationIris) {
+        return catalog.findStudyUnitMirroring(operationIris);
+    }
+
+    @Override
+    public Optional<Ddi4Group> findGroupMirroring(Collection<String> seriesIris) {
+        return catalog.findGroupMirroring(seriesIris);
     }
 
     @Override

@@ -25,6 +25,8 @@ public interface GroupRepository extends DdiItemRepository<Ddi4Group> {
      */
     Optional<Ddi4Group> find(String agencyId, String id);
 
+    Optional<Ddi4Group> findMirroring(Collection<String> seriesIris);
+
     /**
      * Deprecates only the existing groups whose identifier is in {@code groupIds}. Groups absent
      * from Colectica are ignored; an empty collection deprecates nothing.

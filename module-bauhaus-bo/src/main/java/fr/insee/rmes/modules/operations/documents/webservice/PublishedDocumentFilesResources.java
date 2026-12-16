@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Diffusion des fichiers publiés, pour ne plus dépendre d'insee.fr (magma-fusion#26). */
 @RestController
-@RequestMapping("/documents")
+@RequestMapping("/public/documents")
 @ConditionalOnModule("operations")
 public class PublishedDocumentFilesResources {
 
