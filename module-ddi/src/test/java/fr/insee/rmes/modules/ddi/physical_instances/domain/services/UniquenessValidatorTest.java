@@ -76,7 +76,6 @@ class UniquenessValidatorTest {
     void should_reject_a_duplicate_code_value_nested_in_a_hierarchical_list() {
         Code child = code("c2", "1", "cat-2");
         Code parent = new Code(
-                Code.TYPE_NAME,
                 null,
                 "fr.insee",
                 "c1",
@@ -147,7 +146,6 @@ class UniquenessValidatorTest {
 
     private static Code code(String id, String value, String categoryId) {
         return new Code(
-                Code.TYPE_NAME,
                 null,
                 "fr.insee",
                 id,

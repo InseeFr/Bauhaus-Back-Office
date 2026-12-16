@@ -5,11 +5,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record TextRepresentation(
-        @JsonProperty("$type") String type,
         @JsonProperty("MaxLength") Integer maxLength,
         @JsonProperty("MinLength") Integer minLength,
         @JsonProperty("RegExp") String regExp,
-        @JsonProperty("BlankIsMissingValue") Boolean blankIsMissingValue) {
+        @JsonProperty("BlankIsMissingValue") Boolean blankIsMissingValue)
+        implements ValueRepresentation {
 
     public static final String TYPE_NAME = "TextRepresentationBaseType";
 }

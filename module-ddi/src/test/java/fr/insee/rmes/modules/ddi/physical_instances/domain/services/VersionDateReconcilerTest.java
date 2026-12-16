@@ -331,8 +331,7 @@ class VersionDateReconcilerTest {
                 "mmvr-1",
                 "1",
                 List.of(new LangString("fr", "Valeurs sentinelles NSP/REF")),
-                List.of(new CodeRepresentation(
-                        CodeRepresentation.TYPE_NAME, false, ref("cl-sentinelles", Ddi4CodeList.TYPE_NAME))));
+                List.of(new CodeRepresentation(false, ref("cl-sentinelles", Ddi4CodeList.TYPE_NAME))));
     }
 
     // --- fixtures : PI -> DR -> {var-1 -> cl-1 -> cat-1, var-2 -> cl-2 -> cat-2} ---
@@ -408,7 +407,6 @@ class VersionDateReconcilerTest {
             CogsDate cat3Date,
             String cat3Label) {
         Code childCode = new Code(
-                Code.TYPE_NAME,
                 urn("cl-1-c1-1"),
                 AGENCY,
                 "cl-1-c1-1",
@@ -416,15 +414,8 @@ class VersionDateReconcilerTest {
                 ref("cat-3", Ddi4Category.TYPE_NAME),
                 ValueType.of("child-value"),
                 null);
-        Code rootCode = new Code(
-                Code.TYPE_NAME,
-                urn("cl-1-c1"),
-                AGENCY,
-                "cl-1-c1",
-                "1",
-                null,
-                ValueType.of("root-value"),
-                List.of(childCode));
+        Code rootCode =
+                new Code(urn("cl-1-c1"), AGENCY, "cl-1-c1", "1", null, ValueType.of("root-value"), List.of(childCode));
         Ddi4CodeList hierarchicalCodeList = new Ddi4CodeList(
                 Ddi4CodeList.TYPE_NAME,
                 cl1Date,
@@ -467,7 +458,6 @@ class VersionDateReconcilerTest {
                 null,
                 List.of(new LangString("fr", "Mon DR")),
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
                         urn("lr-1"),
                         AGENCY,
                         "lr-1",
@@ -490,13 +480,7 @@ class VersionDateReconcilerTest {
                 null,
                 null,
                 new VariableRepresentation(
-                        null,
-                        new CodeRepresentation(
-                                CodeRepresentation.TYPE_NAME, null, ref(codeListId, Ddi4CodeList.TYPE_NAME)),
-                        null,
-                        null,
-                        null,
-                        null),
+                        null, new CodeRepresentation(null, ref(codeListId, Ddi4CodeList.TYPE_NAME)), null),
                 null);
     }
 
@@ -511,7 +495,6 @@ class VersionDateReconcilerTest {
                 List.of(new LangString("fr", id)),
                 null,
                 List.of(new Code(
-                        Code.TYPE_NAME,
                         urn(id + "-c1"),
                         AGENCY,
                         id + "-c1",

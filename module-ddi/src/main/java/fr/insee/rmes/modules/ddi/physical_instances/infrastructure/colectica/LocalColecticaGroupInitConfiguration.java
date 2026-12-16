@@ -1597,7 +1597,6 @@ public class LocalColecticaGroupInitConfiguration {
                     LangStrings.of(defaultLang, "Modalité " + value))));
             String codeId = generateDeterministicUuid(LARGE_MUTUALIZED_CODE_LIST_SEED + "#code-" + value);
             codes.add(new Code(
-                    Code.TYPE_NAME,
                     "urn:ddi:%s:%s:1".formatted(defaultAgencyId, codeId),
                     defaultAgencyId,
                     codeId,
@@ -1905,7 +1904,6 @@ public class LocalColecticaGroupInitConfiguration {
 
             String codeId = generateDeterministicUuid(variantSeed + SENTINEL_CODE_SEED_SUFFIX + sentinelCode.value());
             codes.add(new Code(
-                    Code.TYPE_NAME,
                     "urn:ddi:%s:%s:1".formatted(defaultAgencyId, codeId),
                     defaultAgencyId,
                     codeId,
@@ -1941,7 +1939,6 @@ public class LocalColecticaGroupInitConfiguration {
                         "1",
                         LangStrings.of(defaultLang, groupLabel + " Sentinel Values"),
                         List.of(new CodeRepresentation(
-                                CodeRepresentation.TYPE_NAME,
                                 Boolean.FALSE,
                                 Reference.of(defaultAgencyId, codeListId, "1", Ddi4CodeList.TYPE_NAME))));
         logger.info(
@@ -1997,17 +1994,10 @@ public class LocalColecticaGroupInitConfiguration {
                     LangStrings.of(defaultLang, "VAR_CL_FANTOME"),
                     LangStrings.of(defaultLang, "Variable référençant une liste de codes inexistante"),
                     null,
-                    new VariableRepresentation(
-                            null,
-                            new CodeRepresentation(CodeRepresentation.TYPE_NAME, Boolean.FALSE, missingCodeListRef),
-                            null,
-                            null,
-                            null,
-                            null),
+                    new VariableRepresentation(null, new CodeRepresentation(Boolean.FALSE, missingCodeListRef), null),
                     null);
 
             LogicalRecord updatedLogicalRecord = new LogicalRecord(
-                    LogicalRecord.TYPE_NAME,
                     logicalRecord.urn(),
                     logicalRecord.agency(),
                     logicalRecord.id(),

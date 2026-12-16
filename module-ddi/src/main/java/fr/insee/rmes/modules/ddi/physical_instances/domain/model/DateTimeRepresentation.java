@@ -5,9 +5,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record DateTimeRepresentation(
-        @JsonProperty("$type") String type,
         @JsonProperty("DateTypeCode") CodeValue dateTypeCode,
-        @JsonProperty("DateFieldFormat") String dateFieldFormat) {
+        @JsonProperty("DateFieldFormat") String dateFieldFormat) implements ValueRepresentation {
 
     public static final String TYPE_NAME = "DateTimeRepresentationBaseType";
 }

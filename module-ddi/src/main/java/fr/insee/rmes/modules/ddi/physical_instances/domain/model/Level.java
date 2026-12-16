@@ -6,7 +6,6 @@ import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Level(
-        @JsonProperty("$type") String type,
         @JsonProperty("LevelNumber") Integer levelNumber,
         @JsonProperty("LevelName") List<LangString> levelName,
         @JsonProperty("CategoryRelationship") String categoryRelationship) {

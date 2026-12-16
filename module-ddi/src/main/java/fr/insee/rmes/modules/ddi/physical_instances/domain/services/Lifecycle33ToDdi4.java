@@ -74,6 +74,7 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.NumericRepresen
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.RangeValue;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Reference;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.TextRepresentation;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.ValueRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.ValueType;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.VariableRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.VariablesInRecord;
@@ -162,7 +163,6 @@ public class Lifecycle33ToDdi4 {
         List<Level> levels = new ArrayList<>();
         for (LevelType l : cl.getLevelArray()) {
             levels.add(new Level(
-                    Level.TYPE_NAME,
                     l.getLevelNumber() != null ? l.getLevelNumber().intValue() : null,
                     l.sizeOfLevelNameArray() > 0 ? readName(l.getLevelNameArray(0)) : null,
                     l.isSetCategoryRelationship() ? l.getCategoryRelationship().toString() : null));
@@ -194,7 +194,6 @@ public class Lifecycle33ToDdi4 {
         String id = c.getIDArray(0).getStringValue();
         String version = c.getVersionArray(0);
         return new Code(
-                Code.TYPE_NAME,
                 c.sizeOfURNArray() > 0
                         ? c.getURNArray(0).getStringValue()
                         : Reference.synthesizeUrn(agency, id, version),
@@ -274,8 +273,7 @@ public class Lifecycle33ToDdi4 {
         List<CodeRepresentation> missingCodeRepresentations = new ArrayList<>();
         for (CodeRepresentationBaseType rep : mmvr.getMissingCodeRepresentationArray()) {
             Reference clRef = rep.isSetCodeListReference() ? readReference(rep.getCodeListReference()) : null;
-            missingCodeRepresentations.add(
-                    new CodeRepresentation(CodeRepresentation.TYPE_NAME, rep.getBlankIsMissingValue(), clRef));
+            missingCodeRepresentations.add(new CodeRepresentation(rep.getBlankIsMissingValue(), clRef));
         }
         return new Ddi4ManagedMissingValuesRepresentation(
                 Ddi4ManagedMissingValuesRepresentation.TYPE_NAME,
@@ -555,11 +553,19 @@ public class Lifecycle33ToDdi4 {
                 vr.isSetVariableRole() && vr.getVariableRole() != null
                         ? vr.getVariableRole().getStringValue()
                         : null,
-                "CodeRepresentation".equals(repName) ? readCodeRepresentation(rep) : null,
-                "NumericRepresentation".equals(repName) ? readNumericRepresentation(rep) : null,
-                "DateTimeRepresentation".equals(repName) ? readDateTimeRepresentation(rep) : null,
-                "TextRepresentation".equals(repName) ? readTextRepresentation(rep) : null,
+                readValueRepresentation(rep, repName),
                 vr.isSetMissingValuesReference() ? readReference(vr.getMissingValuesReference()) : null);
+    }
+
+    private static ValueRepresentation readValueRepresentation(RepresentationType rep, String repName) {
+        if (repName == null) return null;
+        return switch (repName) {
+            case "CodeRepresentation" -> readCodeRepresentation(rep);
+            case "NumericRepresentation" -> readNumericRepresentation(rep);
+            case "DateTimeRepresentation" -> readDateTimeRepresentation(rep);
+            case "TextRepresentation" -> readTextRepresentation(rep);
+            default -> null;
+        };
     }
 
     private static String elementLocalName(RepresentationType rep) {
@@ -574,7 +580,7 @@ public class Lifecycle33ToDdi4 {
         CodeRepresentationBaseType codeRep =
                 (CodeRepresentationBaseType) rep.changeType(CodeRepresentationBaseType.type);
         Reference clRef = codeRep.isSetCodeListReference() ? readReference(codeRep.getCodeListReference()) : null;
-        return new CodeRepresentation(CodeRepresentation.TYPE_NAME, codeRep.getBlankIsMissingValue(), clRef);
+        return new CodeRepresentation(codeRep.getBlankIsMissingValue(), clRef);
     }
 
     private static Reference readReference(ReferenceType ref) {
@@ -600,7 +606,7 @@ public class Lifecycle33ToDdi4 {
         CodeValue typeCode = numRep.isSetNumericTypeCode() && numRep.getNumericTypeCode() != null
                 ? CodeValue.numericType(numRep.getNumericTypeCode().getStringValue())
                 : null;
-        return new NumericRepresentation(NumericRepresentation.TYPE_NAME, typeCode, numberRange);
+        return new NumericRepresentation(typeCode, numberRange);
     }
 
     private static RangeValue toRangeValue(NumberRangeValueType v) {
@@ -619,7 +625,7 @@ public class Lifecycle33ToDdi4 {
         String format = dt.isSetDateFieldFormat() && dt.getDateFieldFormat() != null
                 ? dt.getDateFieldFormat().getStringValue()
                 : null;
-        return new DateTimeRepresentation(DateTimeRepresentation.TYPE_NAME, typeCode, format);
+        return new DateTimeRepresentation(typeCode, format);
     }
 
     private static TextRepresentation readTextRepresentation(RepresentationType rep) {
@@ -632,8 +638,7 @@ public class Lifecycle33ToDdi4 {
                 ? txt.getMaxLength().intValueExact()
                 : null;
         String regExp = txt.isSetRegExp() ? txt.getRegExp() : null;
-        return new TextRepresentation(
-                TextRepresentation.TYPE_NAME, maxLength, minLength, regExp, txt.getBlankIsMissingValue());
+        return new TextRepresentation(maxLength, minLength, regExp, txt.getBlankIsMissingValue());
     }
 
     private static List<LangString> readStructuredString(StructuredStringType struct) {
@@ -648,7 +653,6 @@ public class Lifecycle33ToDdi4 {
     private static LogicalRecord readLogicalRecord(LogicalRecordType lr) {
         if (lr == null) return null;
         return new LogicalRecord(
-                LogicalRecord.TYPE_NAME,
                 lr.getURNArray(0).getStringValue(),
                 lr.getAgencyArray(0),
                 lr.getIDArray(0).getStringValue(),

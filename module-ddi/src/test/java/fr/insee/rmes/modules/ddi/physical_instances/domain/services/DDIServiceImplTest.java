@@ -873,8 +873,7 @@ class DDIServiceImplTest {
                 "mmvr-1",
                 "1",
                 null,
-                List.of(new CodeRepresentation(
-                        CodeRepresentation.TYPE_NAME, false, Reference.of("fr.insee", "cl-sent", "1", "CodeList"))));
+                List.of(new CodeRepresentation(false, Reference.of("fr.insee", "cl-sent", "1", "CodeList"))));
         Ddi4Response incoming =
                 new Ddi4Response(Ddi4Response.SCHEMA_ID, null, null, null, null, null, null, List.of(mmvrSansLabel));
 
@@ -937,8 +936,7 @@ class DDIServiceImplTest {
                 "mmvr-1",
                 "1",
                 LangStrings.of("fr-FR", "Sentinelles"),
-                List.of(new CodeRepresentation(
-                        CodeRepresentation.TYPE_NAME, false, Reference.of("fr.insee", "cl-sent", "1", "CodeList"))));
+                List.of(new CodeRepresentation(false, Reference.of("fr.insee", "cl-sent", "1", "CodeList"))));
         // La CodeList de sentinelles référencée par la MMVR est dans le payload, sans label.
         Ddi4CodeList sentinelCodeListSansLabel = new Ddi4CodeList(
                 Ddi4CodeList.TYPE_NAME,
@@ -980,8 +978,7 @@ class DDIServiceImplTest {
                 "mmvr-1",
                 "1",
                 LangStrings.of("fr-FR", "Sentinelles"),
-                List.of(new CodeRepresentation(
-                        CodeRepresentation.TYPE_NAME, false, Reference.of("fr.insee", "cl-sent", "1", "CodeList"))));
+                List.of(new CodeRepresentation(false, Reference.of("fr.insee", "cl-sent", "1", "CodeList"))));
         Ddi4CodeList sentinelCodeList = new Ddi4CodeList(
                 Ddi4CodeList.TYPE_NAME,
                 null,
@@ -1736,9 +1733,7 @@ class DDIServiceImplTest {
         Ddi4Variable savedVariable = saved.getValue().variable().getFirst();
         assertEquals(
                 "4",
-                savedVariable
-                        .variableRepresentation()
-                        .codeRepresentation()
+                ((CodeRepresentation) savedVariable.variableRepresentation().valueRepresentation())
                         .codeListReference()
                         .version());
         assertEquals(storedDate, savedVariable.versionDate());
@@ -1763,12 +1758,7 @@ class DDIServiceImplTest {
                 new VariableRepresentation(
                         null,
                         new CodeRepresentation(
-                                CodeRepresentation.TYPE_NAME,
-                                null,
-                                Reference.of("fr.insee", "cl-1", codeListVersion, Ddi4CodeList.TYPE_NAME)),
-                        null,
-                        null,
-                        null,
+                                null, Reference.of("fr.insee", "cl-1", codeListVersion, Ddi4CodeList.TYPE_NAME)),
                         null),
                 null);
     }

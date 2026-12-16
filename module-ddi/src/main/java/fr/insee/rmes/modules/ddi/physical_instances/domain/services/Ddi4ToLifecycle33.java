@@ -81,8 +81,7 @@ public class Ddi4ToLifecycle33 {
     private static final String DDI_LOGICAL_PRODUCT_NS = "ddi:logicalproduct:3_3";
 
     /** #1592 : représentation Text sans aucun attribut, utilisée comme repli à l'export. */
-    private static final TextRepresentation EMPTY_TEXT_REPRESENTATION =
-            new TextRepresentation(TextRepresentation.TYPE_NAME, null, null, null, null);
+    private static final TextRepresentation EMPTY_TEXT_REPRESENTATION = new TextRepresentation(null, null, null, null);
 
     public FragmentDocument toPhysicalInstance(Ddi4PhysicalInstance pi) {
         FragmentDocument doc = FragmentDocument.Factory.newInstance();
@@ -204,22 +203,18 @@ public class Ddi4ToLifecycle33 {
         VariableRepresentation rep = var.variableRepresentation();
         boolean hasValueRepresentation = false;
         if (rep != null) {
-            if (rep.codeRepresentation() != null) {
-                populateCodeRepresentation(varRepType.addNewValueRepresentation(), rep.codeRepresentation());
-                hasValueRepresentation = true;
+            switch (rep.valueRepresentation()) {
+                case CodeRepresentation code ->
+                    populateCodeRepresentation(varRepType.addNewValueRepresentation(), code);
+                case NumericRepresentation numeric ->
+                    populateNumericRepresentation(varRepType.addNewValueRepresentation(), numeric);
+                case DateTimeRepresentation dateTime ->
+                    populateDateTimeRepresentation(varRepType.addNewValueRepresentation(), dateTime);
+                case TextRepresentation text ->
+                    populateTextRepresentation(varRepType.addNewValueRepresentation(), text);
+                case null -> {}
             }
-            if (rep.numericRepresentation() != null) {
-                populateNumericRepresentation(varRepType.addNewValueRepresentation(), rep.numericRepresentation());
-                hasValueRepresentation = true;
-            }
-            if (rep.dateTimeRepresentation() != null) {
-                populateDateTimeRepresentation(varRepType.addNewValueRepresentation(), rep.dateTimeRepresentation());
-                hasValueRepresentation = true;
-            }
-            if (rep.textRepresentation() != null) {
-                populateTextRepresentation(varRepType.addNewValueRepresentation(), rep.textRepresentation());
-                hasValueRepresentation = true;
-            }
+            hasValueRepresentation = rep.valueRepresentation() != null;
         }
 
         // #1592 : sans ValueRepresentation, l'export ne produit qu'un <VariableRepresentation/>

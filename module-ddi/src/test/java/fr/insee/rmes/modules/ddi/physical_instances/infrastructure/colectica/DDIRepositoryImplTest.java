@@ -648,8 +648,7 @@ class DDIRepositoryImplTest {
                 "1",
                 null,
                 null,
-                List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME, "urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", null, null)));
+                List.of(new LogicalRecord("urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", null, null)));
 
         Ddi4Response mockDdi4Response = new Ddi4Response(
                 "ddi:4.0",
@@ -771,8 +770,7 @@ class DDIRepositoryImplTest {
                 "1",
                 null,
                 null,
-                List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME, "urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", null, null)));
+                List.of(new LogicalRecord("urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", null, null)));
         Ddi4Response mockDdi4Response = new Ddi4Response(
                 "ddi:4.0",
                 List.of(Reference.of(agencyId, instanceId, "1", "PhysicalInstance")),
@@ -1030,7 +1028,6 @@ class DDIRepositoryImplTest {
                 LangStrings.of("fr-FR", "ma code list"),
                 null,
                 List.of(new Code(
-                        Code.TYPE_NAME,
                         "urn:ddi:fr.insee:6a290143-b9f6-43d3-92ac-70c3b2f516c1:1",
                         agencyId,
                         "6a290143-b9f6-43d3-92ac-70c3b2f516c1",
@@ -1852,13 +1849,7 @@ class DDIRepositoryImplTest {
                 null,
                 existingDrLabel,
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
-                        "urn:ddi:fr.insee:lr-123:1",
-                        agencyId,
-                        "lr-123",
-                        "1",
-                        existingLrLabel,
-                        null)));
+                        "urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", existingLrLabel, null)));
 
         Ddi4Response mockDdi4Response = new Ddi4Response(
                 "ddi:4.0",
@@ -1943,13 +1934,7 @@ class DDIRepositoryImplTest {
                 null,
                 null, // No existing label
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
-                        "urn:ddi:fr.insee:lr-123:1",
-                        agencyId,
-                        "lr-123",
-                        "1",
-                        null,
-                        null)) // No existing label
+                        "urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", null, null)) // No existing label
                 );
 
         Ddi4Response mockDdi4Response = new Ddi4Response(
@@ -2043,13 +2028,7 @@ class DDIRepositoryImplTest {
                 null,
                 existingDrLabel,
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
-                        "urn:ddi:fr.insee:lr-123:1",
-                        agencyId,
-                        "lr-123",
-                        "1",
-                        existingLrLabel,
-                        null)));
+                        "urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", existingLrLabel, null)));
 
         Ddi4Response mockDdi4Response = new Ddi4Response(
                 "ddi:4.0",
@@ -3793,9 +3772,7 @@ class DDIRepositoryImplTest {
                         "1",
                         LangStrings.of("fr-FR", "Valeurs sentinelles NSP/REF"),
                         List.of(new CodeRepresentation(
-                                CodeRepresentation.TYPE_NAME,
-                                false,
-                                Reference.of(agencyId, "cl-sentinelles", "1", "CodeList")))));
+                                false, Reference.of(agencyId, "cl-sentinelles", "1", "CodeList")))));
 
         // La CodeList référencée est récupérée et parsée pour l'aperçu des codes.
         lenient()
@@ -3825,7 +3802,6 @@ class DDIRepositoryImplTest {
                         null,
                         List.of(
                                 new Code(
-                                        Code.TYPE_NAME,
                                         "urn:ddi:fr.insee:c1:1",
                                         agencyId,
                                         "c1",
@@ -3834,7 +3810,6 @@ class DDIRepositoryImplTest {
                                         ValueType.of("NSP"),
                                         null),
                                 new Code(
-                                        Code.TYPE_NAME,
                                         "urn:ddi:fr.insee:c2:1",
                                         agencyId,
                                         "c2",
@@ -5347,8 +5322,7 @@ class DDIRepositoryImplTest {
                 "1",
                 null,
                 null,
-                List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME, "urn:ddi:fr.insee:lr-1:1", agencyId, "lr-1", "1", null, null)));
+                List.of(new LogicalRecord("urn:ddi:fr.insee:lr-1:1", agencyId, "lr-1", "1", null, null)));
         Ddi4Response currentInstance = new Ddi4Response(
                 "ddi:4.0",
                 List.of(Reference.of(agencyId, instanceId, "1", "PhysicalInstance")),
@@ -5712,7 +5686,6 @@ class DDIRepositoryImplTest {
                 null,
                 LangStrings.of("en-GB", "Source DR"),
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
                         "urn:ddi:fr.insee:lr-src:1",
                         agencyId,
                         "lr-src",
@@ -6071,7 +6044,6 @@ class DDIRepositoryImplTest {
                         null,
                         LangStrings.of("en-GB", "Source DR"),
                         List.of(new LogicalRecord(
-                                LogicalRecord.TYPE_NAME,
                                 "urn:ddi:fr.insee:lr-src:1",
                                 agencyId,
                                 "lr-src",
@@ -6112,7 +6084,6 @@ class DDIRepositoryImplTest {
                 null,
                 LangStrings.of("en-GB", "Source DR"),
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
                         "urn:ddi:fr.insee:lr-src:1",
                         agencyId,
                         "lr-src",

@@ -124,7 +124,6 @@ class DDI4toDDI3ConverterServiceImplTest {
                 null,
                 LangStrings.of("fr-FR", "SAPHIR - RP99"),
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
                         "urn:ddi:fr.insee:lr:1",
                         "fr.insee",
                         "saphir-rp99-sas",
@@ -153,13 +152,7 @@ class DDI4toDDI3ConverterServiceImplTest {
                 null,
                 new VariableRepresentation(
                         null,
-                        new CodeRepresentation(
-                                CodeRepresentation.TYPE_NAME,
-                                false,
-                                Reference.of("fr.insee", "CL_AGEMEN8", "1", "CodeList")),
-                        null,
-                        null,
-                        null,
+                        new CodeRepresentation(false, Reference.of("fr.insee", "CL_AGEMEN8", "1", "CodeList")),
                         null),
                 null);
         Ddi4Response ddi4 = new Ddi4Response("file:/jsonSchema.json", null, null, null, List.of(var), null, null, null);
@@ -308,9 +301,7 @@ class DDI4toDDI3ConverterServiceImplTest {
                 "1",
                 LangStrings.of("fr-FR", "Valeurs manquantes standard"),
                 List.of(new CodeRepresentation(
-                        CodeRepresentation.TYPE_NAME,
-                        Boolean.FALSE,
-                        Reference.of("fr.insee", "CL_SENTINEL", "1", "CodeList"))));
+                        Boolean.FALSE, Reference.of("fr.insee", "CL_SENTINEL", "1", "CodeList"))));
 
         Ddi3Response.Ddi3Item item = converter.toManagedMissingValuesRepresentationItem(mmvr);
 
@@ -336,7 +327,6 @@ class DDI4toDDI3ConverterServiceImplTest {
                 LangStrings.of("fr-FR", "Liste sentinelle"),
                 null,
                 List.of(new Code(
-                        Code.TYPE_NAME,
                         "urn:ddi:fr.insee:CODE_1:1",
                         "fr.insee",
                         "CODE_1",

@@ -16,7 +16,9 @@ import static org.assertj.core.api.Assertions.tuple;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.insee.ddi.lifecycle33.instance.FragmentDocument;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Code;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CodeRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CodeValue;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.DateTimeRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Category;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeList;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeListScheme;
@@ -29,7 +31,9 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4StudyUnit;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Variable;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.LangString;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Level;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.NumericRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Reference;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.TextRepresentation;
 import org.apache.xmlbeans.XmlException;
 import org.junit.jupiter.api.Test;
 
@@ -103,7 +107,6 @@ class Lifecycle33ToDdi4Test {
 
         Ddi4PhysicalInstance pi = converter.toPhysicalInstance(doc);
 
-        assertThat(pi.basedOnObject().type()).isEqualTo("BasedOnObjectType");
         assertThat(pi.basedOnObject().basedOnReferences()).hasSize(1);
         assertThat(pi.basedOnObject().basedOnReferences().get(0).id()).isEqualTo("original-pi");
         assertThat(pi.basedOnObject().basedOnReferences().get(0).type()).isEqualTo("PhysicalInstance");
@@ -213,14 +216,13 @@ class Lifecycle33ToDdi4Test {
 
         Ddi4Variable variable = converter.toVariable(doc);
 
-        assertThat(variable.variableRepresentation().codeRepresentation().blankIsMissingValue())
+        assertThat(((CodeRepresentation) variable.variableRepresentation().valueRepresentation()).blankIsMissingValue())
                 .isTrue();
-        assertThat(variable.variableRepresentation()
-                        .codeRepresentation()
+        assertThat(((CodeRepresentation) variable.variableRepresentation().valueRepresentation())
                         .codeListReference()
                         .id())
                 .isEqualTo("cl-id");
-        assertThat(variable.variableRepresentation().numericRepresentation()).isNull();
+        assertThat(variable.variableRepresentation().valueRepresentation()).isInstanceOf(CodeRepresentation.class);
     }
 
     /**
@@ -238,8 +240,7 @@ class Lifecycle33ToDdi4Test {
 
         assertThat(variable.variableRepresentation().missingValuesReference())
                 .isEqualTo(Reference.of("fr.insee", "mmvr-1", "1", "ManagedMissingValuesRepresentation"));
-        assertThat(variable.variableRepresentation()
-                        .codeRepresentation()
+        assertThat(((CodeRepresentation) variable.variableRepresentation().valueRepresentation())
                         .codeListReference()
                         .id())
                 .isEqualTo("cl-id");
@@ -255,10 +256,7 @@ class Lifecycle33ToDdi4Test {
         Ddi4Variable variable = converter.toVariable(doc);
 
         assertThat(variable.variableRepresentation().variableRole()).isEqualTo("Identifier");
-        assertThat(variable.variableRepresentation().codeRepresentation()).isNull();
-        assertThat(variable.variableRepresentation().numericRepresentation()).isNull();
-        assertThat(variable.variableRepresentation().dateTimeRepresentation()).isNull();
-        assertThat(variable.variableRepresentation().textRepresentation()).isNull();
+        assertThat(variable.variableRepresentation().valueRepresentation()).isNull();
     }
 
     @Test
@@ -275,28 +273,24 @@ class Lifecycle33ToDdi4Test {
 
         Ddi4Variable variable = converter.toVariable(doc);
 
-        assertThat(variable.variableRepresentation().numericRepresentation().numericTypeCode())
+        assertThat(((NumericRepresentation) variable.variableRepresentation().valueRepresentation()).numericTypeCode())
                 .isEqualTo(CodeValue.numericType("Integer"));
-        assertThat(variable.variableRepresentation()
-                        .numericRepresentation()
+        assertThat(((NumericRepresentation) variable.variableRepresentation().valueRepresentation())
                         .numberRange()
                         .low()
                         .isInclusive())
                 .isFalse();
-        assertThat(variable.variableRepresentation()
-                        .numericRepresentation()
+        assertThat(((NumericRepresentation) variable.variableRepresentation().valueRepresentation())
                         .numberRange()
                         .low()
                         .value())
                 .isEqualTo(0.0);
-        assertThat(variable.variableRepresentation()
-                        .numericRepresentation()
+        assertThat(((NumericRepresentation) variable.variableRepresentation().valueRepresentation())
                         .numberRange()
                         .high()
                         .isInclusive())
                 .isTrue();
-        assertThat(variable.variableRepresentation()
-                        .numericRepresentation()
+        assertThat(((NumericRepresentation) variable.variableRepresentation().valueRepresentation())
                         .numberRange()
                         .high()
                         .value())
@@ -317,14 +311,12 @@ class Lifecycle33ToDdi4Test {
 
         Ddi4Variable variable = converter.toVariable(doc);
 
-        assertThat(variable.variableRepresentation()
-                        .numericRepresentation()
+        assertThat(((NumericRepresentation) variable.variableRepresentation().valueRepresentation())
                         .numberRange()
                         .low()
                         .value())
                 .isEqualTo(0.0001);
-        assertThat(variable.variableRepresentation()
-                        .numericRepresentation()
+        assertThat(((NumericRepresentation) variable.variableRepresentation().valueRepresentation())
                         .numberRange()
                         .high()
                         .value())
@@ -342,9 +334,9 @@ class Lifecycle33ToDdi4Test {
 
         Ddi4Variable variable = converter.toVariable(doc);
 
-        assertThat(variable.variableRepresentation().dateTimeRepresentation().dateTypeCode())
+        assertThat(((DateTimeRepresentation) variable.variableRepresentation().valueRepresentation()).dateTypeCode())
                 .isEqualTo(CodeValue.dateType("Date"));
-        assertThat(variable.variableRepresentation().dateTimeRepresentation().dateFieldFormat())
+        assertThat(((DateTimeRepresentation) variable.variableRepresentation().valueRepresentation()).dateFieldFormat())
                 .isEqualTo("yyyy-MM-dd");
     }
 
@@ -356,13 +348,13 @@ class Lifecycle33ToDdi4Test {
 
         Ddi4Variable variable = converter.toVariable(doc);
 
-        assertThat(variable.variableRepresentation().textRepresentation().minLength())
+        assertThat(((TextRepresentation) variable.variableRepresentation().valueRepresentation()).minLength())
                 .isEqualTo(1);
-        assertThat(variable.variableRepresentation().textRepresentation().maxLength())
+        assertThat(((TextRepresentation) variable.variableRepresentation().valueRepresentation()).maxLength())
                 .isEqualTo(255);
-        assertThat(variable.variableRepresentation().textRepresentation().regExp())
+        assertThat(((TextRepresentation) variable.variableRepresentation().valueRepresentation()).regExp())
                 .isEqualTo("[A-Z]+");
-        assertThat(variable.variableRepresentation().textRepresentation().blankIsMissingValue())
+        assertThat(((TextRepresentation) variable.variableRepresentation().valueRepresentation()).blankIsMissingValue())
                 .isTrue();
     }
 

@@ -519,7 +519,6 @@ class ColecticaPhysicalInstanceWriter {
                 .map(logicalRecord -> {
                     String copyId = UUID.randomUUID().toString();
                     return new LogicalRecord(
-                            LogicalRecord.TYPE_NAME,
                             Reference.synthesizeUrn(agencyId, copyId, COPY_VERSION),
                             agencyId,
                             copyId,
@@ -556,7 +555,6 @@ class ColecticaPhysicalInstanceWriter {
         if (updatedLRs != null && request.logicalRecordLabel() != null) {
             updatedLRs = updatedLRs.stream()
                     .map(lr -> new LogicalRecord(
-                            LogicalRecord.TYPE_NAME,
                             lr.urn(),
                             lr.agency(),
                             lr.id(),

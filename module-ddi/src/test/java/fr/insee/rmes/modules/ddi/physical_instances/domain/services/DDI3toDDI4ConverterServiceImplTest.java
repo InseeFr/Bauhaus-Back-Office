@@ -730,13 +730,14 @@ class DDI3toDDI4ConverterServiceImplTest {
 
         assertNotNull(variable.variableRepresentation());
         assertEquals("Demographic", variable.variableRepresentation().variableRole());
-        assertNotNull(variable.variableRepresentation().codeRepresentation());
+        assertInstanceOf(
+                CodeRepresentation.class, variable.variableRepresentation().valueRepresentation());
         assertEquals(
-                false, variable.variableRepresentation().codeRepresentation().blankIsMissingValue());
+                false,
+                ((CodeRepresentation) variable.variableRepresentation().valueRepresentation()).blankIsMissingValue());
         assertEquals(
                 "CL_AGEMEN8",
-                variable.variableRepresentation()
-                        .codeRepresentation()
+                ((CodeRepresentation) variable.variableRepresentation().valueRepresentation())
                         .codeListReference()
                         .id());
     }
@@ -767,9 +768,11 @@ class DDI3toDDI4ConverterServiceImplTest {
 
         // Then
         assertNotNull(variable.variableRepresentation());
-        assertNotNull(variable.variableRepresentation().numericRepresentation());
+        assertInstanceOf(
+                NumericRepresentation.class, variable.variableRepresentation().valueRepresentation());
 
-        NumericRepresentation numRep = variable.variableRepresentation().numericRepresentation();
+        NumericRepresentation numRep =
+                ((NumericRepresentation) variable.variableRepresentation().valueRepresentation());
         assertEquals(CodeValue.numericType("Integer"), numRep.numericTypeCode());
         assertNotNull(numRep.numberRange());
         assertEquals(true, numRep.numberRange().low().isInclusive());
@@ -965,9 +968,11 @@ class DDI3toDDI4ConverterServiceImplTest {
         assertEquals("Person name", variable.description().get(0).value());
 
         assertNotNull(variable.variableRepresentation());
-        assertNotNull(variable.variableRepresentation().textRepresentation());
+        assertInstanceOf(
+                TextRepresentation.class, variable.variableRepresentation().valueRepresentation());
 
-        TextRepresentation textRep = variable.variableRepresentation().textRepresentation();
+        TextRepresentation textRep =
+                ((TextRepresentation) variable.variableRepresentation().valueRepresentation());
         assertEquals(50, textRep.maxLength());
         assertEquals(1, textRep.minLength());
         assertEquals("[A-Za-z ]+", textRep.regExp());
@@ -1000,9 +1005,11 @@ class DDI3toDDI4ConverterServiceImplTest {
         assertEquals("Birth Date", variable.label().get(0).value());
 
         assertNotNull(variable.variableRepresentation());
-        assertNotNull(variable.variableRepresentation().dateTimeRepresentation());
+        assertInstanceOf(
+                DateTimeRepresentation.class, variable.variableRepresentation().valueRepresentation());
 
-        DateTimeRepresentation dateTimeRep = variable.variableRepresentation().dateTimeRepresentation();
+        DateTimeRepresentation dateTimeRep =
+                ((DateTimeRepresentation) variable.variableRepresentation().valueRepresentation());
         assertEquals(CodeValue.dateType("Date"), dateTimeRep.dateTypeCode());
         assertEquals("YYYY-MM-DD", dateTimeRep.dateFieldFormat());
     }

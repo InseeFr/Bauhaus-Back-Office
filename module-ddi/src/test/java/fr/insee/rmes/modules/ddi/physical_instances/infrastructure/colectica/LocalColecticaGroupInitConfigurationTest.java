@@ -84,8 +84,8 @@ class LocalColecticaGroupInitConfigurationTest {
 
     /** Réponse de création complète : la PI, sa DataRelationship et le LogicalRecord de celle-ci. */
     private Ddi4Response fullPiResponse(String agency, String id) {
-        LogicalRecord logicalRecord = new LogicalRecord(
-                LogicalRecord.TYPE_NAME, "urn:ddi:%s:lr:1".formatted(agency), agency, "lr", "1", null, null);
+        LogicalRecord logicalRecord =
+                new LogicalRecord("urn:ddi:%s:lr:1".formatted(agency), agency, "lr", "1", null, null);
         Ddi4DataRelationship dataRelationship = new Ddi4DataRelationship(
                 Ddi4DataRelationship.TYPE_NAME,
                 CogsDate.ofDateTime("2026-01-01T00:00:00Z"),

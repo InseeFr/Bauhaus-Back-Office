@@ -39,69 +39,55 @@ class SentinelValuesRoundTripTest {
     @Test
     void missingValuesReference_survivesRoundTrip_withCodeRepresentation() throws XmlException {
         VariableRepresentation rep = new VariableRepresentation(
-                null,
-                new CodeRepresentation(
-                        CodeRepresentation.TYPE_NAME, false, Reference.of("fr.insee", "cl-1", "1", "CodeList")),
-                null,
-                null,
-                null,
-                MMVR_REF);
+                null, new CodeRepresentation(false, Reference.of("fr.insee", "cl-1", "1", "CodeList")), MMVR_REF);
 
         VariableRepresentation roundTripped = roundTrip(rep);
 
         assertThat(roundTripped.missingValuesReference()).isEqualTo(MMVR_REF);
-        assertThat(roundTripped.codeRepresentation().codeListReference().id()).isEqualTo("cl-1");
+        assertThat(((CodeRepresentation) roundTripped.valueRepresentation())
+                        .codeListReference()
+                        .id())
+                .isEqualTo("cl-1");
     }
 
     @Test
     void missingValuesReference_survivesRoundTrip_withNumericRepresentation() throws XmlException {
         VariableRepresentation rep = new VariableRepresentation(
                 null,
-                null,
                 new NumericRepresentation(
-                        NumericRepresentation.TYPE_NAME,
                         CodeValue.numericType("Integer"),
                         new NumberRange(new RangeValue(false, 0.0), new RangeValue(true, 100.0))),
-                null,
-                null,
                 MMVR_REF);
 
         VariableRepresentation roundTripped = roundTrip(rep);
 
         assertThat(roundTripped.missingValuesReference()).isEqualTo(MMVR_REF);
-        assertThat(roundTripped.numericRepresentation().numericTypeCode()).isEqualTo(CodeValue.numericType("Integer"));
+        assertThat(((NumericRepresentation) roundTripped.valueRepresentation()).numericTypeCode())
+                .isEqualTo(CodeValue.numericType("Integer"));
     }
 
     @Test
     void missingValuesReference_survivesRoundTrip_withDateTimeRepresentation() throws XmlException {
         VariableRepresentation rep = new VariableRepresentation(
-                null,
-                null,
-                null,
-                new DateTimeRepresentation(DateTimeRepresentation.TYPE_NAME, CodeValue.dateType("Date"), "yyyy-MM-dd"),
-                null,
-                MMVR_REF);
+                null, new DateTimeRepresentation(CodeValue.dateType("Date"), "yyyy-MM-dd"), MMVR_REF);
 
         VariableRepresentation roundTripped = roundTrip(rep);
 
         assertThat(roundTripped.missingValuesReference()).isEqualTo(MMVR_REF);
-        assertThat(roundTripped.dateTimeRepresentation().dateTypeCode()).isEqualTo(CodeValue.dateType("Date"));
+        assertThat(((DateTimeRepresentation) roundTripped.valueRepresentation()).dateTypeCode())
+                .isEqualTo(CodeValue.dateType("Date"));
     }
 
     @Test
     void missingValuesReference_survivesRoundTrip_withTextRepresentation() throws XmlException {
-        VariableRepresentation rep = new VariableRepresentation(
-                null,
-                null,
-                null,
-                null,
-                new TextRepresentation(TextRepresentation.TYPE_NAME, 255, 1, "[A-Z]+", true),
-                MMVR_REF);
+        VariableRepresentation rep =
+                new VariableRepresentation(null, new TextRepresentation(255, 1, "[A-Z]+", true), MMVR_REF);
 
         VariableRepresentation roundTripped = roundTrip(rep);
 
         assertThat(roundTripped.missingValuesReference()).isEqualTo(MMVR_REF);
-        assertThat(roundTripped.textRepresentation().maxLength()).isEqualTo(255);
+        assertThat(((TextRepresentation) roundTripped.valueRepresentation()).maxLength())
+                .isEqualTo(255);
     }
 
     @Test

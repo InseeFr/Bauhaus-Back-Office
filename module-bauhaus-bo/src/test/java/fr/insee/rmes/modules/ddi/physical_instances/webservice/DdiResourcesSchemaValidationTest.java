@@ -104,7 +104,6 @@ class DdiResourcesSchemaValidationTest {
                   "Label": [{"@language": "fr-FR", "@value": "Structure"}],
                   "LogicalRecord": [
                     {
-                      "$type": "LogicalRecordType",
                       "URN": "urn:ddi:fr.insee:lr-1:1", "Agency": "fr.insee", "ID": "lr-1", "Version": "1",
                       "Label": [{"@language": "fr-FR", "@value": "Enregistrement logique"}],
                       "VariablesInRecord": {
@@ -124,7 +123,7 @@ class DdiResourcesSchemaValidationTest {
                   "VariableName": [{"@language": "fr-FR", "@value": "copy"}],
                   "Label": [{"@language": "fr-FR", "@value": "cocpy"}],
                   "VariableRepresentation": {
-                    "CodeRepresentation": {
+                    "ValueRepresentation": {
                       "$type": "CodeRepresentationBaseType",
                       "BlankIsMissingValue": false,
                       "CodeListReference": {"$type": "CodeList", "URN": "urn:ddi:fr.insee:cl-1:1", "Agency": "fr.insee", "ID": "cl-1", "Version": "1"}
@@ -140,7 +139,6 @@ class DdiResourcesSchemaValidationTest {
                   "Label": [{"@language": "fr-FR", "@value": "Liste"}],
                   "Code": [
                     {
-                      "$type": "CodeType",
                       "URN": "urn:ddi:fr.insee:code-1:1", "Agency": "fr.insee", "ID": "code-1", "Version": "1",
                       "Value": {"StringValue": "1"},
                       "CategoryReference": {"$type": "Category", "URN": "urn:ddi:fr.insee:cat-1:1", "Agency": "fr.insee", "ID": "cat-1", "Version": "1"}
@@ -256,7 +254,6 @@ class DdiResourcesSchemaValidationTest {
                         null,
                         LangStrings.of("fr-FR", "Structure"),
                         List.of(new LogicalRecord(
-                                LogicalRecord.TYPE_NAME,
                                 "urn:ddi:fr.insee:lr-1:1",
                                 "fr.insee",
                                 "lr-1",
@@ -278,12 +275,7 @@ class DdiResourcesSchemaValidationTest {
                         new VariableRepresentation(
                                 null,
                                 new CodeRepresentation(
-                                        CodeRepresentation.TYPE_NAME,
-                                        false,
-                                        Reference.of("fr.insee", "cl-1", "1", Ddi4CodeList.TYPE_NAME)),
-                                null,
-                                null,
-                                null,
+                                        false, Reference.of("fr.insee", "cl-1", "1", Ddi4CodeList.TYPE_NAME)),
                                 null),
                         null)),
                 List.of(new Ddi4CodeList(
@@ -296,7 +288,6 @@ class DdiResourcesSchemaValidationTest {
                         LangStrings.of("fr-FR", "Liste"),
                         null,
                         List.of(new Code(
-                                Code.TYPE_NAME,
                                 "urn:ddi:fr.insee:code-1:1",
                                 "fr.insee",
                                 "code-1",

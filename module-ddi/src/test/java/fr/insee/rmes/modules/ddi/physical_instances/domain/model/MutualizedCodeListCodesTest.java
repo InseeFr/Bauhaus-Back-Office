@@ -9,7 +9,6 @@ class MutualizedCodeListCodesTest {
 
     private static Code code(String id, String value, String categoryId) {
         return new Code(
-                Code.TYPE_NAME,
                 "urn:ddi:fr.insee:" + id + ":1",
                 "fr.insee",
                 id,
@@ -21,7 +20,6 @@ class MutualizedCodeListCodesTest {
 
     private static Code withChildren(Code parent, Code... children) {
         return new Code(
-                parent.type(),
                 parent.urn(),
                 parent.agency(),
                 parent.id(),

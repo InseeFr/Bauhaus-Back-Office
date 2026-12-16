@@ -148,7 +148,6 @@ class StoredVersionsTest {
                 null,
                 List.of(new LangString("fr", "Mon DR")),
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
                         Reference.synthesizeUrn(AGENCY, "lr-1", "1"),
                         AGENCY,
                         "lr-1",
@@ -174,12 +173,7 @@ class StoredVersionsTest {
                 new VariableRepresentation(
                         null,
                         new CodeRepresentation(
-                                CodeRepresentation.TYPE_NAME,
-                                null,
-                                Reference.of(AGENCY, codeListId, codeListVersion, Ddi4CodeList.TYPE_NAME)),
-                        null,
-                        null,
-                        null,
+                                null, Reference.of(AGENCY, codeListId, codeListVersion, Ddi4CodeList.TYPE_NAME)),
                         null),
                 null);
     }
@@ -205,6 +199,6 @@ class StoredVersionsTest {
     }
 
     private static Reference codeListReference(Ddi4Variable variable) {
-        return variable.variableRepresentation().codeRepresentation().codeListReference();
+        return ((CodeRepresentation) variable.variableRepresentation().valueRepresentation()).codeListReference();
     }
 }

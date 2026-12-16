@@ -6,7 +6,6 @@ import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Code(
-        @JsonProperty("$type") String type,
         @JsonProperty("URN") String urn,
         @JsonProperty("Agency") String agency,
         @JsonProperty("ID") String id,
@@ -19,7 +18,6 @@ public record Code(
     public static final String TYPE_NAME = "CodeType";
 
     public Code(
-            String type,
             String urn,
             String agency,
             String id,
@@ -27,6 +25,6 @@ public record Code(
             Reference categoryReference,
             ValueType value,
             List<Code> code) {
-        this(type, urn, agency, id, version, categoryReference, value, code, null);
+        this(urn, agency, id, version, categoryReference, value, code, null);
     }
 }
