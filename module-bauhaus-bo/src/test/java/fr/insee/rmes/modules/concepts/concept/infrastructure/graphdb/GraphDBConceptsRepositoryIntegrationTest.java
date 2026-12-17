@@ -1,6 +1,6 @@
 package fr.insee.rmes.modules.concepts.concept.infrastructure.graphdb;
 
-import static fr.insee.rmes.testcontainers.GraphDbTestProperties.registerGestion;
+import static fr.insee.rmes.testcontainers.GraphDbTestProperties.registerGestionAndDedicatedPublication;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptsFetchException;
@@ -49,7 +49,7 @@ class GraphDBConceptsRepositoryIntegrationTest extends WithGraphDBContainer {
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
-        registerGestion(registry);
+        registerGestionAndDedicatedPublication(registry);
         container
                 .withInitFolder("fr/insee/rmes/modules/concepts/concept/infrastructure/graphdb")
                 .withTrigFiles("graphdb-concepts-repository-it.trig");
