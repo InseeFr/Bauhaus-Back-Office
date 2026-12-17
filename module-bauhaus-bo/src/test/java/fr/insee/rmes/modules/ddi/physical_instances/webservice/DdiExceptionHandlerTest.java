@@ -10,18 +10,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausUriBuilder;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.DuplicateDdiValueException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.InvalidReuseVariablesException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.InvalidRolloverException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.MissingSchemeException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.StudyUnitNotFoundException;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI3toDDI4ConverterService;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIItemConvertService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.Ddi4SchemaService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI3toDDI4ConverterService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,9 +49,6 @@ class DdiExceptionHandlerTest {
     private DDIItemConvertService ddiItemConvertService;
 
     @Mock
-    private UserProvider userProvider;
-
-    @Mock
     private UserService userService;
 
     @Mock
@@ -66,7 +63,6 @@ class DdiExceptionHandlerTest {
                 ddi4toDdi3ConverterService,
                 ddi3toDdi4ConverterService,
                 ddiItemConvertService,
-                userProvider,
                 userService,
                 bauhausUriBuilder,
                 mock(Ddi4SchemaService.class));
@@ -89,6 +85,23 @@ class DdiExceptionHandlerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("No study unit found for physical instance fr.insee/pi-111"))
                 .andExpect(jsonPath("$.code").value("DDI_STUDY_UNIT_NOT_FOUND"));
+    }
+
+    @Test
+    void should_return_bad_request_with_code_when_a_code_value_is_duplicated_in_a_list() throws Exception {
+        doThrow(DuplicateDdiValueException.codeValue("fr.insee", "cl-1", "1"))
+                .when(ddiService)
+                .updateFullPhysicalInstance(eq("fr.insee"), eq("pi-111"), any());
+
+        mockMvc.perform(put("/ddi/physical-instance/fr.insee/pi-111")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"items": [{"$type": "PhysicalInstance", "Agency": "fr.insee", "ID": "pi-111", "Version": "1"}]}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("DDI_DUPLICATE_CODE_VALUE"))
+                .andExpect(jsonPath("$.params.id").value("cl-1"))
+                .andExpect(jsonPath("$.params.value").value("1"));
     }
 
     @Test

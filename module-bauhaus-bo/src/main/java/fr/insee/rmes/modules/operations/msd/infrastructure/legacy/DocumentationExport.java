@@ -4,23 +4,23 @@ import static fr.insee.rmes.Constants.GOAL_COMITE_LABEL;
 import static fr.insee.rmes.Constants.GOAL_RMES;
 
 import fr.insee.rmes.Constants;
-import fr.insee.rmes.bauhaus_services.OrganizationsService;
-import fr.insee.rmes.bauhaus_services.code_list.export.CodesListExport;
-import fr.insee.rmes.bauhaus_services.code_list.export.ExportedCodesList;
-import fr.insee.rmes.bauhaus_services.operations.OperationsParentRepository;
-import fr.insee.rmes.bauhaus_services.operations.documentations.DocumentationsUtils;
-import fr.insee.rmes.bauhaus_services.operations.documentations.documents.DocumentsUtils;
-import fr.insee.rmes.bauhaus_services.operations.indicators.IndicatorsRepository;
-import fr.insee.rmes.bauhaus_services.operations.operations.OperationsRepository;
-import fr.insee.rmes.bauhaus_services.operations.series.SeriesRepository;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.RmesBadRequestException;
-import fr.insee.rmes.model.operations.Indicator;
-import fr.insee.rmes.model.operations.Operation;
-import fr.insee.rmes.model.operations.documentations.MSD;
+import fr.insee.rmes.modules.codeslists.legacy.services.export.CodesListExport;
+import fr.insee.rmes.modules.codeslists.legacy.services.export.ExportedCodesList;
+import fr.insee.rmes.modules.operations.legacy.model.Indicator;
+import fr.insee.rmes.modules.operations.legacy.model.Operation;
+import fr.insee.rmes.modules.operations.legacy.model.documentations.MSD;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.LegacyDocumentationRepository;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsRepository;
+import fr.insee.rmes.modules.operations.legacy.services.indicators.IndicatorsRepository;
+import fr.insee.rmes.modules.operations.legacy.services.operations.OperationsRepository;
+import fr.insee.rmes.modules.operations.legacy.services.series.SeriesRepository;
 import fr.insee.rmes.modules.operations.series.domain.model.Series;
 import fr.insee.rmes.modules.organisations.domain.model.OrganisationOption;
-import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationService;
+import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationRepository;
+import fr.insee.rmes.modules.organisations.legacy.services.OrganizationsService;
 import fr.insee.rmes.utils.*;
 import java.io.IOException;
 import java.io.InputStream;
@@ -46,7 +46,7 @@ public class DocumentationExport {
     static final Logger logger = LoggerFactory.getLogger(DocumentationExport.class);
 
     public static final String DOCUMENTATION = "documentation";
-    final ExportUtils exportUtils;
+    final ExportResponseBuilder exportResponseBuilder;
 
     final SeriesRepository seriesRepository;
 
@@ -60,10 +60,10 @@ public class DocumentationExport {
 
     final OrganizationsService organizationsServiceImpl;
 
-    final OrganisationService organisationService;
+    final OrganisationRepository organisationRepository;
 
-    final DocumentationsUtils documentationsUtils;
-    final DocumentsUtils documentsUtils;
+    final LegacyDocumentationRepository legacyDocumentationRepository;
+    final DocumentsRepository documentsRepository;
     static final String XSL_FILE = "/xslTransformerFiles/sims2fodt.xsl";
     static final String XML_PATTERN_RMES = "/xslTransformerFiles/simsRmes/rmesPatternContent.xml";
     static final String ZIP_RMES = "/xslTransformerFiles/simsRmes/toZipForRmes.zip";
@@ -74,26 +74,26 @@ public class DocumentationExport {
 
     public DocumentationExport(
             @Value("${fr.insee.rmes.bauhaus.filenames.maxlength}") int maxLength,
-            DocumentsUtils documentsUtils,
-            ExportUtils exportUtils,
+            DocumentsRepository documentsRepository,
+            ExportResponseBuilder exportResponseBuilder,
             SeriesRepository seriesRepository,
             OperationsRepository operationsRepository,
             IndicatorsRepository indicatorsRepository,
             OperationsParentRepository operationsParentRepository,
             CodesListExport codeListServiceImpl,
             OrganizationsService organizationsServiceImpl,
-            OrganisationService organisationService,
-            DocumentationsUtils documentationsUtils) {
-        this.exportUtils = exportUtils;
+            OrganisationRepository organisationRepository,
+            LegacyDocumentationRepository legacyDocumentationRepository) {
+        this.exportResponseBuilder = exportResponseBuilder;
         this.seriesRepository = seriesRepository;
         this.operationsRepository = operationsRepository;
         this.indicatorsRepository = indicatorsRepository;
         this.operationsParentRepository = operationsParentRepository;
         this.codeListServiceImpl = codeListServiceImpl;
         this.organizationsServiceImpl = organizationsServiceImpl;
-        this.organisationService = organisationService;
-        this.documentationsUtils = documentationsUtils;
-        this.documentsUtils = documentsUtils;
+        this.organisationRepository = organisationRepository;
+        this.legacyDocumentationRepository = legacyDocumentationRepository;
+        this.documentsRepository = documentsRepository;
         this.maxLength = maxLength;
     }
 
@@ -121,7 +121,7 @@ public class DocumentationExport {
         xmlContent.put(Constants.PARAMETERS_FILE, parametersXML);
 
         Exporter exporter;
-        JSONObject sims = this.documentationsUtils.getDocumentationByIdSims(id);
+        JSONObject sims = this.legacyDocumentationRepository.getDocumentationByIdSims(id);
 
         if (documents) {
             exporter = (xml, xsl, xmlPattern, zip, documentation) ->
@@ -130,7 +130,7 @@ public class DocumentationExport {
             String fileName =
                     FilesUtils.generateFinalFileNameWithoutExtension(sims.getString(Constants.LABEL_LG1), maxLength);
             exporter = (xml, xsl, xmlPattern, zip, documentation) ->
-                    exportUtils.exportAsODT(fileName, xml, xsl, xmlPattern, zip, documentation);
+                    exportResponseBuilder.exportAsODT(fileName, xml, xsl, xmlPattern, zip, documentation);
         }
         return export(exporter, xmlContent, patternAndZip);
     }
@@ -151,14 +151,14 @@ public class DocumentationExport {
 
         try {
 
-            Path directory = Files.createTempDirectory("sims");
+            Path directory = PrivateTempFiles.directory("sims");
             logger.debug("Creating tempory directory {}", directory);
             Path simsDirectory = Files.createDirectory(Path.of(directory.toString(), fileName));
             logger.debug("Creating tempory directory {}", simsDirectory);
 
             logger.debug("Generating the InputStream for the SIMS {}", simsId);
 
-            InputStream input = exportUtils.exportAsInputStream(
+            InputStream input = exportResponseBuilder.exportAsInputStream(
                     fileName, xmlContent, xslFile, xmlPattern, zip, objectType, FilesUtils.ODT_EXTENSION);
             if (input == null) {
                 logger.debug("Error when creating the export of the SIMS {}", simsId);
@@ -194,24 +194,24 @@ public class DocumentationExport {
 
     private Set<String> exportRubricsDocuments(JSONObject sims, Path directory) throws IOException, RmesException {
         Set<String> history = new HashSet<>();
-        JSONArray documents = documentsUtils.getDocumentsUriAndUrlForSims(sims.getString("id"));
+        JSONArray documents = documentsRepository.getDocumentsUriAndUrlForSims(sims.getString("id"));
         Set<String> missingDocuments = new HashSet<>();
 
         for (int i = 0; i < documents.length(); i++) {
             JSONObject document = documents.getJSONObject(i);
-            String url = DocumentsUtils.getDocumentUrlFromDocument(document);
+            String url = DocumentsRepository.getDocumentUrlFromDocument(document);
             if (!history.contains(url)) {
                 history.add(url);
                 logger.debug("Extracting document {}", url);
 
-                String documentFilename = DocumentsUtils.getDocumentNameFromUrl(url);
+                String documentFilename = DocumentsRepository.getDocumentNameFromUrl(url);
 
-                if (!documentsUtils.existsInStorage(documentFilename)) {
+                if (!documentsRepository.existsInStorage(documentFilename)) {
                     missingDocuments.add(document.getString("id"));
                 } else {
                     String documentFileName =
                             FilesUtils.generateFinalFileNameWithExtension(UriUtils.getLastPartFromUri(url), maxLength);
-                    try (InputStream inputStream = documentsUtils.retrieveDocumentFromStorage(documentFilename)) {
+                    try (InputStream inputStream = documentsRepository.retrieveDocumentFromStorage(documentFilename)) {
                         Path documentDirectory = Path.of(directory.toString(), "documents");
                         if (!Files.exists(documentDirectory)) {
                             logger.debug("Creating the documents folder");
@@ -246,7 +246,7 @@ public class DocumentationExport {
         String parametersXML = XsltUtils.buildParams(lg1, lg2, includeEmptyFields, targetType);
         xmlContent.put(Constants.PARAMETERS_FILE, parametersXML);
 
-        return exportUtils.exportFilesAsResponse(xmlContent);
+        return exportResponseBuilder.exportFilesAsResponse(xmlContent);
     }
 
     public ResponseEntity<Resource> exportMetadataReport(
@@ -326,7 +326,8 @@ public class DocumentationExport {
 
         String organizationsXML = XMLUtils.produceXMLResponse(organizationsServiceImpl.getOrganizations());
 
-        String simsXML = XMLUtils.produceResponse(documentationsUtils.getFullSimsForXml(id), "application/xml");
+        String simsXML =
+                XMLUtils.produceResponse(legacyDocumentationRepository.getFullSimsForXml(id), "application/xml");
         neededCodeLists.addAll(XMLUtils.getTagValues(simsXML, Constants.CODELIST));
 
         neededCodeLists = neededCodeLists.stream().distinct().toList();
@@ -350,7 +351,7 @@ public class DocumentationExport {
     }
 
     private String buildShellSims() throws RmesException {
-        MSD msd = documentationsUtils.getMSD();
+        MSD msd = legacyDocumentationRepository.getMSD();
         return XMLUtils.produceXMLResponse(msd);
     }
 
@@ -382,7 +383,7 @@ public class DocumentationExport {
         // Batch retrieval for better performance
         Map<String, OrganisationOption> organisationsMap;
         try {
-            organisationsMap = organisationService.getOrganisationsMap(validStamps);
+            organisationsMap = organisationRepository.getOrganisationsMap(validStamps);
         } catch (Exception e) {
             logger.error("Failed to batch retrieve organizations, falling back to original stamps: {}", e.getMessage());
             return stamps;

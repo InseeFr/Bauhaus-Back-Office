@@ -14,9 +14,11 @@ public record BauhausConfiguration(
         String appHost,
         Map<String, ModuleSettings> modules,
         String version,
-        String baseGraph) {
+        String baseGraph,
+        Map<String, List<String>> hiddenFields) {
     public BauhausConfiguration {
         modules = modules == null ? Map.of() : modules;
+        hiddenFields = hiddenFields == null ? Map.of() : hiddenFields;
         AuthenticationMode.fromEnv(env);
     }
 

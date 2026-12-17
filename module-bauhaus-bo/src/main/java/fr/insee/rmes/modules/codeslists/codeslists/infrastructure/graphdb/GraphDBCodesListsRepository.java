@@ -1,9 +1,6 @@
 package fr.insee.rmes.modules.codeslists.codeslists.infrastructure.graphdb;
 
 import fr.insee.rmes.BauhausLanguagesProperties;
-import fr.insee.rmes.bauhaus_services.code_list.CodeListKind;
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.bauhaus_services.rdf_utils.RdfTriples;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.ontologies.INSEE;
 import fr.insee.rmes.modules.codeslists.codeslists.domain.exceptions.CodesListsFetchException;
@@ -11,7 +8,10 @@ import fr.insee.rmes.modules.codeslists.codeslists.domain.exceptions.CodesListsS
 import fr.insee.rmes.modules.codeslists.codeslists.domain.model.CodesList;
 import fr.insee.rmes.modules.codeslists.codeslists.domain.model.PersistedCodesList;
 import fr.insee.rmes.modules.codeslists.codeslists.domain.port.serverside.CodesListsRepository;
+import fr.insee.rmes.modules.codeslists.legacy.services.CodeListKind;
 import fr.insee.rmes.modules.commons.hexagonal.ServerSideAdaptor;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.utils.DateUtils;

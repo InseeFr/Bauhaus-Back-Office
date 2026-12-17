@@ -1,7 +1,7 @@
 package fr.insee.rmes.config;
 
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausUriBuilder;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
 import java.util.Optional;
 
 /**

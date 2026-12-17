@@ -60,6 +60,18 @@ class FilesOperationsDocumentFileStorageTest {
     }
 
     @Test
+    void should_give_the_size_of_a_stored_file() throws Exception {
+        Files.writeString(gestion.resolve("Note.pdf"), "contenu");
+
+        assertThat(storage.size("Note.pdf")).hasValue(7);
+    }
+
+    @Test
+    void should_have_no_size_for_an_absent_file() {
+        assertThat(storage.size("Absent.pdf")).isEmpty();
+    }
+
+    @Test
     void should_give_the_file_name_of_an_url() {
         assertThat(storage.fileNameOf("file:///opt/app/data/storage/gestion/Note_technique.pdf"))
                 .isEqualTo("Note_technique.pdf");

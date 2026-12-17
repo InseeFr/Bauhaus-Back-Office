@@ -439,6 +439,22 @@ class DomainAccessPrivilegesCheckerTest {
     }
 
     @Test
+    void should_grant_access_to_a_series_group_whose_contributor_matches_the_user_stamp()
+            throws MissingUserInformationException, StampFetchException, UnsupportedModuleException {
+        givenUpdateWithStampStrategyOnContributorsStamps(RBAC.Module.OPERATION_SERIES_GROUP, "STAMP-01");
+
+        assertThat(hasAccess("OPERATION_SERIES_GROUP", "UPDATE")).isTrue();
+    }
+
+    @Test
+    void should_deny_access_to_a_series_group_whose_contributor_does_not_match_the_user_stamp()
+            throws MissingUserInformationException, StampFetchException, UnsupportedModuleException {
+        givenUpdateWithStampStrategyOnContributorsStamps(RBAC.Module.OPERATION_SERIES_GROUP, "STAMP-02");
+
+        assertThat(hasAccess("OPERATION_SERIES_GROUP", "UPDATE")).isFalse();
+    }
+
+    @Test
     void should_grant_access_to_an_operation_whose_parent_series_creator_matches_the_user_stamp()
             throws MissingUserInformationException, StampFetchException, UnsupportedModuleException {
         givenUserWithPrivilege(

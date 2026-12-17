@@ -24,8 +24,8 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.InvalidReu
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.MissingSchemeException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.exceptions.StudyUnitNotFoundException;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.*;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI3toDDI4ConverterService;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI4toDDI3ConverterService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI3toDDI4ConverterService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI4toDDI3ConverterService;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -524,6 +524,35 @@ class DDIRepositoryImplTest {
     }
 
     @Test
+    void createPhysicalInstance_writesTheDescriptionInTheCitation() {
+        stubPhysicalInstanceCreation();
+
+        ddiRepository.createPhysicalInstance(new CreatePhysicalInstanceRequest(
+                "New PI", "New DR", "New LR", null, null, null, null, "Fichier <de> septembre"));
+
+        assertThat(createdPhysicalInstanceXml())
+                .contains("<dc:description xml:lang=\"fr-FR\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">"
+                        + "Fichier &lt;de&gt; septembre</dc:description>");
+    }
+
+    @Test
+    void createPhysicalInstance_writesNoDescriptionWhenItIsBlank() {
+        stubPhysicalInstanceCreation();
+
+        ddiRepository.createPhysicalInstance(
+                new CreatePhysicalInstanceRequest("New PI", "New DR", "New LR", null, null, null, null, " "));
+
+        assertThat(createdPhysicalInstanceXml()).doesNotContain("description");
+    }
+
+    private String createdPhysicalInstanceXml() {
+        ArgumentCaptor<ColecticaCreateItemRequest> bodyCaptor =
+                ArgumentCaptor.forClass(ColecticaCreateItemRequest.class);
+        verify(colecticaClient).createOrUpdateItems(bodyCaptor.capture());
+        return bodyCaptor.getValue().items().getFirst().item();
+    }
+
+    @Test
     void shouldWriteConfiguredVersionResponsibilityInTheXmlOfCreatedItems() {
         CreatePhysicalInstanceRequest request =
                 new CreatePhysicalInstanceRequest("New PI", "New DR", "New LR", null, null, null, null);
@@ -619,8 +648,7 @@ class DDIRepositoryImplTest {
                 "1",
                 null,
                 null,
-                List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME, "urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", null, null)));
+                List.of(new LogicalRecord("urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", null, null)));
 
         Ddi4Response mockDdi4Response = new Ddi4Response(
                 "ddi:4.0",
@@ -742,8 +770,7 @@ class DDIRepositoryImplTest {
                 "1",
                 null,
                 null,
-                List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME, "urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", null, null)));
+                List.of(new LogicalRecord("urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", null, null)));
         Ddi4Response mockDdi4Response = new Ddi4Response(
                 "ddi:4.0",
                 List.of(Reference.of(agencyId, instanceId, "1", "PhysicalInstance")),
@@ -1001,7 +1028,6 @@ class DDIRepositoryImplTest {
                 LangStrings.of("fr-FR", "ma code list"),
                 null,
                 List.of(new Code(
-                        Code.TYPE_NAME,
                         "urn:ddi:fr.insee:6a290143-b9f6-43d3-92ac-70c3b2f516c1:1",
                         agencyId,
                         "6a290143-b9f6-43d3-92ac-70c3b2f516c1",
@@ -1823,13 +1849,7 @@ class DDIRepositoryImplTest {
                 null,
                 existingDrLabel,
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
-                        "urn:ddi:fr.insee:lr-123:1",
-                        agencyId,
-                        "lr-123",
-                        "1",
-                        existingLrLabel,
-                        null)));
+                        "urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", existingLrLabel, null)));
 
         Ddi4Response mockDdi4Response = new Ddi4Response(
                 "ddi:4.0",
@@ -1914,13 +1934,7 @@ class DDIRepositoryImplTest {
                 null,
                 null, // No existing label
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
-                        "urn:ddi:fr.insee:lr-123:1",
-                        agencyId,
-                        "lr-123",
-                        "1",
-                        null,
-                        null)) // No existing label
+                        "urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", null, null)) // No existing label
                 );
 
         Ddi4Response mockDdi4Response = new Ddi4Response(
@@ -2014,13 +2028,7 @@ class DDIRepositoryImplTest {
                 null,
                 existingDrLabel,
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
-                        "urn:ddi:fr.insee:lr-123:1",
-                        agencyId,
-                        "lr-123",
-                        "1",
-                        existingLrLabel,
-                        null)));
+                        "urn:ddi:fr.insee:lr-123:1", agencyId, "lr-123", "1", existingLrLabel, null)));
 
         Ddi4Response mockDdi4Response = new Ddi4Response(
                 "ddi:4.0",
@@ -3764,9 +3772,7 @@ class DDIRepositoryImplTest {
                         "1",
                         LangStrings.of("fr-FR", "Valeurs sentinelles NSP/REF"),
                         List.of(new CodeRepresentation(
-                                CodeRepresentation.TYPE_NAME,
-                                false,
-                                Reference.of(agencyId, "cl-sentinelles", "1", "CodeList")))));
+                                false, Reference.of(agencyId, "cl-sentinelles", "1", "CodeList")))));
 
         // La CodeList référencée est récupérée et parsée pour l'aperçu des codes.
         lenient()
@@ -3796,7 +3802,6 @@ class DDIRepositoryImplTest {
                         null,
                         List.of(
                                 new Code(
-                                        Code.TYPE_NAME,
                                         "urn:ddi:fr.insee:c1:1",
                                         agencyId,
                                         "c1",
@@ -3805,7 +3810,6 @@ class DDIRepositoryImplTest {
                                         ValueType.of("NSP"),
                                         null),
                                 new Code(
-                                        Code.TYPE_NAME,
                                         "urn:ddi:fr.insee:c2:1",
                                         agencyId,
                                         "c2",
@@ -4263,6 +4267,40 @@ class DDIRepositoryImplTest {
                         PhysicalInstanceSearchRow::groupAlternateTitles,
                         PhysicalInstanceSearchRow::studyUnitAlternateTitles)
                 .containsExactly(tuple(List.of("RP", "CENS"), List.of("SAEC 2026")));
+    }
+
+    @Test
+    void getPhysicalInstanceSearchRows_carriesTheDescriptionOfThePhysicalInstance() {
+        String agency = "agency1";
+        String piType = "a51e85bb-6259-4488-8df2-f08cb43485f8";
+        when(instanceConfiguration.itemTypes())
+                .thenReturn(ColecticaTestItemTypes.configuredWith(Map.of("PhysicalInstance", piType)));
+        when(colecticaClient.queryAdvanced(anyList()))
+                .thenReturn(new ColecticaAdvancedResponse(
+                        List.of(
+                                advancedPhysicalInstance(agency, "pi-1", piType),
+                                advancedPhysicalInstance(agency, "pi-2", piType)),
+                        2,
+                        null));
+        when(colecticaClient.query(List.of(STUDY_UNIT_ITEM_TYPE)))
+                .thenReturn(new ColecticaResponse(List.of(), 0, 0, null, null, null));
+        when(colecticaClient.query(List.of(GROUP_ITEM_TYPE)))
+                .thenReturn(new ColecticaResponse(List.of(), 0, 0, null, null, null));
+        String piXml = "<Fragment xmlns=\"ddi:instance:3_3\" xmlns:r=\"ddi:reusable:3_3\">"
+                + "<PhysicalInstance xmlns=\"ddi:physicalinstance:3_3\"><r:Citation>"
+                + "<r:Title><r:String xml:lang=\"fr-FR\">20260930</r:String></r:Title>"
+                + "<description xml:lang=\"en-GB\" xmlns=\"http://purl.org/dc/elements/1.1/\">September file</description>"
+                + "<description xml:lang=\"fr-FR\" xmlns=\"http://purl.org/dc/elements/1.1/\">Fichier de septembre</description>"
+                + "</r:Citation></PhysicalInstance></Fragment>";
+        when(colecticaClient.getDescriptions(anyList())).thenReturn(new ColecticaItemResponse[] {
+            new ColecticaItemResponse(piType, agency, 1, "pi-1", piXml, null, null, false, false, false, null)
+        });
+
+        List<PhysicalInstanceSearchRow> rows = ddiRepository.getPhysicalInstanceSearchRows();
+
+        assertThat(rows)
+                .extracting(PhysicalInstanceSearchRow::id, PhysicalInstanceSearchRow::description)
+                .containsExactly(tuple("pi-1", "Fichier de septembre"), tuple("pi-2", null));
     }
 
     /** Fragment DDI 3.3 d'un Group ou d'une StudyUnit dont la citation porte ces titres alternatifs. */
@@ -5254,6 +5292,11 @@ class DDIRepositoryImplTest {
 
     /** Stubs d'un PATCH de la PI {@code instanceId} : lecture de l'existant, conversion, enregistrement. */
     private ArgumentCaptor<Ddi4Response> stubPhysicalInstancePatch(String agencyId, String instanceId) {
+        return stubPhysicalInstancePatch(agencyId, instanceId, new Citation(LangStrings.of("fr-FR", "Old PI")));
+    }
+
+    private ArgumentCaptor<Ddi4Response> stubPhysicalInstancePatch(
+            String agencyId, String instanceId, Citation currentCitation) {
         // Lus seulement quand le PATCH rattache la PI à une StudyUnit.
         lenient()
                 .when(instanceConfiguration.itemTypes())
@@ -5268,7 +5311,7 @@ class DDIRepositoryImplTest {
                 instanceId,
                 "1",
                 null,
-                new Citation(LangStrings.of("fr-FR", "Old PI")),
+                currentCitation,
                 List.of(Reference.of(agencyId, "dr-1", "1", "DataRelationship")));
         Ddi4DataRelationship currentDataRelationship = new Ddi4DataRelationship(
                 Ddi4DataRelationship.TYPE_NAME,
@@ -5279,8 +5322,7 @@ class DDIRepositoryImplTest {
                 "1",
                 null,
                 null,
-                List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME, "urn:ddi:fr.insee:lr-1:1", agencyId, "lr-1", "1", null, null)));
+                List.of(new LogicalRecord("urn:ddi:fr.insee:lr-1:1", agencyId, "lr-1", "1", null, null)));
         Ddi4Response currentInstance = new Ddi4Response(
                 "ddi:4.0",
                 List.of(Reference.of(agencyId, instanceId, "1", "PhysicalInstance")),
@@ -5363,6 +5405,57 @@ class DDIRepositoryImplTest {
                 "Groupe BPE",
                 List.of(),
                 List.of());
+    }
+
+    private static final Citation CITATION_WITH_DESCRIPTION =
+            new Citation(LangStrings.of("fr-FR", "Old PI"), null, LangStrings.of("fr-FR", "Ancienne description"));
+
+    private static UpdatePhysicalInstanceRequest patchWithDescription(String description) {
+        return new UpdatePhysicalInstanceRequest("New PI", "New DR", "New LR", null, null, null, null, description);
+    }
+
+    @Test
+    void updatePhysicalInstance_keepsTheCurrentDescriptionWhenThePatchCarriesNone() {
+        ArgumentCaptor<Ddi4Response> saved = stubPhysicalInstancePatch("fr.insee", "pi-1", CITATION_WITH_DESCRIPTION);
+
+        ddiRepository.updatePhysicalInstance("fr.insee", "pi-1", patchWithDescription(null));
+
+        Citation citation = saved.getValue().physicalInstance().getFirst().citation();
+        assertThat(citation.title()).containsExactly(new LangString("fr-FR", "New PI"));
+        assertThat(citation.dublinCoreDescription()).containsExactly(new LangString("fr-FR", "Ancienne description"));
+    }
+
+    @Test
+    void updatePhysicalInstance_replacesTheDescription() {
+        ArgumentCaptor<Ddi4Response> saved = stubPhysicalInstancePatch("fr.insee", "pi-1", CITATION_WITH_DESCRIPTION);
+
+        ddiRepository.updatePhysicalInstance("fr.insee", "pi-1", patchWithDescription("Nouvelle description"));
+
+        assertThat(saved.getValue().physicalInstance().getFirst().citation().dublinCoreDescription())
+                .containsExactly(new LangString("fr-FR", "Nouvelle description"));
+    }
+
+    @Test
+    void updatePhysicalInstance_removesTheDescriptionWhenThePatchCarriesABlankOne() {
+        ArgumentCaptor<Ddi4Response> saved = stubPhysicalInstancePatch("fr.insee", "pi-1", CITATION_WITH_DESCRIPTION);
+
+        ddiRepository.updatePhysicalInstance("fr.insee", "pi-1", patchWithDescription(""));
+
+        assertThat(saved.getValue().physicalInstance().getFirst().citation().dublinCoreDescription())
+                .isNull();
+    }
+
+    @Test
+    void updatePhysicalInstance_keepsTheAlternateTitlesOfTheCitation() {
+        ArgumentCaptor<Ddi4Response> saved = stubPhysicalInstancePatch(
+                "fr.insee",
+                "pi-1",
+                new Citation(LangStrings.of("fr-FR", "Old PI"), LangStrings.of("fr-FR", "PI"), null));
+
+        ddiRepository.updatePhysicalInstance("fr.insee", "pi-1", patchWithDescription(null));
+
+        assertThat(saved.getValue().physicalInstance().getFirst().citation().alternateTitle())
+                .containsExactly(new LangString("fr-FR", "PI"));
     }
 
     @Test
@@ -5593,7 +5686,6 @@ class DDIRepositoryImplTest {
                 null,
                 LangStrings.of("en-GB", "Source DR"),
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
                         "urn:ddi:fr.insee:lr-src:1",
                         agencyId,
                         "lr-src",
@@ -5952,7 +6044,6 @@ class DDIRepositoryImplTest {
                         null,
                         LangStrings.of("en-GB", "Source DR"),
                         List.of(new LogicalRecord(
-                                LogicalRecord.TYPE_NAME,
                                 "urn:ddi:fr.insee:lr-src:1",
                                 agencyId,
                                 "lr-src",
@@ -5993,7 +6084,6 @@ class DDIRepositoryImplTest {
                 null,
                 LangStrings.of("en-GB", "Source DR"),
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
                         "urn:ddi:fr.insee:lr-src:1",
                         agencyId,
                         "lr-src",

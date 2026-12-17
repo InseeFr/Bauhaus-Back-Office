@@ -3,10 +3,10 @@ package fr.insee.rmes.testcontainers.queries.bauhaus_services.distribution;
 import static org.junit.jupiter.api.Assertions.*;
 
 import fr.insee.rmes.AppSpringBootTest;
-import fr.insee.rmes.bauhaus_services.distribution.DistributionService;
 import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
 import fr.insee.rmes.modules.datasets.distributions.model.Distribution;
+import fr.insee.rmes.modules.datasets.legacy.services.distribution.DistributionService;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import fr.insee.rmes.testcontainers.GraphDbTestProperties;
 import fr.insee.rmes.testcontainers.WithGraphDBContainer;

@@ -54,7 +54,6 @@
       ],
       "LogicalRecord": [
         {
-          "$type": "LogicalRecordType",
           "URN": "urn:ddi:fr.insee:d153c521-8c26-4425-9be9-d92fcbe73e7d:1",
           "Agency": "fr.insee",
           "ID": "d153c521-8c26-4425-9be9-d92fcbe73e7d",
@@ -116,7 +115,7 @@
         }
       ],
       "VariableRepresentation": {
-        "CodeRepresentation": {
+        "ValueRepresentation": {
           "$type": "CodeRepresentationBaseType",
           "BlankIsMissingValue": false,
           "CodeListReference": {
@@ -152,7 +151,7 @@
         }
       ],
       "VariableRepresentation": {
-        "TextRepresentation": {
+        "ValueRepresentation": {
           "$type": "TextRepresentationBaseType",
           "BlankIsMissingValue": false
         }
@@ -181,7 +180,7 @@
         }
       ],
       "VariableRepresentation": {
-        "CodeRepresentation": {
+        "ValueRepresentation": {
           "$type": "CodeRepresentationBaseType",
           "BlankIsMissingValue": false,
           "CodeListReference": {
@@ -212,7 +211,6 @@
       ],
       "Code": [
         {
-          "$type": "CodeType",
           "URN": "urn:ddi:fr.insee:24d68426-d1fe-3ec4-ae52-16189a38d14b:1",
           "Agency": "fr.insee",
           "ID": "24d68426-d1fe-3ec4-ae52-16189a38d14b",
@@ -229,7 +227,6 @@
           }
         },
         {
-          "$type": "CodeType",
           "URN": "urn:ddi:fr.insee:21ace00e-b920-3c6d-a8be-7e71a257920b:1",
           "Agency": "fr.insee",
           "ID": "21ace00e-b920-3c6d-a8be-7e71a257920b",
@@ -246,7 +243,6 @@
           }
         },
         {
-          "$type": "CodeType",
           "URN": "urn:ddi:fr.insee:96904d6b-eb88-38d0-8642-6885a274c57d:1",
           "Agency": "fr.insee",
           "ID": "96904d6b-eb88-38d0-8642-6885a274c57d",

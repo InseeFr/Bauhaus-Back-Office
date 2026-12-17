@@ -3,11 +3,11 @@ package fr.insee.rmes.modules.operations.series.webservice;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 
 import fr.insee.rmes.Constants;
-import fr.insee.rmes.bauhaus_services.OperationsDocumentationsService;
-import fr.insee.rmes.bauhaus_services.OperationsService;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.commons.configuration.ConditionalOnModule;
 import fr.insee.rmes.modules.operations.families.webservice.FamilyResources;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsDocumentationsService;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsService;
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
 import fr.insee.rmes.modules.users.webservice.HasCreateAccess;

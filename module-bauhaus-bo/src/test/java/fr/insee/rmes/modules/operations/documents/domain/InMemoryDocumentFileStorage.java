@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.OptionalLong;
 
 /** Faux stockage en mémoire : un fichier par nom, désigné par l'URL {@code file:///gestion/<nom>}. */
 public final class InMemoryDocumentFileStorage implements DocumentFileStorage {
@@ -50,6 +51,12 @@ public final class InMemoryDocumentFileStorage implements DocumentFileStorage {
     @Override
     public void delete(String fileName) {
         files.remove(fileName);
+    }
+
+    @Override
+    public OptionalLong size(String fileName) {
+        byte[] content = files.get(fileName);
+        return content == null ? OptionalLong.empty() : OptionalLong.of(content.length);
     }
 
     @Override

@@ -3,14 +3,17 @@ package fr.insee.rmes.modules.operations.msd.webservice;
 import static org.mockito.Mockito.when;
 
 import fr.insee.rmes.AppSpringBootTest;
-import fr.insee.rmes.bauhaus_services.OperationsDocumentationsService;
-import fr.insee.rmes.bauhaus_services.OperationsService;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.commons.domain.GenericInternalServerException;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsDocumentationsService;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsService;
 import fr.insee.rmes.modules.operations.msd.domain.OperationDocumentationRubricWithoutRangeException;
 import fr.insee.rmes.modules.operations.msd.domain.model.DocumentationAttribute;
+import fr.insee.rmes.modules.operations.msd.domain.model.MetadataReportExportSize;
+import fr.insee.rmes.modules.operations.msd.domain.model.commands.MetadataExportRequest;
 import fr.insee.rmes.modules.operations.msd.domain.port.clientside.DocumentationExportService;
 import fr.insee.rmes.modules.operations.msd.domain.port.clientside.DocumentationService;
+import fr.insee.rmes.modules.operations.msd.webservice.response.MetadataReportExportSizeResponse;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -67,5 +70,17 @@ class MetadataReportResourcesTest {
         Assertions.assertTrue(secondAttribute.hasLink("self"), "Second attribute should have self link");
         Assertions.assertTrue(
                 secondAttribute.getLink("self").get().getHref().contains("/operations/metadataAttribute/attr-2"));
+    }
+
+    @Test
+    void should_estimate_the_size_of_the_export_with_the_requested_options() throws GenericInternalServerException {
+        MetadataReportResources metadataReportResources = new MetadataReportResources(
+                operationsService, documentationsService, documentationService, documentationExportService);
+        when(documentationExportService.estimateExportSize(new MetadataExportRequest("1998", false, true, false, true)))
+                .thenReturn(new MetadataReportExportSize(1_620_000, 2));
+
+        var response = metadataReportResources.estimateSimsExportSize("1998", false, true, false, true);
+
+        Assertions.assertEquals(new MetadataReportExportSizeResponse(1_620_000, 2), response);
     }
 }

@@ -7,6 +7,7 @@ import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptsFetchExc
 import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptsSaveException;
 import fr.insee.rmes.modules.concepts.concept.domain.model.Concept;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptDashboardItem;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptExportSizes;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptId;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptToValidate;
 import fr.insee.rmes.modules.concepts.concept.domain.model.PartialConcept;
@@ -34,6 +35,8 @@ public interface ConceptsService {
 
     void validateConcepts(List<ConceptId> ids)
             throws ConceptsFetchException, ConceptsSaveException, ConceptAlreadyPublishedException;
+
+    ConceptExportSizes estimateExportSizes(List<String> ids) throws ConceptsFetchException;
 
     void deleteConcept(ConceptId id) throws ConceptsFetchException, ConceptsSaveException, ConceptNotFoundException;
 }

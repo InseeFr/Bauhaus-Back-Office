@@ -5,11 +5,11 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import fr.insee.rmes.bauhaus_services.OperationsDocumentationsService;
-import fr.insee.rmes.bauhaus_services.OperationsService;
-import fr.insee.rmes.model.operations.PartialOperationSeries;
-import fr.insee.rmes.model.operations.PartialOperationSeriesBuilder;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
+import fr.insee.rmes.modules.operations.legacy.model.PartialOperationSeries;
+import fr.insee.rmes.modules.operations.legacy.model.PartialOperationSeriesBuilder;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsDocumentationsService;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

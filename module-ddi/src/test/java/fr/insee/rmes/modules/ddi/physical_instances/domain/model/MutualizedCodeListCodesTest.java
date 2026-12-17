@@ -9,7 +9,6 @@ class MutualizedCodeListCodesTest {
 
     private static Code code(String id, String value, String categoryId) {
         return new Code(
-                Code.TYPE_NAME,
                 "urn:ddi:fr.insee:" + id + ":1",
                 "fr.insee",
                 id,
@@ -17,6 +16,17 @@ class MutualizedCodeListCodesTest {
                 categoryId == null ? null : Reference.of("fr.insee", categoryId, "1", "Category"),
                 ValueType.of(value),
                 null);
+    }
+
+    private static Code withChildren(Code parent, Code... children) {
+        return new Code(
+                parent.urn(),
+                parent.agency(),
+                parent.id(),
+                parent.version(),
+                parent.categoryReference(),
+                parent.value(),
+                List.of(children));
     }
 
     private static Ddi4Category category(String id, List<LangString> label) {
@@ -69,5 +79,45 @@ class MutualizedCodeListCodesTest {
         assertThat(MutualizedCodeListCodes.from(
                         new Ddi4Response(Ddi4Response.SCHEMA_ID, null, null, null, null, null, null, null), "fr-FR"))
                 .isNull();
+    }
+
+    @Test
+    void keepsTheSubCodesOfAHierarchicalListUnderTheirParent() {
+        Ddi4CodeList codeList = new Ddi4CodeList(
+                Ddi4CodeList.TYPE_NAME,
+                null,
+                "urn:ddi:fr.insee:cl-1:1",
+                "fr.insee",
+                "cl-1",
+                "1",
+                LangStrings.of("fr-FR", "Activités"),
+                null,
+                List.of(withChildren(
+                        code("c-A", "A", "cat-A"),
+                        withChildren(code("c-01", "01", "cat-01"), code("c-011", "011", null)))));
+        Ddi4Response response = new Ddi4Response(
+                Ddi4Response.SCHEMA_ID,
+                List.of(Reference.of("fr.insee", "cl-1", "1", "CodeList")),
+                null,
+                null,
+                null,
+                List.of(codeList),
+                List.of(
+                        category("cat-A", LangStrings.of("fr-FR", "Agriculture")),
+                        category("cat-01", LangStrings.of("fr-FR", "Culture"))),
+                null);
+
+        MutualizedCodeListCodes result = MutualizedCodeListCodes.from(response, "fr-FR");
+
+        assertThat(result.codes())
+                .containsExactly(new MutualizedCodeListCodes.Entry(
+                        "c-A",
+                        "A",
+                        "Agriculture",
+                        List.of(new MutualizedCodeListCodes.Entry(
+                                "c-01",
+                                "01",
+                                "Culture",
+                                List.of(new MutualizedCodeListCodes.Entry("c-011", "011", ""))))));
     }
 }

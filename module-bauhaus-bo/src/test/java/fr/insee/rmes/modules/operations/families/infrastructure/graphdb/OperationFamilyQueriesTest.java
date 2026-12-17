@@ -1,6 +1,6 @@
 package fr.insee.rmes.modules.operations.families.infrastructure.graphdb;
 
-import static fr.insee.rmes.persistance.sparql_queries.SparqlQueryNormalizer.normalize;
+import static fr.insee.rmes.modules.commons.legacy.queries.SparqlQueryNormalizer.normalize;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;

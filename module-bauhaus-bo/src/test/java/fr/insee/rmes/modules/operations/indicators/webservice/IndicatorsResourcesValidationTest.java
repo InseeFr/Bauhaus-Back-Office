@@ -1,6 +1,8 @@
 package fr.insee.rmes.modules.operations.indicators.webservice;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasItem;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -10,10 +12,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.OperationsService;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import fr.insee.rmes.modules.operations.indicators.domain.model.IndicatorLink;
 import fr.insee.rmes.modules.operations.indicators.domain.model.commands.IndicatorCommand;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +42,7 @@ class IndicatorsResourcesValidationTest {
 
     private static final String VALID_BODY = """
             {"prefLabelLg1":"Indicateur","prefLabelLg2":"Indicator","idSims":"sims-1","created":"2026-09-23",
-             "wasGeneratedBy":[{"id":"s1","type":"series"}]}""";
+             "creators":["DG75-L201"],"wasGeneratedBy":[{"id":"s1","type":"series"}]}""";
 
     @MockitoBean
     private OperationsService operationsService;
@@ -54,7 +56,7 @@ class IndicatorsResourcesValidationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[*].field").value("prefLabelLg1"))
+                .andExpect(jsonPath("$.errors[*].field", hasItem("prefLabelLg1")))
                 .andExpect(jsonPath("$.errors[0].message").value("Ce champ est obligatoire."));
 
         verify(operationsService, never()).setIndicator(any(), any());
@@ -68,6 +70,19 @@ class IndicatorsResourcesValidationTest {
                 .andExpect(status().isBadRequest());
 
         verify(operationsService, never()).setIndicator(any(), any());
+    }
+
+    @Test
+    void post_indicator_without_english_label_creators_or_generating_series_is_rejected() throws Exception {
+        mockMvc.perform(post("/operations/indicator")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"prefLabelLg1":"Indicateur","creators":[],"wasGeneratedBy":[]}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field")
+                        .value(containsInAnyOrder("prefLabelLg2", "creators", "wasGeneratedBy")));
+
+        verify(operationsService, never()).setIndicator(any());
     }
 
     @Test

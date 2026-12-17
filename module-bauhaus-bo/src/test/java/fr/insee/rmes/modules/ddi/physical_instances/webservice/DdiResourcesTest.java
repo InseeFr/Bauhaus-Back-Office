@@ -24,15 +24,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausUriBuilder;
 import fr.insee.rmes.domain.exceptions.RmesException;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
 import fr.insee.rmes.modules.commons.webservice.UnexpectedErrorHandler;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.*;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI3toDDI4ConverterService;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIItemConvertService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.Ddi4SchemaService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI3toDDI4ConverterService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.webservice.response.CodeListSummaryResponse;
 import fr.insee.rmes.modules.ddi.physical_instances.webservice.response.OperationStudyUnitResponse;
 import fr.insee.rmes.modules.ddi.physical_instances.webservice.response.PartialPhysicalInstanceResponse;
@@ -42,7 +42,6 @@ import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationExcep
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.domain.model.User;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
@@ -84,9 +83,6 @@ class DdiResourcesTest {
     private DDIItemConvertService ddiItemConvertService;
 
     @Mock
-    private UserProvider userProvider;
-
-    @Mock
     private UserService userService;
 
     @Mock
@@ -101,7 +97,6 @@ class DdiResourcesTest {
                 ddi4toDdi3ConverterService,
                 ddi3toDdi4ConverterService,
                 ddiItemConvertService,
-                userProvider,
                 userService,
                 bauhausUriBuilder,
                 mock(Ddi4SchemaService.class));
@@ -120,7 +115,7 @@ class DdiResourcesTest {
         expectedInstances.add(new PartialPhysicalInstance("pi-2", "Physical Instance 2", new Date(), "fr.insee"));
         when(ddiService.getPhysicalInstances()).thenReturn(expectedInstances);
 
-        ResponseEntity<List<PartialPhysicalInstanceResponse>> response = ddiResources.getPhysicalInstances();
+        ResponseEntity<List<PartialPhysicalInstanceResponse>> response = ddiResources.getPhysicalInstances(null);
 
         List<PartialPhysicalInstanceResponse> result = assertOkListOfSize(response, 2);
 
@@ -353,7 +348,8 @@ class DdiResourcesTest {
                         null,
                         null,
                         null,
-                        null));
+                        null,
+                        request.physicalInstanceDescription()));
 
         // Then
         assertOkDdi4Json(result);
@@ -475,7 +471,8 @@ class DdiResourcesTest {
                 request.studyUnitId(),
                 request.studyUnitAgency(),
                 request.groupId(),
-                request.groupAgency()));
+                request.groupAgency(),
+                request.physicalInstanceDescription()));
 
         // Then
         Ddi4Response responseBody = assertOkDdi4Json(result);
@@ -538,7 +535,7 @@ class DdiResourcesTest {
                 .thenReturn(expectedDdi4Response);
 
         // When
-        ResponseEntity<Ddi4Response> result = ddiResources.convertDdi3ToDdi4(ddi3Request);
+        ResponseEntity<Ddi4Response> result = ddiResources.convertDdi3ToDdi4(asConversionRequest(ddi3Request));
 
         // Then
         Ddi4Response responseBody = assertOkDdi4Json(result);
@@ -580,7 +577,7 @@ class DdiResourcesTest {
                 .thenReturn(emptyDdi4);
 
         // When
-        ResponseEntity<Ddi4Response> result = ddiResources.convertDdi3ToDdi4(emptyDdi3);
+        ResponseEntity<Ddi4Response> result = ddiResources.convertDdi3ToDdi4(asConversionRequest(emptyDdi3));
 
         // Then
         assertNotNull(result);
@@ -683,10 +680,10 @@ class DdiResourcesTest {
     void shouldGetPhysicalInstancesFilteredByStamp() throws Exception, MissingUserInformationException {
         List<PartialPhysicalInstance> filteredInstances =
                 List.of(new PartialPhysicalInstance("pi-1", "Physical Instance 1", new Date(), "fr.insee"));
-        givenStampUserReadingPhysicalInstances(userProvider, userService);
+        givenStampUserReadingPhysicalInstances(userService);
         when(ddiService.getPhysicalInstancesFilteredByStamp(Set.of("stamp-A"))).thenReturn(filteredInstances);
 
-        ResponseEntity<List<PartialPhysicalInstanceResponse>> response = ddiResources.getPhysicalInstances();
+        ResponseEntity<List<PartialPhysicalInstanceResponse>> response = ddiResources.getPhysicalInstances(null);
 
         List<PartialPhysicalInstanceResponse> result = assertOkListOfSize(response, 1);
         assertEquals("pi-1", result.getFirst().getId());
@@ -699,14 +696,14 @@ class DdiResourcesTest {
     void getPhysicalInstances_returnsFullList_forAnInseeUserWhoseRoleIsStamp()
             throws Exception, MissingUserInformationException {
         User inseeManager = new User("user-1", List.of("Gestionnaire_variables_RMESGNCS"), Set.of("stamp-A"), "insee");
-        when(userProvider.findUser()).thenReturn(Optional.of(inseeManager));
+        when(userService.findUser(any())).thenReturn(Optional.of(inseeManager));
         // La source de l'utilisateur est transmise : INSEE donne READ ALL (addInseeReadPrivileges).
         when(userService.computeStrategy(inseeManager, RBAC.Module.DDI_PHYSICALINSTANCE, RBAC.Privilege.READ))
                 .thenReturn(RBAC.Strategy.ALL);
         when(ddiService.getPhysicalInstances())
                 .thenReturn(List.of(new PartialPhysicalInstance("pi-1", "PI 1", new Date(), "fr.insee")));
 
-        ResponseEntity<List<PartialPhysicalInstanceResponse>> response = ddiResources.getPhysicalInstances();
+        ResponseEntity<List<PartialPhysicalInstanceResponse>> response = ddiResources.getPhysicalInstances(null);
 
         assertEquals(1, response.getBody().size());
         verify(ddiService, never()).getPhysicalInstancesFilteredByStamp(any());
@@ -716,10 +713,10 @@ class DdiResourcesTest {
     void getPhysicalInstances_returnsEmptyList_whenReadStrategyIsNone()
             throws Exception, MissingUserInformationException {
         User userWithoutDdiRole = new User("user-1", List.of("Utilisateur_RMESGNCS"), Set.of("stamp-A"));
-        when(userProvider.findUser()).thenReturn(Optional.of(userWithoutDdiRole));
+        when(userService.findUser(any())).thenReturn(Optional.of(userWithoutDdiRole));
         givenReadStrategy(RBAC.Strategy.NONE);
 
-        ResponseEntity<List<PartialPhysicalInstanceResponse>> response = ddiResources.getPhysicalInstances();
+        ResponseEntity<List<PartialPhysicalInstanceResponse>> response = ddiResources.getPhysicalInstances(null);
 
         assertEquals(List.of(), response.getBody());
         verify(ddiService, never()).getPhysicalInstances();
@@ -728,9 +725,9 @@ class DdiResourcesTest {
     @Test
     void getPhysicalInstances_returnsEmptyList_whenUserCannotBeResolved()
             throws Exception, MissingUserInformationException {
-        when(userProvider.findUser()).thenThrow(new MissingUserInformationException("no user"));
+        when(userService.findUser(any())).thenThrow(new MissingUserInformationException("no user"));
 
-        ResponseEntity<List<PartialPhysicalInstanceResponse>> response = ddiResources.getPhysicalInstances();
+        ResponseEntity<List<PartialPhysicalInstanceResponse>> response = ddiResources.getPhysicalInstances(null);
 
         assertEquals(List.of(), response.getBody());
         verify(ddiService, never()).getPhysicalInstances();
@@ -740,10 +737,11 @@ class DdiResourcesTest {
     void searchPhysicalInstances_returnsEmptyList_whenReadStrategyIsNone()
             throws Exception, MissingUserInformationException {
         User userWithoutDdiRole = new User("user-1", List.of("Utilisateur_RMESGNCS"), Set.of("stamp-A"));
-        when(userProvider.findUser()).thenReturn(Optional.of(userWithoutDdiRole));
+        when(userService.findUser(any())).thenReturn(Optional.of(userWithoutDdiRole));
         givenReadStrategy(RBAC.Strategy.NONE);
 
-        ResponseEntity<List<PhysicalInstanceSearchResponse>> response = ddiResources.searchPhysicalInstances(null);
+        ResponseEntity<List<PhysicalInstanceSearchResponse>> response =
+                ddiResources.searchPhysicalInstances(null, null);
 
         assertEquals(List.of(), response.getBody());
         verify(ddiService, never()).searchPhysicalInstances();
@@ -767,7 +765,8 @@ class DdiResourcesTest {
                 List.of("G1", "GRP"));
         when(ddiService.searchPhysicalInstances()).thenReturn(List.of(row));
 
-        ResponseEntity<List<PhysicalInstanceSearchResponse>> response = ddiResources.searchPhysicalInstances(null);
+        ResponseEntity<List<PhysicalInstanceSearchResponse>> response =
+                ddiResources.searchPhysicalInstances(null, null);
 
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -780,6 +779,32 @@ class DdiResourcesTest {
         assertEquals(List.of("SO"), body.getFirst().studyUnitAlternateTitles());
         assertEquals(List.of("G1", "GRP"), body.getFirst().groupAlternateTitles());
         verify(ddiService).searchPhysicalInstances();
+    }
+
+    @Test
+    void search_physical_instances_exposes_the_description_of_each_row() {
+        givenReadStrategy(RBAC.Strategy.ALL);
+        PhysicalInstanceSearchRow row = new PhysicalInstanceSearchRow(
+                "fr.insee",
+                "pi-1",
+                "20260930",
+                new Date(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                List.of(),
+                List.of(),
+                "Fichier de septembre");
+        when(ddiService.searchPhysicalInstances()).thenReturn(List.of(row));
+
+        ResponseEntity<List<PhysicalInstanceSearchResponse>> response =
+                ddiResources.searchPhysicalInstances(null, null);
+
+        assertEquals(
+                "Fichier de septembre", assertBodyOfSize(response, 1).getFirst().description());
     }
 
     @Test
@@ -801,7 +826,7 @@ class DdiResourcesTest {
         when(ddiService.searchPhysicalInstances()).thenReturn(List.of(row));
 
         ResponseEntity<List<PhysicalInstanceSearchResponse>> response =
-                ddiResources.searchPhysicalInstances("no-cache");
+                ddiResources.searchPhysicalInstances("no-cache", null);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -818,7 +843,7 @@ class DdiResourcesTest {
         givenReadStrategy(RBAC.Strategy.ALL);
         when(ddiService.searchPhysicalInstances()).thenReturn(List.of());
 
-        ddiResources.searchPhysicalInstances("No-Store");
+        ddiResources.searchPhysicalInstances("No-Store", null);
 
         verify(ddiService).evictPhysicalInstanceSearchRowsCache();
     }
@@ -828,7 +853,7 @@ class DdiResourcesTest {
         givenReadStrategy(RBAC.Strategy.ALL);
         when(ddiService.searchPhysicalInstances()).thenReturn(List.of());
 
-        ddiResources.searchPhysicalInstances(null);
+        ddiResources.searchPhysicalInstances(null, null);
 
         verify(ddiService, never()).evictPhysicalInstanceSearchRowsCache();
     }
@@ -836,11 +861,12 @@ class DdiResourcesTest {
     @Test
     void searchPhysicalInstances_appliesStampStrategy() throws MissingUserInformationException, RmesException {
         PhysicalInstanceSearchRow row = searchRow();
-        givenStampUserReadingPhysicalInstances(userProvider, userService);
+        givenStampUserReadingPhysicalInstances(userService);
         when(ddiService.searchPhysicalInstancesFilteredByStamp(Set.of("stamp-A")))
                 .thenReturn(List.of(row));
 
-        ResponseEntity<List<PhysicalInstanceSearchResponse>> response = ddiResources.searchPhysicalInstances(null);
+        ResponseEntity<List<PhysicalInstanceSearchResponse>> response =
+                ddiResources.searchPhysicalInstances(null, null);
 
         assertNotNull(response.getBody());
         assertEquals(1, response.getBody().size());
@@ -920,6 +946,25 @@ class DdiResourcesTest {
                 List.of(),
                 List.of(),
                 null);
+    }
+
+    private static Ddi3ConversionRequest asConversionRequest(Ddi3Response ddi3) {
+        return new Ddi3ConversionRequest(
+                ddi3.options(),
+                ddi3.items().stream()
+                        .map(item -> new Ddi3ConversionRequest.Item(
+                                item.itemType(),
+                                item.agencyId(),
+                                item.version(),
+                                item.identifier(),
+                                item.item(),
+                                item.versionDate(),
+                                item.versionResponsibility(),
+                                item.isPublished(),
+                                item.isDeprecated(),
+                                item.isProvisional(),
+                                item.itemFormat()))
+                        .toList());
     }
 
     private Ddi3Response createMockDdi3Response() {

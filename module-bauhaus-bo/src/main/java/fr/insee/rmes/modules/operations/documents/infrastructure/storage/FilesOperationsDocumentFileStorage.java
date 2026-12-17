@@ -6,6 +6,7 @@ import fr.insee.rmes.modules.commons.hexagonal.ServerSideAdaptor;
 import fr.insee.rmes.modules.operations.documents.domain.port.serverside.DocumentFileStorage;
 import java.io.InputStream;
 import java.nio.file.Path;
+import java.util.OptionalLong;
 
 /**
  * Fichiers des documents en gestion, sur le stockage configuré (disque ou minio). Tout se lit et
@@ -51,6 +52,11 @@ public class FilesOperationsDocumentFileStorage implements DocumentFileStorage {
     @Override
     public void delete(String fileName) {
         filesOperations.delete(file(fileName));
+    }
+
+    @Override
+    public OptionalLong size(String fileName) {
+        return filesOperations.size(file(fileName));
     }
 
     @Override

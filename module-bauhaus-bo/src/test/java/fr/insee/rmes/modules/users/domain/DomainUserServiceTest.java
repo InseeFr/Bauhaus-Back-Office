@@ -84,6 +84,20 @@ class DomainUserServiceTest {
     }
 
     @Test
+    void should_find_the_decoded_user() throws MissingUserInformationException {
+        givenDecodedUser(ADMIN_USER);
+
+        assertThat(userService.findUser(PRINCIPAL)).contains(ADMIN_USER);
+    }
+
+    @Test
+    void should_find_no_user_when_the_principal_is_not_decoded() throws MissingUserInformationException {
+        givenNoDecodedUser();
+
+        assertThat(userService.findUser(PRINCIPAL)).isEmpty();
+    }
+
+    @Test
     void should_throw_exception_when_get_user_fails() throws MissingUserInformationException {
         givenNoDecodedUser();
 

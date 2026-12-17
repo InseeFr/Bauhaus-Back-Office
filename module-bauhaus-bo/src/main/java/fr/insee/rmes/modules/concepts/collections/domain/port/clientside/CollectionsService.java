@@ -14,6 +14,7 @@ import fr.insee.rmes.modules.concepts.collections.domain.model.CollectionToValid
 import fr.insee.rmes.modules.concepts.collections.domain.model.CompactCollection;
 import fr.insee.rmes.modules.concepts.collections.domain.model.commands.CreateCollectionCommand;
 import fr.insee.rmes.modules.concepts.collections.domain.model.commands.UpdateCollectionCommand;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptExportSizes;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Language;
 import java.util.List;
 import java.util.Optional;
@@ -52,4 +53,6 @@ public interface CollectionsService {
     CollectionExport exportCollectionsZip(
             List<CollectionId> ids, CollectionExportType type, Language language, boolean withConcepts)
             throws CollectionsFetchException;
+
+    ConceptExportSizes estimateExportSizes(List<CollectionId> ids) throws CollectionsFetchException;
 }

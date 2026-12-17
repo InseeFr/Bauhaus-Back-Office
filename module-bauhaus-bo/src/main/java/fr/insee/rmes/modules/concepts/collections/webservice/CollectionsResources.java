@@ -3,12 +3,15 @@ package fr.insee.rmes.modules.concepts.collections.webservice;
 import static fr.insee.rmes.modules.commons.webservice.ValidationMessages.REQUIRED;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
+import fr.insee.rmes.exceptions.ErrorCodes;
 import fr.insee.rmes.modules.commons.configuration.ConditionalOnModule;
+import fr.insee.rmes.modules.commons.webservice.ApiError;
 import fr.insee.rmes.modules.concepts.collections.domain.exceptions.*;
 import fr.insee.rmes.modules.concepts.collections.domain.model.CollectionExport;
 import fr.insee.rmes.modules.concepts.collections.domain.model.CollectionExportType;
 import fr.insee.rmes.modules.concepts.collections.domain.model.CollectionId;
 import fr.insee.rmes.modules.concepts.collections.domain.port.clientside.CollectionsService;
+import fr.insee.rmes.modules.concepts.concept.webservice.response.ConceptExportSizesResponse;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Language;
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
@@ -105,6 +108,13 @@ public class CollectionsResources {
         }
     }
 
+    @ExceptionHandler(CollectionLabelAlreadyUsedException.class)
+    ResponseEntity<ApiError> labelAlreadyUsed(CollectionLabelAlreadyUsedException e) {
+        return ResponseEntity.badRequest()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new ApiError(e.getMessage(), ErrorCodes.CONCEPT_COLLECTION_EXISTING_PREF_LABEL_LG1));
+    }
+
     @PostMapping(produces = MediaType.TEXT_PLAIN_VALUE)
     @HasCreateAccess(module = RBAC.Module.CONCEPT_COLLECTION, owners = "{#collection.contributor()}")
     String create(@Valid @RequestBody CreateCollectionRequest collection, HttpServletResponse response) {
@@ -144,6 +154,20 @@ public class CollectionsResources {
         } catch (InvalidCreateCollectionCommandException | InvalidCollectionIdException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         } catch (CollectionsSaveException e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
+        }
+    }
+
+    @GetMapping(value = "/export-sizes/{ids}", produces = APPLICATION_JSON_VALUE)
+    @HasAccess(module = RBAC.Module.CONCEPT_COLLECTION, privilege = RBAC.Privilege.READ)
+    ConceptExportSizesResponse estimateExportSizes(@PathVariable String ids) {
+        try {
+            List<CollectionId> collectionIds =
+                    Arrays.stream(ids.split("_AND_")).map(CollectionId::new).toList();
+            return ConceptExportSizesResponse.fromDomain(this.service.estimateExportSizes(collectionIds));
+        } catch (InvalidCollectionIdException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
+        } catch (CollectionsFetchException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
         }
     }

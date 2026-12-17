@@ -3,9 +3,11 @@ package fr.insee.rmes.modules.classifications.nomenclatures.webservice;
 import static fr.insee.rmes.modules.commons.webservice.ValidationMessages.REQUIRED;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.ClassificationItem;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -51,13 +53,41 @@ public record ClassificationItemRequest(
         String changeNoteLg1Uri,
         String changeNoteLg1,
         String changeNoteLg2Uri,
-        String changeNoteLg2) {
+        String changeNoteLg2,
+        String definitionLg1ValidFrom,
+        String definitionLg1ValidUntil,
+        String definitionLg2ValidFrom,
+        String definitionLg2ValidUntil,
+        String scopeNoteLg1ValidFrom,
+        String scopeNoteLg1ValidUntil,
+        String scopeNoteLg2ValidFrom,
+        String scopeNoteLg2ValidUntil,
+        String coreContentNoteLg1ValidFrom,
+        String coreContentNoteLg1ValidUntil,
+        String coreContentNoteLg2ValidFrom,
+        String coreContentNoteLg2ValidUntil,
+        String additionalContentNoteLg1ValidFrom,
+        String additionalContentNoteLg1ValidUntil,
+        String additionalContentNoteLg2ValidFrom,
+        String additionalContentNoteLg2ValidUntil,
+        String exclusionNoteLg1ValidFrom,
+        String exclusionNoteLg1ValidUntil,
+        String exclusionNoteLg2ValidFrom,
+        String exclusionNoteLg2ValidUntil,
+        String changeNoteLg1ValidFrom,
+        String changeNoteLg1ValidUntil,
+        String changeNoteLg2ValidFrom,
+        String changeNoteLg2ValidUntil) {
 
-    private static final JsonMapper MAPPER = JsonMapper.builder().build();
+    private static final JsonMapper MAPPER = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
 
     /** Le corps attendu par le service legacy, qui le désérialise lui-même. */
-    String toLegacyJson() {
-        return MAPPER.writeValueAsString(this);
+    ClassificationItem toDomain(String id) {
+        ClassificationItem item = MAPPER.convertValue(this, ClassificationItem.class);
+        item.setId(id);
+        return item;
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)

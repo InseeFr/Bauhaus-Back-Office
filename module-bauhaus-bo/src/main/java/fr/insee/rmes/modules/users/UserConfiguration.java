@@ -3,7 +3,7 @@ package fr.insee.rmes.modules.users;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 import fr.insee.rmes.BauhausConfiguration;
-import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationsService;
+import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationsRepository;
 import fr.insee.rmes.modules.shared_kernel.domain.model.AuthenticationMode;
 import fr.insee.rmes.modules.users.domain.DomainAccessPrivilegesChecker;
 import fr.insee.rmes.modules.users.domain.DomainUserService;
@@ -142,10 +142,10 @@ public class UserConfiguration {
 
     @Bean
     public UserDecoder getProdUserProvider(
-            OrganisationsService organisationsService,
+            OrganisationsRepository organisationsRepository,
             JwtProperties jwtProperties,
             RoleClaimExtractor roleClaimExtractor) {
-        return new OidcUserDecoder(organisationsService, jwtProperties, roleClaimExtractor);
+        return new OidcUserDecoder(organisationsRepository, jwtProperties, roleClaimExtractor);
     }
 
     @Bean

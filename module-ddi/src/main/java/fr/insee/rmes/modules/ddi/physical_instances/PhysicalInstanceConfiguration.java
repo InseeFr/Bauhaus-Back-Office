@@ -1,10 +1,7 @@
 package fr.insee.rmes.modules.ddi.physical_instances;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI3toDDI4ConverterService;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIItemConvertService;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIItemConverter;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.Ddi4SchemaService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.GroupService;
@@ -14,15 +11,18 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.port.serverside.Ddi4S
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.serverside.Ddi4SchemaValidator;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.serverside.GroupRepository;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.serverside.StudyUnitRepository;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI3toDDI4ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI3toDDI4ConverterServiceImpl;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI4toDDI3ConverterServiceImpl;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDIItemConvertServiceImpl;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDIServiceImpl;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.services.Ddi4ToLifecycle33;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DomainDDIItemConvertService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DomainDDIService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DomainDdi4SchemaService;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.services.GroupServiceImpl;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DomainGroupService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DomainStudyUnitService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.services.Lifecycle33ToDdi4;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.services.StudyUnitServiceImpl;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.converters.DDIItemConverter;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.services.converters.GroupDDIItemConverter;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.services.converters.StudyUnitDDIItemConverter;
 import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.ColecticaCacheNames;
@@ -34,9 +34,13 @@ import fr.insee.rmes.modules.operation.series.domain.port.serverside.SeriesCreat
 import fr.insee.rmes.modules.operation.series.infrastructure.CachingSeriesCreatorsAdapter;
 import java.time.Clock;
 import java.util.List;
+import java.util.Set;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 
 @Configuration
 public class PhysicalInstanceConfiguration {
@@ -46,11 +50,23 @@ public class PhysicalInstanceConfiguration {
             DDIRepository repository,
             SeriesCreatorsPort seriesCreatorsPort,
             OperationIrisPort operationIrisPort,
-            CacheManager cacheManager) {
+            CacheManager cacheManager,
+            Environment environment) {
         // Cache réservé aux listes : les contrôles d'écriture (GraphDbStampChecker) relisent GraphDB.
         SeriesCreatorsPort cachedCreators = new CachingSeriesCreatorsAdapter(
                 seriesCreatorsPort, cacheManager.getCache(ColecticaCacheNames.SERIES_CREATORS));
-        return new DDIServiceImpl(repository, cachedCreators, operationIrisPort, Clock.systemDefaultZone());
+        return new DomainDDIService(
+                repository,
+                cachedCreators,
+                operationIrisPort,
+                Clock.systemDefaultZone(),
+                hiddenPhysicalInstanceFields(environment));
+    }
+
+    static Set<String> hiddenPhysicalInstanceFields(Environment environment) {
+        return Binder.get(environment)
+                .bind("fr.insee.rmes.bauhaus.hidden-fields.physical-instance", Bindable.setOf(String.class))
+                .orElse(Set.of());
     }
 
     @Bean
@@ -94,12 +110,12 @@ public class PhysicalInstanceConfiguration {
 
     @Bean
     GroupService groupService(GroupRepository groupRepository) {
-        return new GroupServiceImpl(groupRepository);
+        return new DomainGroupService(groupRepository);
     }
 
     @Bean
     StudyUnitService studyUnitService(StudyUnitRepository studyUnitRepository) {
-        return new StudyUnitServiceImpl(studyUnitRepository);
+        return new DomainStudyUnitService(studyUnitRepository);
     }
 
     @Bean
@@ -118,7 +134,7 @@ public class PhysicalInstanceConfiguration {
             DDI3toDDI4ConverterService ddi3toDdi4ConverterService,
             ColecticaConfiguration colecticaConfiguration,
             ObjectMapper objectMapper) {
-        return new DDIItemConvertServiceImpl(
+        return new DomainDDIItemConvertService(
                 converters,
                 ddi3toDdi4ConverterService,
                 colecticaConfiguration.server().itemTypes(),

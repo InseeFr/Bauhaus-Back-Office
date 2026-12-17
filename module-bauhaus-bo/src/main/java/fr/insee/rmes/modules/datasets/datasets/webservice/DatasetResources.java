@@ -3,13 +3,13 @@ package fr.insee.rmes.modules.datasets.datasets.webservice;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 import fr.insee.rmes.Constants;
-import fr.insee.rmes.bauhaus_services.datasets.DatasetService;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.commons.configuration.ConditionalOnModule;
 import fr.insee.rmes.modules.datasets.datasets.model.Dataset;
 import fr.insee.rmes.modules.datasets.datasets.model.DatasetsForSearch;
 import fr.insee.rmes.modules.datasets.datasets.model.PartialDataset;
 import fr.insee.rmes.modules.datasets.datasets.model.PatchDataset;
+import fr.insee.rmes.modules.datasets.legacy.services.datasets.DatasetService;
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
 import fr.insee.rmes.modules.users.webservice.HasCreateAccess;

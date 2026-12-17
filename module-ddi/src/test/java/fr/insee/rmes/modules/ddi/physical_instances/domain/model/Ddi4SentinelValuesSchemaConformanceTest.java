@@ -49,13 +49,13 @@ class Ddi4SentinelValuesSchemaConformanceTest {
     void missingValuesReference_matchesSchemaReferenceShape() throws Exception {
         Reference mmvrRef = Reference.of("fr.insee", "mmvr-1", "1", "ManagedMissingValuesRepresentation");
 
-        assertThat(validateAgainstDef(mmvrRef, "reference")).isEmpty();
+        assertThat(validateAgainstDef(mmvrRef, "Reference")).isEmpty();
     }
 
     @Test
     void variableWithMissingValuesReference_matchesSchemaVariableDef() throws Exception {
-        CodeRepresentation codeRepresentation = new CodeRepresentation(
-                CodeRepresentation.TYPE_NAME, null, Reference.of("fr.insee", "cl-1", "1", "CodeList"));
+        CodeRepresentation codeRepresentation =
+                new CodeRepresentation(null, Reference.of("fr.insee", "cl-1", "1", "CodeList"));
         Ddi4Variable variable = new Ddi4Variable(
                 Ddi4Variable.TYPE_NAME,
                 null,
@@ -70,9 +70,6 @@ class Ddi4SentinelValuesSchemaConformanceTest {
                 new VariableRepresentation(
                         null,
                         codeRepresentation,
-                        null,
-                        null,
-                        null,
                         Reference.of("fr.insee", "mmvr-1", "1", "ManagedMissingValuesRepresentation")),
                 null);
 
@@ -89,10 +86,7 @@ class Ddi4SentinelValuesSchemaConformanceTest {
                 "mmvr-1",
                 "1",
                 LangStrings.of("fr-FR", "Valeurs sentinelles NSP/REF"),
-                List.of(new CodeRepresentation(
-                        CodeRepresentation.TYPE_NAME,
-                        null,
-                        Reference.of("fr.insee", "cl-sentinelles-1", "1", "CodeList"))));
+                List.of(new CodeRepresentation(null, Reference.of("fr.insee", "cl-sentinelles-1", "1", "CodeList"))));
 
         assertThat(validateAgainstDef(mmvr, "ManagedMissingValuesRepresentation"))
                 .isEmpty();
@@ -100,16 +94,14 @@ class Ddi4SentinelValuesSchemaConformanceTest {
 
     @Test
     void numericRepresentation_typeCodeMatchesSchemaCodeValueType() throws Exception {
-        NumericRepresentation numeric =
-                new NumericRepresentation(NumericRepresentation.TYPE_NAME, CodeValue.numericType("Integer"), null);
+        NumericRepresentation numeric = new NumericRepresentation(CodeValue.numericType("Integer"), null);
 
         assertThat(validateAgainstDef(numeric, "NumericRepresentationBaseType")).isEmpty();
     }
 
     @Test
     void dateTimeRepresentation_typeCodeMatchesSchemaCodeValueType() throws Exception {
-        DateTimeRepresentation dateTime =
-                new DateTimeRepresentation(DateTimeRepresentation.TYPE_NAME, CodeValue.dateType("Date"), null);
+        DateTimeRepresentation dateTime = new DateTimeRepresentation(CodeValue.dateType("Date"), null);
 
         assertThat(validateAgainstDef(dateTime, "DateTimeRepresentationBaseType"))
                 .isEmpty();

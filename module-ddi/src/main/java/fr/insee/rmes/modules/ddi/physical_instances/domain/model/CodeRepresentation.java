@@ -5,9 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record CodeRepresentation(
-        @JsonProperty("$type") String type,
         @JsonProperty("BlankIsMissingValue") Boolean blankIsMissingValue,
-        @JsonProperty("CodeListReference") Reference codeListReference) {
+        @JsonProperty("CodeListReference") Reference codeListReference)
+        implements ValueRepresentation {
 
     public static final String TYPE_NAME = "CodeRepresentationBaseType";
 }

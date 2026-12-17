@@ -7,7 +7,7 @@ import fr.insee.rmes.config.GraphsPropertiesStub;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.RepositoryInitiator;
 import fr.insee.rmes.graphdb.RepositoryUtils;
-import fr.insee.rmes.persistance.sparql_queries.classifications.ClassificationFamiliesQueries;
+import fr.insee.rmes.modules.classifications.families.infrastructure.graphdb.ClassificationFamiliesQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.testcontainers.WithGraphDBContainer;
 import org.json.JSONArray;
@@ -42,21 +42,21 @@ class ClassificationFamiliesQueriesIntegrationTest extends WithGraphDBContainer 
     }
 
     @Test
-    void familyQuery_returns_the_french_label_of_the_seeded_family() throws RmesException {
+    void family_query_returns_the_french_label_of_the_seeded_family() throws RmesException {
         JSONObject result = repositoryGestion.getResponseAsObject(queries.familyQuery(FAMILY_ID));
 
         assertThat(result.getString("prefLabelLg1")).isEqualTo("Famille migration (test)");
     }
 
     @Test
-    void familyQuery_returns_nothing_for_an_unknown_family() throws RmesException {
+    void family_query_returns_nothing_for_an_unknown_family() throws RmesException {
         JSONObject result = repositoryGestion.getResponseAsObject(queries.familyQuery("famInconnue"));
 
         assertThat(result.isEmpty()).isTrue();
     }
 
     @Test
-    void familyMembersQuery_returns_the_series_attached_to_the_family() throws RmesException {
+    void family_members_query_returns_the_series_attached_to_the_family() throws RmesException {
         JSONArray result = repositoryGestion.getResponseAsArray(queries.familyMembersQuery(FAMILY_ID));
 
         assertThat(result.length()).isEqualTo(1);
@@ -69,7 +69,7 @@ class ClassificationFamiliesQueriesIntegrationTest extends WithGraphDBContainer 
     }
 
     @Test
-    void familyMembersQuery_returns_nothing_for_an_unknown_family() throws RmesException {
+    void family_members_query_returns_nothing_for_an_unknown_family() throws RmesException {
         JSONArray result = repositoryGestion.getResponseAsArray(queries.familyMembersQuery("famInconnue"));
 
         assertThat(result.length()).isZero();

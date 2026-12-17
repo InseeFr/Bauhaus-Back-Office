@@ -31,7 +31,7 @@ class CollectionsEndToEndTest extends WithGraphDBContainer {
     static final String CREATE_COLLECTION_REQUEST_JSON = """
             {
                  "id": "%s",
-                 "labels": [{"value": "label fr", "lang": "fr"}],
+                 "labels": [{"value": "%s", "lang": "fr"}],
                  "descriptions": [],
                  "creator" : "http://bauhaus/HIE000000",
                  "contributor" : "http://bauhaus/HIE000000",
@@ -73,7 +73,7 @@ class CollectionsEndToEndTest extends WithGraphDBContainer {
         JSONAssert.assertEquals("[]", fetchedCollections, true);
 
         String requestedId = "Collection-e2e-001";
-        var entityResponse = postCollection(restClient, requestedId).toEntity(String.class);
+        var entityResponse = postCollection(restClient, requestedId, "label fr").toEntity(String.class);
 
         assertThat(entityResponse.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
@@ -244,11 +244,35 @@ class CollectionsEndToEndTest extends WithGraphDBContainer {
         return "http://localhost:" + serverPort + "/api/concepts/collections";
     }
 
+    @Test
+    @Order(6)
+    @DisplayName("POST collection with a label already used returns 400 with the error code the front translates")
+    void bad_request_when_label_is_already_used() {
+        RestClient restClient = RestClient.create();
+        postCollection(restClient, "Collection-label-001", "Libellé partagé").toBodilessEntity();
+
+        restClient
+                .post()
+                .uri(collectionsEndpoint())
+                .body(CREATE_COLLECTION_REQUEST_JSON.formatted("Collection-label-002", "libelle PARTAGE"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .exchange((request, response) -> {
+                    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+                    assertThat(new JSONObject(response.bodyTo(String.class)).getString("code"))
+                            .isEqualTo("406_CONCEPT_COLLECTION_EXISTING_PREF_LABEL_LG1");
+                    return null;
+                });
+    }
+
     private RestClient.ResponseSpec postCollection(RestClient restClient, String collectionId) {
+        return postCollection(restClient, collectionId, "label " + collectionId);
+    }
+
+    private RestClient.ResponseSpec postCollection(RestClient restClient, String collectionId, String label) {
         return restClient
                 .post()
                 .uri(collectionsEndpoint())
-                .body(CREATE_COLLECTION_REQUEST_JSON.formatted(collectionId))
+                .body(CREATE_COLLECTION_REQUEST_JSON.formatted(collectionId, label))
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.TEXT_PLAIN)
                 .retrieve();

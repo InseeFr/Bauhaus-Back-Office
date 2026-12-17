@@ -83,10 +83,7 @@ final class Lifecycle33TestFixtures {
                 "mmvr-1",
                 "1",
                 LangStrings.of("fr-FR", "Valeurs sentinelles NSP/REF"),
-                List.of(new CodeRepresentation(
-                        CodeRepresentation.TYPE_NAME,
-                        false,
-                        Reference.of("fr.insee", "cl-sentinelles", "1", "CodeList"))));
+                List.of(new CodeRepresentation(false, Reference.of("fr.insee", "cl-sentinelles", "1", "CodeList"))));
     }
 
     /** The lp-id LogicalProduct, with the given scheme references. */

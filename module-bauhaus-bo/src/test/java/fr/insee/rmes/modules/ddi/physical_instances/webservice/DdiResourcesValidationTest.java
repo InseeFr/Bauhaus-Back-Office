@@ -5,19 +5,18 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausUriBuilder;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
 import fr.insee.rmes.modules.commons.webservice.ApiError;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI3toDDI4ConverterService;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIItemConvertService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.Ddi4SchemaService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.serverside.Ddi4SchemaRepository;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI3toDDI4ConverterService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DomainDdi4SchemaService;
 import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.schema.NetworkntDdi4SchemaValidator;
 import fr.insee.rmes.modules.ddi.physical_instances.webservice.response.ValidationResponse;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,9 +43,6 @@ class DdiResourcesValidationTest {
 
     @Mock
     private DDIItemConvertService ddiItemConvertService;
-
-    @Mock
-    private UserProvider userProvider;
 
     @Mock
     private UserService userService;
@@ -91,7 +87,6 @@ class DdiResourcesValidationTest {
                 ddi4toDdi3ConverterService,
                 ddi3toDdi4ConverterService,
                 ddiItemConvertService,
-                userProvider,
                 userService,
                 bauhausUriBuilder,
                 new DomainDdi4SchemaService(schemaRepository, new NetworkntDdi4SchemaValidator(schemaRepository)));
@@ -237,7 +232,6 @@ class DdiResourcesValidationTest {
                 ddi4toDdi3ConverterService,
                 ddi3toDdi4ConverterService,
                 ddiItemConvertService,
-                userProvider,
                 userService,
                 bauhausUriBuilder,
                 failing);

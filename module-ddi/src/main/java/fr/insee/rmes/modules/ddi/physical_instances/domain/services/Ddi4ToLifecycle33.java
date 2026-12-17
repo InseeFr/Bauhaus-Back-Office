@@ -11,6 +11,7 @@ import fr.insee.ddi.lifecycle33.reusable.CodeRepresentationBaseType;
 import fr.insee.ddi.lifecycle33.reusable.CodeValueType;
 import fr.insee.ddi.lifecycle33.reusable.ContentType;
 import fr.insee.ddi.lifecycle33.reusable.DateTimeRepresentationBaseType;
+import fr.insee.ddi.lifecycle33.reusable.NameType;
 import fr.insee.ddi.lifecycle33.reusable.NumberRangeType;
 import fr.insee.ddi.lifecycle33.reusable.NumberRangeValueType;
 import fr.insee.ddi.lifecycle33.reusable.NumericRepresentationBaseType;
@@ -25,8 +26,10 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CodeRepresentat
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CodeValue;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.DateTimeRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Category;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CategoryGroup;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CategoryScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeList;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeListGroup;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeListScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4DataRelationship;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Group;
@@ -34,6 +37,7 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4LogicalProd
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ManagedMissingValuesRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ManagedRepresentationScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4PhysicalInstance;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ResourcePackage;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4StudyUnit;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Variable;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4VariableScheme;
@@ -50,6 +54,7 @@ import java.math.BigInteger;
 import java.util.List;
 import javax.xml.namespace.QName;
 import org.apache.xmlbeans.XmlCursor;
+import org.purl.dc.elements.x11.SimpleLiteral;
 
 public class Ddi4ToLifecycle33 {
 
@@ -72,11 +77,11 @@ public class Ddi4ToLifecycle33 {
     }
 
     private static final String DDI_REUSABLE_NS = "ddi:reusable:3_3";
+    private static final QName DC_DESCRIPTION = new QName("http://purl.org/dc/elements/1.1/", "description");
     private static final String DDI_LOGICAL_PRODUCT_NS = "ddi:logicalproduct:3_3";
 
     /** #1592 : représentation Text sans aucun attribut, utilisée comme repli à l'export. */
-    private static final TextRepresentation EMPTY_TEXT_REPRESENTATION =
-            new TextRepresentation(TextRepresentation.TYPE_NAME, null, null, null, null);
+    private static final TextRepresentation EMPTY_TEXT_REPRESENTATION = new TextRepresentation(null, null, null, null);
 
     public FragmentDocument toPhysicalInstance(Ddi4PhysicalInstance pi) {
         FragmentDocument doc = FragmentDocument.Factory.newInstance();
@@ -100,6 +105,7 @@ public class Ddi4ToLifecycle33 {
             var titleString = piType.addNewCitation().addNewTitle().addNewString();
             titleString.setLang(first.language());
             titleString.setStringValue(first.value());
+            writeDublinCoreDescriptions(piType.getCitation(), citation);
         }
 
         if (pi.dataRelationshipReference() != null) {
@@ -197,22 +203,18 @@ public class Ddi4ToLifecycle33 {
         VariableRepresentation rep = var.variableRepresentation();
         boolean hasValueRepresentation = false;
         if (rep != null) {
-            if (rep.codeRepresentation() != null) {
-                populateCodeRepresentation(varRepType.addNewValueRepresentation(), rep.codeRepresentation());
-                hasValueRepresentation = true;
+            switch (rep.valueRepresentation()) {
+                case CodeRepresentation code ->
+                    populateCodeRepresentation(varRepType.addNewValueRepresentation(), code);
+                case NumericRepresentation numeric ->
+                    populateNumericRepresentation(varRepType.addNewValueRepresentation(), numeric);
+                case DateTimeRepresentation dateTime ->
+                    populateDateTimeRepresentation(varRepType.addNewValueRepresentation(), dateTime);
+                case TextRepresentation text ->
+                    populateTextRepresentation(varRepType.addNewValueRepresentation(), text);
+                case null -> {}
             }
-            if (rep.numericRepresentation() != null) {
-                populateNumericRepresentation(varRepType.addNewValueRepresentation(), rep.numericRepresentation());
-                hasValueRepresentation = true;
-            }
-            if (rep.dateTimeRepresentation() != null) {
-                populateDateTimeRepresentation(varRepType.addNewValueRepresentation(), rep.dateTimeRepresentation());
-                hasValueRepresentation = true;
-            }
-            if (rep.textRepresentation() != null) {
-                populateTextRepresentation(varRepType.addNewValueRepresentation(), rep.textRepresentation());
-                hasValueRepresentation = true;
-            }
+            hasValueRepresentation = rep.valueRepresentation() != null;
         }
 
         // #1592 : sans ValueRepresentation, l'export ne produit qu'un <VariableRepresentation/>
@@ -286,6 +288,10 @@ public class Ddi4ToLifecycle33 {
         codeType.addNewID().setStringValue(code.id());
         codeType.addVersion(code.version());
 
+        if (code.levelNumber() != null) {
+            codeType.setLevelNumber(BigInteger.valueOf(code.levelNumber()));
+        }
+
         if (code.categoryReference() != null) {
             populateReference(codeType.addNewCategoryReference(), code.categoryReference());
         }
@@ -327,6 +333,12 @@ public class Ddi4ToLifecycle33 {
             }
         }
 
+        if (scheme.codeListGroupReference() != null) {
+            for (Reference ref : scheme.codeListGroupReference()) {
+                populateReference(schemeType.addNewCodeListGroupReference(), ref);
+            }
+        }
+
         return doc;
     }
 
@@ -354,7 +366,147 @@ public class Ddi4ToLifecycle33 {
             }
         }
 
+        if (scheme.categoryGroupReference() != null) {
+            for (Reference ref : scheme.categoryGroupReference()) {
+                populateReference(schemeType.addNewCategoryGroupReference(), ref);
+            }
+        }
+
         return doc;
+    }
+
+    public FragmentDocument toCodeListGroup(Ddi4CodeListGroup group) {
+        FragmentDocument doc = FragmentDocument.Factory.newInstance();
+        var groupType = doc.addNewFragment().addNewCodeListGroup();
+
+        groupType.setIsUniversallyUnique(true);
+        groupType.setVersionDate(
+                group.versionDate() != null ? group.versionDate().dateTime() : null);
+        groupType.addNewURN().setStringValue(group.urn());
+        groupType.addAgency(group.agency());
+        groupType.addNewID().setStringValue(group.id());
+        groupType.addVersion(group.version());
+        stampVersionResponsibility(groupType);
+
+        if (group.typeOfCodeListGroup() != null) {
+            populateCodeValue(groupType.addNewTypeOfCodeListGroup(), group.typeOfCodeListGroup());
+        }
+        if (group.codeListGroupName() != null && !group.codeListGroupName().isEmpty()) {
+            populateName(
+                    groupType.addNewCodeListGroupName(),
+                    group.codeListGroupName().get(0));
+        }
+        if (group.label() != null && !group.label().isEmpty()) {
+            writeLabelContent(
+                    groupType.addNewLabel().addNewContent(), group.label().get(0));
+        }
+        if (group.codeListReference() != null) {
+            for (Reference ref : group.codeListReference()) {
+                populateReference(groupType.addNewCodeListReference(), ref);
+            }
+        }
+        if (group.codeListGroupReference() != null) {
+            for (Reference ref : group.codeListGroupReference()) {
+                populateReference(groupType.addNewCodeListGroupReference(), ref);
+            }
+        }
+        if (group.isOrdered() != null) {
+            groupType.setIsOrdered(group.isOrdered());
+        }
+
+        return doc;
+    }
+
+    public FragmentDocument toCategoryGroup(Ddi4CategoryGroup group) {
+        FragmentDocument doc = FragmentDocument.Factory.newInstance();
+        var groupType = doc.addNewFragment().addNewCategoryGroup();
+
+        groupType.setIsUniversallyUnique(true);
+        groupType.setVersionDate(
+                group.versionDate() != null ? group.versionDate().dateTime() : null);
+        groupType.addNewURN().setStringValue(group.urn());
+        groupType.addAgency(group.agency());
+        groupType.addNewID().setStringValue(group.id());
+        groupType.addVersion(group.version());
+        stampVersionResponsibility(groupType);
+
+        if (group.typeOfCategoryGroup() != null) {
+            populateCodeValue(groupType.addNewTypeOfCategoryGroup(), group.typeOfCategoryGroup());
+        }
+        if (group.categoryGroupName() != null && !group.categoryGroupName().isEmpty()) {
+            populateName(
+                    groupType.addNewCategoryGroupName(),
+                    group.categoryGroupName().get(0));
+        }
+        if (group.label() != null && !group.label().isEmpty()) {
+            writeLabelContent(
+                    groupType.addNewLabel().addNewContent(), group.label().get(0));
+        }
+        if (group.categoryReference() != null) {
+            for (Reference ref : group.categoryReference()) {
+                populateReference(groupType.addNewCategoryReference(), ref);
+            }
+        }
+        if (group.categoryGroupReference() != null) {
+            for (Reference ref : group.categoryGroupReference()) {
+                populateReference(groupType.addNewCategoryGroupReference(), ref);
+            }
+        }
+        if (group.isOrdered() != null) {
+            groupType.setIsOrdered(group.isOrdered());
+        }
+
+        return doc;
+    }
+
+    public FragmentDocument toResourcePackage(Ddi4ResourcePackage resourcePackage) {
+        FragmentDocument doc = FragmentDocument.Factory.newInstance();
+        var packageType = doc.addNewFragment().addNewResourcePackage();
+
+        packageType.setIsUniversallyUnique(true);
+        packageType.setVersionDate(
+                resourcePackage.versionDate() != null
+                        ? resourcePackage.versionDate().dateTime()
+                        : null);
+        packageType.addNewURN().setStringValue(resourcePackage.urn());
+        packageType.addAgency(resourcePackage.agency());
+        packageType.addNewID().setStringValue(resourcePackage.id());
+        packageType.addVersion(resourcePackage.version());
+        stampVersionResponsibility(packageType);
+
+        if (resourcePackage.citation() != null) {
+            CitationType citation = packageType.addNewCitation();
+            populateCitation(citation, resourcePackage.citation());
+            writeDublinCoreDescriptions(citation, resourcePackage.citation());
+        }
+        if (resourcePackage.typeOfResourcePackage() != null) {
+            populateCodeValue(packageType.addNewTypeOfResourcePackage(), resourcePackage.typeOfResourcePackage());
+        }
+        if (resourcePackage.categorySchemeReference() != null) {
+            for (Reference ref : resourcePackage.categorySchemeReference()) {
+                populateReference(packageType.addNewCategorySchemeReference(), ref);
+            }
+        }
+        if (resourcePackage.codeListSchemeReference() != null) {
+            for (Reference ref : resourcePackage.codeListSchemeReference()) {
+                populateReference(packageType.addNewCodeListSchemeReference(), ref);
+            }
+        }
+
+        return doc;
+    }
+
+    private static void populateCodeValue(CodeValueType target, CodeValue source) {
+        target.setStringValue(source.stringValue());
+        if (source.controlledVocabularyUri() != null) {
+            target.setControlledVocabularyID(source.controlledVocabularyUri());
+        }
+    }
+
+    private static void populateName(NameType target, LangString value) {
+        var string = target.addNewString();
+        string.setLang(value.language());
+        string.setStringValue(value.value());
     }
 
     public FragmentDocument toVariableScheme(Ddi4VariableScheme scheme) {
@@ -680,6 +832,19 @@ public class Ddi4ToLifecycle33 {
                 var string = target.addNewAlternateTitle().addNewString();
                 string.setLang(value.language());
                 string.setStringValue(value.value());
+            }
+        }
+    }
+
+    private static void writeDublinCoreDescriptions(CitationType target, Citation citation) {
+        if (citation.dublinCoreDescription() == null) return;
+        for (LangString value : citation.dublinCoreDescription()) {
+            SimpleLiteral description =
+                    (SimpleLiteral) target.addNewAny().substitute(DC_DESCRIPTION, SimpleLiteral.type);
+            description.setLang(value.language());
+            try (XmlCursor cursor = description.newCursor()) {
+                cursor.toEndToken();
+                cursor.insertChars(value.value());
             }
         }
     }

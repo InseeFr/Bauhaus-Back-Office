@@ -82,6 +82,28 @@ class Ddi4ToLifecycle33Test {
     }
 
     @Test
+    void shouldWritePhysicalInstanceDublinCoreDescriptionInTheCitation() {
+        Ddi4PhysicalInstance pi = new Ddi4PhysicalInstance(
+                Ddi4PhysicalInstance.TYPE_NAME,
+                CogsDate.ofDateTime("2025-12-23T09:52:06.355Z"),
+                "urn:ddi:fr.insee:new-pi-id:1",
+                "fr.insee",
+                "new-pi-id",
+                "1",
+                null,
+                new Citation(
+                        LangStrings.of("fr-FR", "20260930"), null, LangStrings.of("fr-FR", "Fichier de septembre")),
+                null);
+
+        String xml = converter.toPhysicalInstance(pi).xmlText(physicalInstanceXmlOptions());
+
+        Assertions.assertThat(xml)
+                .contains("<r:Title><r:String xml:lang=\"fr-FR\">20260930</r:String></r:Title>")
+                .containsPattern(
+                        "<(\\w+:)?description xml:lang=\"fr-FR\"[^>]*xmlns(:\\w+)?=\"http://purl.org/dc/elements/1.1/\"[^>]*>Fichier de septembre</");
+    }
+
+    @Test
     void shouldBuildPhysicalInstanceWithBasedOnObjectAndDataRelationshipReference() {
         Ddi4PhysicalInstance pi = new Ddi4PhysicalInstance(
                 Ddi4PhysicalInstance.TYPE_NAME,
@@ -138,7 +160,6 @@ class Ddi4ToLifecycle33Test {
                 BasedOnObject.of(List.of(Reference.of("fr.insee", "original-dr", "1", "DataRelationship"))),
                 LangStrings.of("fr-FR", "DR Label"),
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
                         "urn:ddi:fr.insee:lr-id:1",
                         "fr.insee",
                         "lr-id",
@@ -192,13 +213,7 @@ class Ddi4ToLifecycle33Test {
     @Test
     void shouldBuildVariableWithCodeRepresentation() {
         Ddi4Variable variable = variableWithRepresentation(new VariableRepresentation(
-                null,
-                new CodeRepresentation(
-                        CodeRepresentation.TYPE_NAME, true, Reference.of("fr.insee", "cl-id", "1", "CodeList")),
-                null,
-                null,
-                null,
-                null));
+                null, new CodeRepresentation(true, Reference.of("fr.insee", "cl-id", "1", "CodeList")), null));
 
         String xml = converter.toVariable(variable).xmlText(logicalProductXmlOptions());
 
@@ -219,11 +234,7 @@ class Ddi4ToLifecycle33Test {
     void shouldWriteMissingValuesReferenceOnVariableRepresentation() {
         Ddi4Variable variable = variableWithRepresentation(new VariableRepresentation(
                 null,
-                new CodeRepresentation(
-                        CodeRepresentation.TYPE_NAME, false, Reference.of("fr.insee", "cl-id", "1", "CodeList")),
-                null,
-                null,
-                null,
+                new CodeRepresentation(false, Reference.of("fr.insee", "cl-id", "1", "CodeList")),
                 Reference.of("fr.insee", "mmvr-1", "1", "ManagedMissingValuesRepresentation")));
 
         String xml = converter.toVariable(variable).xmlText(logicalProductXmlOptions());
@@ -238,13 +249,9 @@ class Ddi4ToLifecycle33Test {
     void shouldBuildVariableWithNumericRepresentation() {
         Ddi4Variable variable = variableWithRepresentation(new VariableRepresentation(
                 null,
-                null,
                 new NumericRepresentation(
-                        NumericRepresentation.TYPE_NAME,
                         CodeValue.numericType("Integer"),
                         new NumberRange(new RangeValue(false, 0.0), new RangeValue(true, 100.0))),
-                null,
-                null,
                 null));
 
         String xml = converter.toVariable(variable).xmlText(logicalProductXmlOptions());
@@ -262,13 +269,9 @@ class Ddi4ToLifecycle33Test {
     void shouldBuildVariableWithDecimalNumericBounds() {
         Ddi4Variable variable = variableWithRepresentation(new VariableRepresentation(
                 null,
-                null,
                 new NumericRepresentation(
-                        NumericRepresentation.TYPE_NAME,
                         CodeValue.numericType("Decimal"),
                         new NumberRange(new RangeValue(true, 0.0001), new RangeValue(true, 12345678.5))),
-                null,
-                null,
                 null));
 
         String xml = converter.toVariable(variable).xmlText(logicalProductXmlOptions());
@@ -281,12 +284,7 @@ class Ddi4ToLifecycle33Test {
     @Test
     void shouldBuildVariableWithDateTimeRepresentation() {
         Ddi4Variable variable = variableWithRepresentation(new VariableRepresentation(
-                null,
-                null,
-                null,
-                new DateTimeRepresentation(DateTimeRepresentation.TYPE_NAME, CodeValue.dateType("Date"), "yyyy-MM-dd"),
-                null,
-                null));
+                null, new DateTimeRepresentation(CodeValue.dateType("Date"), "yyyy-MM-dd"), null));
 
         String xml = converter.toVariable(variable).xmlText(logicalProductXmlOptions());
 
@@ -299,13 +297,8 @@ class Ddi4ToLifecycle33Test {
 
     @Test
     void shouldBuildVariableWithTextRepresentation() {
-        Ddi4Variable variable = variableWithRepresentation(new VariableRepresentation(
-                null,
-                null,
-                null,
-                null,
-                new TextRepresentation(TextRepresentation.TYPE_NAME, 255, 1, "[A-Z]+", true),
-                null));
+        Ddi4Variable variable = variableWithRepresentation(
+                new VariableRepresentation(null, new TextRepresentation(255, 1, "[A-Z]+", true), null));
 
         String xml = converter.toVariable(variable).xmlText(logicalProductXmlOptions());
 
@@ -323,13 +316,8 @@ class Ddi4ToLifecycle33Test {
      */
     @Test
     void shouldBuildTextRepresentationWithoutAnyAttribute() {
-        Ddi4Variable variable = variableWithRepresentation(new VariableRepresentation(
-                null,
-                null,
-                null,
-                null,
-                new TextRepresentation(TextRepresentation.TYPE_NAME, null, null, null, null),
-                null));
+        Ddi4Variable variable = variableWithRepresentation(
+                new VariableRepresentation(null, new TextRepresentation(null, null, null, null), null));
 
         String xml = converter.toVariable(variable).xmlText(logicalProductXmlOptions());
 
@@ -472,8 +460,8 @@ class Ddi4ToLifecycle33Test {
                 "1",
                 LangStrings.of("fr-FR", "NUTS"),
                 List.of(
-                        new Level(Level.TYPE_NAME, 0, LangStrings.of("fr-FR", "NUTS 0"), "Nominal"),
-                        new Level(Level.TYPE_NAME, 1, LangStrings.of("fr-FR", "NUTS 1"), "Ordinal")),
+                        new Level(0, LangStrings.of("fr-FR", "NUTS 0"), "Nominal"),
+                        new Level(1, LangStrings.of("fr-FR", "NUTS 1"), "Ordinal")),
                 null);
 
         var codeList = converter.toCodeList(cl).getFragment().getCodeList();
@@ -503,7 +491,6 @@ class Ddi4ToLifecycle33Test {
                 LangStrings.of("fr-FR", "NUTS"),
                 null,
                 List.of(new Code(
-                        Code.TYPE_NAME,
                         "urn:ddi:fr.insee:code-at:1",
                         "fr.insee",
                         "code-at",
@@ -511,7 +498,6 @@ class Ddi4ToLifecycle33Test {
                         Reference.of("fr.insee", "cat-at", "1", "Category"),
                         ValueType.of("AT"),
                         List.of(new Code(
-                                Code.TYPE_NAME,
                                 "urn:ddi:fr.insee:code-at2:1",
                                 "fr.insee",
                                 "code-at2",
@@ -532,6 +518,41 @@ class Ddi4ToLifecycle33Test {
         Assertions.assertThat(at2.getCategoryReference().getIDArray(0).getStringValue())
                 .isEqualTo("cat-at2");
         Assertions.assertThat(at2.getCodeArray()).isEmpty();
+    }
+
+    @Test
+    void shouldWriteCodeLevelNumber() {
+        Ddi4CodeList cl = new Ddi4CodeList(
+                Ddi4CodeList.TYPE_NAME,
+                CogsDate.ofDateTime("2025-12-23T09:52:06.355Z"),
+                "urn:ddi:fr.insee:cl-id:1",
+                "fr.insee",
+                "cl-id",
+                "1",
+                LangStrings.of("fr-FR", "NUTS"),
+                null,
+                List.of(new Code(
+                        "urn:ddi:fr.insee:code-at:1",
+                        "fr.insee",
+                        "code-at",
+                        "1",
+                        Reference.of("fr.insee", "cat-at", "1", "Category"),
+                        ValueType.of("AT"),
+                        List.of(new Code(
+                                "urn:ddi:fr.insee:code-at2:1",
+                                "fr.insee",
+                                "code-at2",
+                                "1",
+                                Reference.of("fr.insee", "cat-at2", "1", "Category"),
+                                ValueType.of("AT2"),
+                                null,
+                                2)),
+                        1)));
+
+        var at = converter.toCodeList(cl).getFragment().getCodeList().getCodeArray(0);
+
+        Assertions.assertThat(at.getLevelNumber()).isEqualTo(BigInteger.ONE);
+        Assertions.assertThat(at.getCodeArray(0).getLevelNumber()).isEqualTo(BigInteger.TWO);
     }
 
     @Test
@@ -773,9 +794,7 @@ class Ddi4ToLifecycle33Test {
                 "1",
                 LangStrings.of("fr-FR", "Valeurs manquantes standard"),
                 List.of(new CodeRepresentation(
-                        CodeRepresentation.TYPE_NAME,
-                        Boolean.FALSE,
-                        Reference.of("fr.insee", "cl-sentinel", "1", "CodeList"))));
+                        Boolean.FALSE, Reference.of("fr.insee", "cl-sentinel", "1", "CodeList"))));
 
         String xml = converter.toManagedMissingValuesRepresentation(mmvr).xmlText(logicalProductXmlOptions());
 
@@ -988,7 +1007,6 @@ class Ddi4ToLifecycle33Test {
     /** The code-id Code (value 01, category cat-id), with the given URN. */
     private static Code codeId01(String urn) {
         return new Code(
-                Code.TYPE_NAME,
                 urn,
                 "fr.insee",
                 "code-id",

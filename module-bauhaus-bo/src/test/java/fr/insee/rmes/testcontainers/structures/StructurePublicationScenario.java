@@ -2,12 +2,12 @@ package fr.insee.rmes.testcontainers.structures;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import fr.insee.rmes.bauhaus_services.rdf_utils.PublicationUtils;
-import fr.insee.rmes.bauhaus_services.rdf_utils.RepositoryPublication;
-import fr.insee.rmes.bauhaus_services.structures.persistence.StructurePublication;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.RdfConnectionDetails;
 import fr.insee.rmes.graphdb.RepositoryUtils;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
+import fr.insee.rmes.modules.structures.legacy.services.persistence.StructurePublication;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import org.eclipse.rdf4j.model.IRI;
 import org.eclipse.rdf4j.model.util.Values;
@@ -88,7 +88,7 @@ interface StructurePublicationScenario {
         RepositoryPublication publication = new RepositoryPublication(
                 connectionDetails().getUrlServer(), connectionDetails().repositoryId(), repositoryUtils());
         return new StructurePublication(
-                gestion, null, publication, new PublicationUtils(GESTION_BASE, PUBLICATION_BASE, null, null));
+                gestion, null, publication, new ResourcePublisher(GESTION_BASE, PUBLICATION_BASE, null, null));
     }
 
     private static String structureLabelled(String label) {

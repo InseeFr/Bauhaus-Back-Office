@@ -4,17 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import fr.insee.rmes.bauhaus_services.operations.OperationsParentRepository;
-import fr.insee.rmes.bauhaus_services.operations.operations.OperationPublication;
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausUriBuilder;
-import fr.insee.rmes.bauhaus_services.rdf_utils.PublicationUtils;
-import fr.insee.rmes.bauhaus_services.rdf_utils.RepositoryPublication;
 import fr.insee.rmes.config.DocumentationsPropertiesStub;
 import fr.insee.rmes.config.GraphsPropertiesStub;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.RdfConnectionDetails;
 import fr.insee.rmes.graphdb.RepositoryUtils;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsParentRepository;
+import fr.insee.rmes.modules.operations.legacy.services.operations.OperationPublication;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import java.util.Optional;
@@ -109,7 +109,7 @@ interface OperationPublicationScenario {
                 gestion,
                 null,
                 publication,
-                new PublicationUtils(GESTION_BASE, PUBLICATION_BASE, null, null),
+                new ResourcePublisher(GESTION_BASE, PUBLICATION_BASE, null, null),
                 statuses,
                 iriFactory());
     }

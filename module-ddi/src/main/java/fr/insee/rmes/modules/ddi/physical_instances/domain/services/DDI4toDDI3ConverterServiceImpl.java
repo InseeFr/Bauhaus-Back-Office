@@ -18,7 +18,6 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Response;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4StudyUnit;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4VariableScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Reference;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI4toDDI3ConverterService;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -157,6 +156,61 @@ public class DDI4toDDI3ConverterServiceImpl implements DDI4toDDI3ConverterServic
                             mmvr.id(),
                             dateTimeOf(mmvr.versionDate()),
                             ddi4ToLifecycle33.toManagedMissingValuesRepresentation(mmvr),
+                            DDI_LOGICAL_PRODUCT_NS)));
+        }
+        if (ddi4.resourcePackage() != null) {
+            ddi4.resourcePackage()
+                    .forEach(rp -> fragments.add(new ConvertedFragment(
+                            itemTypes.get("ResourcePackage"),
+                            rp.agency(),
+                            rp.version(),
+                            rp.id(),
+                            dateTimeOf(rp.versionDate()),
+                            ddi4ToLifecycle33.toResourcePackage(rp),
+                            DDI_GROUP_NS)));
+        }
+        if (ddi4.codeListScheme() != null) {
+            ddi4.codeListScheme()
+                    .forEach(scheme -> fragments.add(new ConvertedFragment(
+                            itemTypes.get("CodeListScheme"),
+                            scheme.agency(),
+                            scheme.version(),
+                            scheme.id(),
+                            dateTimeOf(scheme.versionDate()),
+                            ddi4ToLifecycle33.toCodeListScheme(scheme),
+                            DDI_LOGICAL_PRODUCT_NS)));
+        }
+        if (ddi4.codeListGroup() != null) {
+            ddi4.codeListGroup()
+                    .forEach(group -> fragments.add(new ConvertedFragment(
+                            itemTypes.get("CodeListGroup"),
+                            group.agency(),
+                            group.version(),
+                            group.id(),
+                            dateTimeOf(group.versionDate()),
+                            ddi4ToLifecycle33.toCodeListGroup(group),
+                            DDI_LOGICAL_PRODUCT_NS)));
+        }
+        if (ddi4.categoryScheme() != null) {
+            ddi4.categoryScheme()
+                    .forEach(scheme -> fragments.add(new ConvertedFragment(
+                            itemTypes.get("CategoryScheme"),
+                            scheme.agency(),
+                            scheme.version(),
+                            scheme.id(),
+                            dateTimeOf(scheme.versionDate()),
+                            ddi4ToLifecycle33.toCategoryScheme(scheme),
+                            DDI_LOGICAL_PRODUCT_NS)));
+        }
+        if (ddi4.categoryGroup() != null) {
+            ddi4.categoryGroup()
+                    .forEach(group -> fragments.add(new ConvertedFragment(
+                            itemTypes.get("CategoryGroup"),
+                            group.agency(),
+                            group.version(),
+                            group.id(),
+                            dateTimeOf(group.versionDate()),
+                            ddi4ToLifecycle33.toCategoryGroup(group),
                             DDI_LOGICAL_PRODUCT_NS)));
         }
         return fragments;

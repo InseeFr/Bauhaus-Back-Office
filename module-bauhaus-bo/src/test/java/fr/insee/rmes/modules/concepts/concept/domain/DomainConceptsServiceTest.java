@@ -15,7 +15,9 @@ import fr.insee.rmes.modules.concepts.concept.domain.exceptions.InvalidConceptId
 import fr.insee.rmes.modules.concepts.concept.domain.exceptions.InvalidCreateConceptCommandException;
 import fr.insee.rmes.modules.concepts.concept.domain.model.Concept;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptDashboardItem;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptExportSizes;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptId;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptNotesVolume;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptToValidate;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptVersion;
 import fr.insee.rmes.modules.concepts.concept.domain.model.PartialConcept;
@@ -286,5 +288,17 @@ class DomainConceptsServiceTest {
                 .isInstanceOf(ConceptNotFoundException.class)
                 .hasMessageContaining(ID.value());
         verify(conceptsRepository, never()).delete(any());
+    }
+
+    @Test
+    void estimate_export_sizes_counts_a_concept_without_notes_as_an_empty_row() throws ConceptsFetchException {
+        var withNotes = new ConceptNotesVolume(new ConceptId("c1"), 1_000, 300, 200);
+        when(conceptsRepository.findNotesVolumes(List.of("c1", "c2"))).thenReturn(List.of(withNotes));
+
+        var sizes = domainConceptsService.estimateExportSizes(List.of("c1", "c2"));
+
+        assertThat(sizes)
+                .isEqualTo(ConceptExportSizes.of(
+                        List.of(withNotes, new ConceptNotesVolume(new ConceptId("c2"), 0, 0, 0))));
     }
 }

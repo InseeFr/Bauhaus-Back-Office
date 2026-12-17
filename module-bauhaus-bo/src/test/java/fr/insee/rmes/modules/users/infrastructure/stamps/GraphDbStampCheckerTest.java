@@ -4,6 +4,7 @@ import static fr.insee.rmes.PropertiesKeys.CONCEPTS_BASE_URI;
 import static fr.insee.rmes.PropertiesKeys.OPERATIONS_BASE_URI;
 import static fr.insee.rmes.PropertiesKeys.OP_FAMILIES_BASE_URI;
 import static fr.insee.rmes.PropertiesKeys.OP_SERIES_BASE_URI;
+import static fr.insee.rmes.PropertiesKeys.OP_SERIES_GROUPS_BASE_URI;
 import static fr.insee.rmes.PropertiesKeys.PRODUCTS_BASE_URI;
 import static fr.insee.rmes.PropertiesKeys.STRUCTURES_BASE_URI;
 import static fr.insee.rmes.PropertiesKeys.STRUCTURES_COMPONENTS_BASE_URI;
@@ -12,18 +13,21 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.when;
 
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausUriBuilder;
 import fr.insee.rmes.config.DocumentationsPropertiesStub;
 import fr.insee.rmes.config.GraphsPropertiesStub;
 import fr.insee.rmes.domain.exceptions.RmesException;
+import fr.insee.rmes.modules.classifications.nomenclatures.infrastructure.graphdb.ClassificationsQueries;
 import fr.insee.rmes.modules.codeslists.codeslists.infrastructure.graphdb.CodeListsQueries;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
 import fr.insee.rmes.modules.concepts.collections.infrastructure.graphdb.GraphDBCollectionProperties;
+import fr.insee.rmes.modules.datasets.legacy.queries.DatasetDistributionQueries;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Group;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4GroupResponse;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Reference;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.serverside.DDIRepository;
 import fr.insee.rmes.modules.operation.series.domain.port.serverside.SeriesCreatorsPort;
+import fr.insee.rmes.modules.operations.legacy.queries.OperationSeriesQueries;
 import fr.insee.rmes.modules.operations.msd.infrastructure.graphdb.DocumentationQueries;
 import fr.insee.rmes.modules.organisations.domain.model.OrganisationOption;
 import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationRepository;
@@ -31,9 +35,6 @@ import fr.insee.rmes.modules.structures.infrastructure.graphdb.StructureQueries;
 import fr.insee.rmes.modules.users.domain.exceptions.StampFetchException;
 import fr.insee.rmes.modules.users.domain.exceptions.UnsupportedModuleException;
 import fr.insee.rmes.modules.users.domain.model.RBAC;
-import fr.insee.rmes.persistance.sparql_queries.classifications.ClassificationsQueries;
-import fr.insee.rmes.persistance.sparql_queries.datasets.DatasetDistributionQueries;
-import fr.insee.rmes.persistance.sparql_queries.operations.OperationSeriesQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import java.util.List;
 import java.util.Map;
@@ -100,6 +101,7 @@ class GraphDbStampCheckerTest {
                 case CONCEPTS_BASE_URI -> Optional.of("concepts/definition");
                 case OP_FAMILIES_BASE_URI -> Optional.of("operations/famille");
                 case OP_SERIES_BASE_URI -> Optional.of("operations/serie");
+                case OP_SERIES_GROUPS_BASE_URI -> Optional.of("operations/groupe");
                 case OPERATIONS_BASE_URI -> Optional.of("operations/operation");
                 case PRODUCTS_BASE_URI -> Optional.of("produits/indicateur");
                 case STRUCTURES_BASE_URI -> Optional.of("structures/structure");
@@ -305,6 +307,18 @@ class GraphDbStampCheckerTest {
         givenContributorsOf(GraphsPropertiesStub.stub().operationsGraph(), familyIri.toString(), "DG75-L201");
 
         assertThat(checker.getContributorsStamps(RBAC.Module.OPERATION_FAMILY, "s1"))
+                .containsExactly("DG75-L201");
+    }
+
+    @Test
+    void get_contributors_stamps_of_a_series_group_reads_its_dc_contributor_in_the_operations_graph()
+            throws StampFetchException, UnsupportedModuleException, RmesException {
+        givenContributorsOf(
+                GraphsPropertiesStub.stub().operationsGraph(),
+                "http://bauhaus/operations/groupe/enquetes-menages",
+                "DG75-L201");
+
+        assertThat(checker.getContributorsStamps(RBAC.Module.OPERATION_SERIES_GROUP, "enquetes-menages"))
                 .containsExactly("DG75-L201");
     }
 

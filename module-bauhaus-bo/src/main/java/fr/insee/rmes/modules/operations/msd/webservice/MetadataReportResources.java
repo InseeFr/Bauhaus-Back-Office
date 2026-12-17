@@ -3,16 +3,16 @@ package fr.insee.rmes.modules.operations.msd.webservice;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 
 import fr.insee.rmes.Constants;
-import fr.insee.rmes.bauhaus_services.OperationsDocumentationsService;
-import fr.insee.rmes.bauhaus_services.OperationsService;
 import fr.insee.rmes.domain.exceptions.CodedRmesException;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.ErrorCodes;
 import fr.insee.rmes.exceptions.RmesBadRequestException;
-import fr.insee.rmes.model.operations.documentations.Documentation;
 import fr.insee.rmes.modules.commons.configuration.ConditionalOnModule;
 import fr.insee.rmes.modules.commons.configuration.swagger.model.Accept;
 import fr.insee.rmes.modules.commons.domain.GenericInternalServerException;
+import fr.insee.rmes.modules.operations.legacy.model.documentations.Documentation;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsDocumentationsService;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsService;
 import fr.insee.rmes.modules.operations.msd.domain.NotFoundAttributeException;
 import fr.insee.rmes.modules.operations.msd.domain.OperationDocumentationRubricWithoutRangeException;
 import fr.insee.rmes.modules.operations.msd.domain.model.DocumentationAttribute;
@@ -22,6 +22,7 @@ import fr.insee.rmes.modules.operations.msd.domain.model.commands.SourcesExportR
 import fr.insee.rmes.modules.operations.msd.domain.port.clientside.DocumentationExportService;
 import fr.insee.rmes.modules.operations.msd.domain.port.clientside.DocumentationService;
 import fr.insee.rmes.modules.operations.msd.webservice.response.DocumentationAttributeResponse;
+import fr.insee.rmes.modules.operations.msd.webservice.response.MetadataReportExportSizeResponse;
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
 import fr.insee.rmes.utils.HttpUtils;
@@ -218,6 +219,19 @@ public class MetadataReportResources {
         ExportedFile exported = documentationExportService.exportMetadataReport(
                 new MetadataExportRequest(id, includeEmptyMas, lg1, lg2, document));
         return toResponse(exported);
+    }
+
+    @HasAccess(module = RBAC.Module.OPERATION_SIMS, privilege = RBAC.Privilege.READ)
+    @GetMapping(value = "/metadataReport/export-size/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public MetadataReportExportSizeResponse estimateSimsExportSize(
+            @PathVariable(Constants.ID) String id,
+            @RequestParam(name = "emptyMas", defaultValue = "true") boolean includeEmptyMas,
+            @RequestParam(name = "lg1", defaultValue = "true") boolean lg1,
+            @RequestParam(name = "lg2", defaultValue = "true") boolean lg2,
+            @RequestParam(name = "document", defaultValue = "true") boolean document)
+            throws GenericInternalServerException {
+        return MetadataReportExportSizeResponse.fromDomain(documentationExportService.estimateExportSize(
+                new MetadataExportRequest(id, includeEmptyMas, lg1, lg2, document)));
     }
 
     @HasAccess(module = RBAC.Module.OPERATION_SIMS, privilege = RBAC.Privilege.READ)

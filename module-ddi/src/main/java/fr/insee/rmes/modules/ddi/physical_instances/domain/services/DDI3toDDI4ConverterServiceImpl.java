@@ -3,8 +3,10 @@ package fr.insee.rmes.modules.ddi.physical_instances.domain.services;
 import fr.insee.ddi.lifecycle33.instance.FragmentDocument;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi3Response;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Category;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CategoryGroup;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CategoryScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeList;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeListGroup;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeListScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4DataRelationship;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Group;
@@ -12,12 +14,12 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4LogicalProd
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ManagedMissingValuesRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ManagedRepresentationScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4PhysicalInstance;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ResourcePackage;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Response;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4StudyUnit;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Variable;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4VariableScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Reference;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI3toDDI4ConverterService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +57,11 @@ public class DDI3toDDI4ConverterServiceImpl implements DDI3toDDI4ConverterServic
         List<Ddi4CodeList> codeLists = new ArrayList<>();
         List<Ddi4Category> categories = new ArrayList<>();
         List<Ddi4ManagedMissingValuesRepresentation> managedMissingValuesRepresentations = new ArrayList<>();
+        List<Ddi4ResourcePackage> resourcePackages = new ArrayList<>();
+        List<Ddi4CodeListScheme> codeListSchemes = new ArrayList<>();
+        List<Ddi4CodeListGroup> codeListGroups = new ArrayList<>();
+        List<Ddi4CategoryScheme> categorySchemes = new ArrayList<>();
+        List<Ddi4CategoryGroup> categoryGroups = new ArrayList<>();
         List<Reference> topLevelReferences = new ArrayList<>();
 
         if (ddi3.items() != null) {
@@ -79,6 +86,18 @@ public class DDI3toDDI4ConverterServiceImpl implements DDI3toDDI4ConverterServic
                     } else if (itemType.equals(itemTypes.get("ManagedMissingValuesRepresentation"))) {
                         managedMissingValuesRepresentations.add(
                                 lifecycle33ToDdi4.toManagedMissingValuesRepresentation(fragment));
+                    } else if (itemType.equals(itemTypes.get("ResourcePackage"))) {
+                        resourcePackages.add(lifecycle33ToDdi4.toResourcePackage(fragment));
+                        topLevelReferences.add(
+                                Reference.of(item.agencyId(), item.identifier(), item.version(), "ResourcePackage"));
+                    } else if (itemType.equals(itemTypes.get("CodeListScheme"))) {
+                        codeListSchemes.add(lifecycle33ToDdi4.toCodeListScheme(fragment));
+                    } else if (itemType.equals(itemTypes.get("CodeListGroup"))) {
+                        codeListGroups.add(lifecycle33ToDdi4.toCodeListGroup(fragment));
+                    } else if (itemType.equals(itemTypes.get("CategoryScheme"))) {
+                        categorySchemes.add(lifecycle33ToDdi4.toCategoryScheme(fragment));
+                    } else if (itemType.equals(itemTypes.get("CategoryGroup"))) {
+                        categoryGroups.add(lifecycle33ToDdi4.toCategoryGroup(fragment));
                     }
                 } catch (XmlException e) {
                     logger.error("Error parsing DDI3 item of type {}", item.itemType(), e);
@@ -95,7 +114,12 @@ public class DDI3toDDI4ConverterServiceImpl implements DDI3toDDI4ConverterServic
                 variables.isEmpty() ? null : variables,
                 codeLists.isEmpty() ? null : codeLists,
                 categories.isEmpty() ? null : categories,
-                managedMissingValuesRepresentations.isEmpty() ? null : managedMissingValuesRepresentations);
+                managedMissingValuesRepresentations.isEmpty() ? null : managedMissingValuesRepresentations,
+                resourcePackages.isEmpty() ? null : resourcePackages,
+                codeListSchemes.isEmpty() ? null : codeListSchemes,
+                codeListGroups.isEmpty() ? null : codeListGroups,
+                categorySchemes.isEmpty() ? null : categorySchemes,
+                categoryGroups.isEmpty() ? null : categoryGroups);
     }
 
     /**

@@ -53,6 +53,12 @@ rbac:
         update: ALL
         delete: ALL
         publish: ALL
+      operation_series_group:
+        create: ALL
+        read: STAMP
+        update: ALL
+        delete: ALL
+        publish: ALL
       operation_operation:
         create: ALL
         read: ALL
@@ -147,6 +153,8 @@ rbac:
         read: ALL
       operation_series:
         read: ALL
+      operation_series_group:
+        read: ALL
       operation_operation:
         read: ALL
       operation_indicator:
@@ -186,6 +194,8 @@ rbac:
       operation_family:
         read: ALL
       operation_series:
+        read: ALL
+      operation_series_group:
         read: ALL
       operation_operation:
         read: ALL
@@ -232,6 +242,8 @@ rbac:
         read: ALL
       operation_series:
         read: ALL
+      operation_series_group:
+        read: ALL
       operation_operation:
         read: ALL
       operation_indicator:
@@ -268,6 +280,8 @@ rbac:
       operation_family:
         read: ALL
       operation_series:
+        read: ALL
+      operation_series_group:
         read: ALL
       operation_operation:
         read: ALL
@@ -309,6 +323,8 @@ rbac:
         read: ALL
       operation_series:
         read: ALL
+      operation_series_group:
+        read: ALL
       operation_operation:
         read: ALL
       operation_indicator:
@@ -349,6 +365,8 @@ rbac:
         read: ALL
       operation_series:
         read: ALL
+      operation_series_group:
+        read: ALL
       operation_operation:
         read: ALL
       operation_indicator:
@@ -378,6 +396,10 @@ rbac:
       operation_family:
         read: ALL
       operation_series:
+        read: ALL
+        update: STAMP
+        publish: STAMP
+      operation_series_group:
         read: ALL
         update: STAMP
         publish: STAMP
@@ -430,6 +452,10 @@ rbac:
         read: ALL
         update: ALL
         publish: ALL
+      operation_series_group:
+        read: ALL
+        update: ALL
+        publish: ALL
       operation_operation:
         create: ALL
         read: ALL
@@ -471,6 +497,8 @@ rbac:
         read: ALL
       operation_series:
         read: ALL
+      operation_series_group:
+        read: ALL
       operation_operation:
         read: ALL
       operation_indicator:
@@ -495,6 +523,10 @@ rbac:
       operation_family:
         read: STAMP
       operation_series:
+        read: ALL
+        update: STAMP
+        publish: STAMP
+      operation_series_group:
         read: ALL
         update: STAMP
         publish: STAMP
@@ -564,6 +596,8 @@ rbac:
       operation_family:
         read: ALL
       operation_series:
+        read: ALL
+      operation_series_group:
         read: ALL
       operation_operation:
         read: ALL

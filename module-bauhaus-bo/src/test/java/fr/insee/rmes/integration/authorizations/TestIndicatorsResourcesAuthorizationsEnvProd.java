@@ -6,11 +6,11 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.OperationsService;
 import fr.insee.rmes.config.auth.UserAuthTestConfiguration;
 import fr.insee.rmes.integration.AbstractResourcesEnvProd;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import fr.insee.rmes.modules.operations.indicators.webservice.IndicatorsResources;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsService;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;
 import java.util.Collections;
 import java.util.stream.Stream;
@@ -74,7 +74,8 @@ class TestIndicatorsResourcesAuthorizationsEnvProd extends AbstractResourcesEnvP
      * cas 403.
      */
     private static final String INDICATOR_BODY = """
-            {"prefLabelLg1": "Indicateur"}""";
+            {"prefLabelLg1": "Indicateur", "prefLabelLg2": "Indicator", "creators": ["DG75-L201"],
+             "wasGeneratedBy": [{"id": "s1", "type": "series"}]}""";
 
     private static Stream<Arguments> provideIndicatorData() {
         return Stream.of(Arguments.of(200, true), Arguments.of(403, false));

@@ -7,9 +7,9 @@ import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.insee.rmes.bauhaus_services.GeographyService;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.RmesBadRequestException;
+import fr.insee.rmes.modules.geographies.legacy.services.GeographyService;
 import fr.insee.rmes.modules.geographies.model.GeoFeature;
 import java.util.List;
 import java.util.Objects;

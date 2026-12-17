@@ -1,0 +1,39 @@
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix xkos:    <http://rdf-vocabulary.ddialliance.org/xkos#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix insee:   <http://rdf.insee.fr/def/base#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+<http://rdf.insee.fr/graphes/codes/clsValidity-it> {
+  <http://rdf.insee.fr/codes/clsValidity-it/>
+      a skos:ConceptScheme .
+
+  <http://rdf.insee.fr/codes/clsValidity-it/poste/01>
+      a skos:Concept ;
+      skos:inScheme <http://rdf.insee.fr/codes/clsValidity-it/> ;
+      skos:definition <http://rdf.insee.fr/codes/clsValidity-it/poste/01/definition/v1/fr> ;
+      skos:definition <http://rdf.insee.fr/codes/clsValidity-it/poste/01/definition/v1/en> ;
+      skos:scopeNote <http://rdf.insee.fr/codes/clsValidity-it/poste/01/scopeNote/v1/fr> .
+
+  <http://rdf.insee.fr/codes/clsValidity-it/poste/01/definition/v1/fr>
+      a xkos:ExplanatoryNote ;
+      dcterms:language "fr"^^xsd:language ;
+      rdf:value "Définition" ;
+      insee:conceptVersion "1"^^xsd:int ;
+      insee:validFrom "2020-01-01T00:00:00"^^xsd:dateTime ;
+      insee:validUntil "2024-12-31T00:00:00"^^xsd:dateTime .
+
+  <http://rdf.insee.fr/codes/clsValidity-it/poste/01/definition/v1/en>
+      a xkos:ExplanatoryNote ;
+      dcterms:language "en"^^xsd:language ;
+      rdf:value "Definition" ;
+      insee:conceptVersion "1"^^xsd:int ;
+      insee:validFrom "2021-06-01T00:00:00"^^xsd:dateTime .
+
+  <http://rdf.insee.fr/codes/clsValidity-it/poste/01/scopeNote/v1/fr>
+      a xkos:ExplanatoryNote ;
+      dcterms:language "fr"^^xsd:language ;
+      rdf:value "Note sans dates" ;
+      insee:conceptVersion "1"^^xsd:int .
+}

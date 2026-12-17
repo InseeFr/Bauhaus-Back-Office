@@ -12,7 +12,7 @@ import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import fr.insee.rmes.modules.operations.families.domain.model.OperationFamily;
 import fr.insee.rmes.modules.operations.families.domain.port.clientside.FamilyService;
 import fr.insee.rmes.modules.operations.families.webservice.FamilyResources;
-import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationsService;
+import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationsRepository;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;
 import fr.insee.rmes.modules.users.domain.port.clientside.AccessPrivilegesCheckerService;
 import fr.insee.rmes.modules.users.infrastructure.JwtProperties;
@@ -67,7 +67,7 @@ class TestFamiliesResourcesEnvProd {
     private JwtDecoder jwtDecoder;
 
     @MockitoBean
-    private OrganisationsService organisationsService;
+    private OrganisationsRepository organisationsRepository;
 
     @Autowired
     private MockMvc mvc;

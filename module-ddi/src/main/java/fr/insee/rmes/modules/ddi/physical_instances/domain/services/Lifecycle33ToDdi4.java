@@ -1,10 +1,13 @@
 package fr.insee.rmes.modules.ddi.physical_instances.domain.services;
 
 import fr.insee.ddi.lifecycle33.group.GroupType;
+import fr.insee.ddi.lifecycle33.group.ResourcePackageType;
 import fr.insee.ddi.lifecycle33.instance.FragmentDocument;
 import fr.insee.ddi.lifecycle33.logicalproduct.BaseLogicalProductType;
+import fr.insee.ddi.lifecycle33.logicalproduct.CategoryGroupType;
 import fr.insee.ddi.lifecycle33.logicalproduct.CategorySchemeType;
 import fr.insee.ddi.lifecycle33.logicalproduct.CategoryType;
+import fr.insee.ddi.lifecycle33.logicalproduct.CodeListGroupType;
 import fr.insee.ddi.lifecycle33.logicalproduct.CodeListSchemeType;
 import fr.insee.ddi.lifecycle33.logicalproduct.CodeListType;
 import fr.insee.ddi.lifecycle33.logicalproduct.CodeType;
@@ -21,6 +24,7 @@ import fr.insee.ddi.lifecycle33.reusable.AbstractVersionableType;
 import fr.insee.ddi.lifecycle33.reusable.BasedOnObjectType;
 import fr.insee.ddi.lifecycle33.reusable.CitationType;
 import fr.insee.ddi.lifecycle33.reusable.CodeRepresentationBaseType;
+import fr.insee.ddi.lifecycle33.reusable.CodeValueType;
 import fr.insee.ddi.lifecycle33.reusable.ContentType;
 import fr.insee.ddi.lifecycle33.reusable.DateTimeRepresentationBaseType;
 import fr.insee.ddi.lifecycle33.reusable.InternationalStringType;
@@ -46,8 +50,10 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CodeValue;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CogsDate;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.DateTimeRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Category;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CategoryGroup;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CategoryScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeList;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeListGroup;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeListScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4DataRelationship;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Group;
@@ -55,6 +61,7 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4LogicalProd
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ManagedMissingValuesRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ManagedRepresentationScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4PhysicalInstance;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ResourcePackage;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4StudyUnit;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Variable;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4VariableScheme;
@@ -67,6 +74,7 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.NumericRepresen
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.RangeValue;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Reference;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.TextRepresentation;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.ValueRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.ValueType;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.VariableRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.VariablesInRecord;
@@ -76,10 +84,12 @@ import javax.xml.namespace.QName;
 import org.apache.xmlbeans.QNameSet;
 import org.apache.xmlbeans.XmlCursor;
 import org.apache.xmlbeans.XmlObject;
+import org.purl.dc.elements.x11.SimpleLiteral;
 
 public class Lifecycle33ToDdi4 {
 
     private static final String DDI_REUSABLE_NS = "ddi:reusable:3_3";
+    private static final QName DC_DESCRIPTION = new QName("http://purl.org/dc/elements/1.1/", "description");
 
     /** {@code r:VersionResponsibility} de l'item, absent des fragments écrits avant sa prise en charge. */
     private static String readVersionResponsibility(AbstractVersionableType item) {
@@ -153,7 +163,6 @@ public class Lifecycle33ToDdi4 {
         List<Level> levels = new ArrayList<>();
         for (LevelType l : cl.getLevelArray()) {
             levels.add(new Level(
-                    Level.TYPE_NAME,
                     l.getLevelNumber() != null ? l.getLevelNumber().intValue() : null,
                     l.sizeOfLevelNameArray() > 0 ? readName(l.getLevelNameArray(0)) : null,
                     l.isSetCategoryRelationship() ? l.getCategoryRelationship().toString() : null));
@@ -185,7 +194,6 @@ public class Lifecycle33ToDdi4 {
         String id = c.getIDArray(0).getStringValue();
         String version = c.getVersionArray(0);
         return new Code(
-                Code.TYPE_NAME,
                 c.sizeOfURNArray() > 0
                         ? c.getURNArray(0).getStringValue()
                         : Reference.synthesizeUrn(agency, id, version),
@@ -194,7 +202,8 @@ public class Lifecycle33ToDdi4 {
                 version,
                 readReference(c.getCategoryReference()),
                 c.getValue() != null ? ValueType.of(c.getValue().getStringValue()) : null,
-                children.isEmpty() ? null : children);
+                children.isEmpty() ? null : children,
+                c.getLevelNumber() != null ? c.getLevelNumber().intValue() : null);
     }
 
     public Ddi4CodeListScheme toCodeListScheme(FragmentDocument doc) {
@@ -214,7 +223,9 @@ public class Lifecycle33ToDdi4 {
                 scheme.getIDArray(0).getStringValue(),
                 scheme.getVersionArray(0),
                 scheme.sizeOfLabelArray() > 0 ? readLabel(scheme.getLabelArray(0)) : null,
-                codeListReferences.isEmpty() ? null : codeListReferences);
+                codeListReferences.isEmpty() ? null : codeListReferences,
+                readSchemeReferences(scheme.getCodeListGroupReferenceArray()),
+                readVersionResponsibility(scheme));
     }
 
     /**
@@ -262,8 +273,7 @@ public class Lifecycle33ToDdi4 {
         List<CodeRepresentation> missingCodeRepresentations = new ArrayList<>();
         for (CodeRepresentationBaseType rep : mmvr.getMissingCodeRepresentationArray()) {
             Reference clRef = rep.isSetCodeListReference() ? readReference(rep.getCodeListReference()) : null;
-            missingCodeRepresentations.add(
-                    new CodeRepresentation(CodeRepresentation.TYPE_NAME, rep.getBlankIsMissingValue(), clRef));
+            missingCodeRepresentations.add(new CodeRepresentation(rep.getBlankIsMissingValue(), clRef));
         }
         return new Ddi4ManagedMissingValuesRepresentation(
                 Ddi4ManagedMissingValuesRepresentation.TYPE_NAME,
@@ -296,7 +306,9 @@ public class Lifecycle33ToDdi4 {
                 scheme.getIDArray(0).getStringValue(),
                 scheme.getVersionArray(0),
                 scheme.sizeOfLabelArray() > 0 ? readLabel(scheme.getLabelArray(0)) : null,
-                categoryReferences.isEmpty() ? null : categoryReferences);
+                categoryReferences.isEmpty() ? null : categoryReferences,
+                readSchemeReferences(scheme.getCategoryGroupReferenceArray()),
+                readVersionResponsibility(scheme));
     }
 
     public Ddi4VariableScheme toVariableScheme(FragmentDocument doc) {
@@ -361,6 +373,74 @@ public class Lifecycle33ToDdi4 {
             references.add(readReference(ref));
         }
         return references.isEmpty() ? null : references;
+    }
+
+    public Ddi4CodeListGroup toCodeListGroup(FragmentDocument doc) {
+        CodeListGroupType group = doc.getFragment().getCodeListGroup();
+        if (group == null) {
+            throw new IllegalArgumentException("Fragment does not contain a CodeListGroup");
+        }
+        return new Ddi4CodeListGroup(
+                Ddi4CodeListGroup.TYPE_NAME,
+                CogsDate.ofDateTime(group.xgetVersionDate().getStringValue()),
+                group.getURNArray(0).getStringValue(),
+                group.getAgencyArray(0),
+                group.getIDArray(0).getStringValue(),
+                group.getVersionArray(0),
+                readCodeValue(group.getTypeOfCodeListGroup()),
+                group.sizeOfCodeListGroupNameArray() > 0 ? readName(group.getCodeListGroupNameArray(0)) : null,
+                group.sizeOfLabelArray() > 0 ? readLabel(group.getLabelArray(0)) : null,
+                readSchemeReferences(group.getCodeListReferenceArray()),
+                readSchemeReferences(group.getCodeListGroupReferenceArray()),
+                group.isSetIsOrdered() ? group.getIsOrdered() : null,
+                readVersionResponsibility(group));
+    }
+
+    public Ddi4CategoryGroup toCategoryGroup(FragmentDocument doc) {
+        CategoryGroupType group = doc.getFragment().getCategoryGroup();
+        if (group == null) {
+            throw new IllegalArgumentException("Fragment does not contain a CategoryGroup");
+        }
+        return new Ddi4CategoryGroup(
+                Ddi4CategoryGroup.TYPE_NAME,
+                CogsDate.ofDateTime(group.xgetVersionDate().getStringValue()),
+                group.getURNArray(0).getStringValue(),
+                group.getAgencyArray(0),
+                group.getIDArray(0).getStringValue(),
+                group.getVersionArray(0),
+                readCodeValue(group.getTypeOfCategoryGroup()),
+                group.sizeOfCategoryGroupNameArray() > 0 ? readName(group.getCategoryGroupNameArray(0)) : null,
+                group.sizeOfLabelArray() > 0 ? readLabel(group.getLabelArray(0)) : null,
+                readSchemeReferences(group.getCategoryReferenceArray()),
+                readSchemeReferences(group.getCategoryGroupReferenceArray()),
+                group.isSetIsOrdered() ? group.getIsOrdered() : null,
+                readVersionResponsibility(group));
+    }
+
+    public Ddi4ResourcePackage toResourcePackage(FragmentDocument doc) {
+        ResourcePackageType resourcePackage = doc.getFragment().getResourcePackage();
+        if (resourcePackage == null) {
+            throw new IllegalArgumentException("Fragment does not contain a ResourcePackage");
+        }
+        return new Ddi4ResourcePackage(
+                Ddi4ResourcePackage.TYPE_NAME,
+                CogsDate.ofDateTime(resourcePackage.xgetVersionDate().getStringValue()),
+                resourcePackage.getURNArray(0).getStringValue(),
+                resourcePackage.getAgencyArray(0),
+                resourcePackage.getIDArray(0).getStringValue(),
+                resourcePackage.getVersionArray(0),
+                readCitation(resourcePackage.getCitation()),
+                readCodeValue(resourcePackage.getTypeOfResourcePackage()),
+                readSchemeReferences(resourcePackage.getCategorySchemeReferenceArray()),
+                readSchemeReferences(resourcePackage.getCodeListSchemeReferenceArray()),
+                readVersionResponsibility(resourcePackage));
+    }
+
+    private static CodeValue readCodeValue(CodeValueType codeValue) {
+        if (codeValue == null) return null;
+        return new CodeValue(
+                codeValue.getStringValue(),
+                codeValue.isSetControlledVocabularyID() ? codeValue.getControlledVocabularyID() : null);
     }
 
     public Ddi4Category toCategory(FragmentDocument doc) {
@@ -473,11 +553,19 @@ public class Lifecycle33ToDdi4 {
                 vr.isSetVariableRole() && vr.getVariableRole() != null
                         ? vr.getVariableRole().getStringValue()
                         : null,
-                "CodeRepresentation".equals(repName) ? readCodeRepresentation(rep) : null,
-                "NumericRepresentation".equals(repName) ? readNumericRepresentation(rep) : null,
-                "DateTimeRepresentation".equals(repName) ? readDateTimeRepresentation(rep) : null,
-                "TextRepresentation".equals(repName) ? readTextRepresentation(rep) : null,
+                readValueRepresentation(rep, repName),
                 vr.isSetMissingValuesReference() ? readReference(vr.getMissingValuesReference()) : null);
+    }
+
+    private static ValueRepresentation readValueRepresentation(RepresentationType rep, String repName) {
+        if (repName == null) return null;
+        return switch (repName) {
+            case "CodeRepresentation" -> readCodeRepresentation(rep);
+            case "NumericRepresentation" -> readNumericRepresentation(rep);
+            case "DateTimeRepresentation" -> readDateTimeRepresentation(rep);
+            case "TextRepresentation" -> readTextRepresentation(rep);
+            default -> null;
+        };
     }
 
     private static String elementLocalName(RepresentationType rep) {
@@ -492,7 +580,7 @@ public class Lifecycle33ToDdi4 {
         CodeRepresentationBaseType codeRep =
                 (CodeRepresentationBaseType) rep.changeType(CodeRepresentationBaseType.type);
         Reference clRef = codeRep.isSetCodeListReference() ? readReference(codeRep.getCodeListReference()) : null;
-        return new CodeRepresentation(CodeRepresentation.TYPE_NAME, codeRep.getBlankIsMissingValue(), clRef);
+        return new CodeRepresentation(codeRep.getBlankIsMissingValue(), clRef);
     }
 
     private static Reference readReference(ReferenceType ref) {
@@ -518,7 +606,7 @@ public class Lifecycle33ToDdi4 {
         CodeValue typeCode = numRep.isSetNumericTypeCode() && numRep.getNumericTypeCode() != null
                 ? CodeValue.numericType(numRep.getNumericTypeCode().getStringValue())
                 : null;
-        return new NumericRepresentation(NumericRepresentation.TYPE_NAME, typeCode, numberRange);
+        return new NumericRepresentation(typeCode, numberRange);
     }
 
     private static RangeValue toRangeValue(NumberRangeValueType v) {
@@ -537,7 +625,7 @@ public class Lifecycle33ToDdi4 {
         String format = dt.isSetDateFieldFormat() && dt.getDateFieldFormat() != null
                 ? dt.getDateFieldFormat().getStringValue()
                 : null;
-        return new DateTimeRepresentation(DateTimeRepresentation.TYPE_NAME, typeCode, format);
+        return new DateTimeRepresentation(typeCode, format);
     }
 
     private static TextRepresentation readTextRepresentation(RepresentationType rep) {
@@ -550,8 +638,7 @@ public class Lifecycle33ToDdi4 {
                 ? txt.getMaxLength().intValueExact()
                 : null;
         String regExp = txt.isSetRegExp() ? txt.getRegExp() : null;
-        return new TextRepresentation(
-                TextRepresentation.TYPE_NAME, maxLength, minLength, regExp, txt.getBlankIsMissingValue());
+        return new TextRepresentation(maxLength, minLength, regExp, txt.getBlankIsMissingValue());
     }
 
     private static List<LangString> readStructuredString(StructuredStringType struct) {
@@ -566,7 +653,6 @@ public class Lifecycle33ToDdi4 {
     private static LogicalRecord readLogicalRecord(LogicalRecordType lr) {
         if (lr == null) return null;
         return new LogicalRecord(
-                LogicalRecord.TYPE_NAME,
                 lr.getURNArray(0).getStringValue(),
                 lr.getAgencyArray(0),
                 lr.getIDArray(0).getStringValue(),
@@ -642,7 +728,18 @@ public class Lifecycle33ToDdi4 {
                 alternateTitles.add(new LangString(s.getLang(), s.getStringValue()));
             }
         }
-        if (titles.isEmpty() && alternateTitles.isEmpty()) return null;
-        return new Citation(titles.isEmpty() ? null : titles, alternateTitles.isEmpty() ? null : alternateTitles);
+        List<LangString> descriptions = new ArrayList<>();
+        for (SimpleLiteral literal : citation.getAnyList()) {
+            try (XmlCursor cursor = literal.newCursor()) {
+                if (DC_DESCRIPTION.equals(cursor.getName())) {
+                    descriptions.add(new LangString(literal.getLang(), cursor.getTextValue()));
+                }
+            }
+        }
+        if (titles.isEmpty() && alternateTitles.isEmpty() && descriptions.isEmpty()) return null;
+        return new Citation(
+                titles.isEmpty() ? null : titles,
+                alternateTitles.isEmpty() ? null : alternateTitles,
+                descriptions.isEmpty() ? null : descriptions);
     }
 }

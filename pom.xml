@@ -55,7 +55,8 @@
          seul `okhttp-jvm` contient les classes. minio ne déclare que `okhttp`, d'où l'ajout explicite.
          Garder cette version alignée sur celle que minio déclare. -->
     <okhttp.version>5.5.1</okhttp.version>
-    <jetbrains-annotations.version>24.0.1</jetbrains-annotations.version>
+    <archunit.version>1.4.1</archunit.version>
+    <json-schema-validator.version>1.5.1</json-schema-validator.version>
     <record.builder.version>53</record.builder.version>
     <!-- SONAR -->
     <sonar.organization>inseefr</sonar.organization>
@@ -86,6 +87,10 @@
          À supprimer dès qu'une version de Spring Boot managera ces versions. -->
     <jackson-2-bom.version>2.22.3</jackson-2-bom.version>
     <jackson-bom.version>3.2.3</jackson-bom.version>
+    <!-- Surcharge Spring Framework managé par Spring Boot 4.1.0 pour corriger CVE-2026-47890
+         (spring-webmvc), corrigée en 7.0.9.
+         À supprimer dès qu'une version de Spring Boot managera >= 7.0.9. -->
+    <spring-framework.version>7.0.9</spring-framework.version>
     <!-- Docker API version forced for Testcontainers (workaround: it falls back to 1.32 which is rejected by Docker Engine 20.10+ that requires min API 1.40) -->
     <docker.api.version>1.41</docker.api.version>
   </properties>
@@ -111,14 +116,6 @@
         <groupId>com.github.dasniko</groupId>
         <artifactId>testcontainers-keycloak</artifactId>
         <version>${testcontainers-keycloak.version}</version>
-      </dependency>
-      <!-- kotlin-stdlib (via okhttp-jvm, déclaré directement) tire annotations 13.0, dont @NotNull n'a pas
-           de target TYPE_USE : sans ce pin il gagnerait la médiation face au 24.0.1 de flexmark (plus profond)
-           et casserait la compilation des `@NotNull Path` de XsltUtilsTest. -->
-      <dependency>
-        <groupId>org.jetbrains</groupId>
-        <artifactId>annotations</artifactId>
-        <version>${jetbrains-annotations.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
@@ -314,7 +311,7 @@
     <dependency>
       <groupId>com.tngtech.archunit</groupId>
       <artifactId>archunit-junit5</artifactId>
-      <version>1.4.1</version>
+      <version>${archunit.version}</version>
       <scope>test</scope>
     </dependency>
     <dependency>

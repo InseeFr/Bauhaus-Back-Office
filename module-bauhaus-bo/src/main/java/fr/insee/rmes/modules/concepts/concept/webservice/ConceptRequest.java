@@ -26,7 +26,7 @@ public record ConceptRequest(
         String prefLabelLg2,
         List<String> altLabelLg1,
         List<String> altLabelLg2,
-        String creator,
+        @NotBlank(message = REQUIRED) String creator,
         String contributor,
         @NotBlank(message = REQUIRED) String disseminationStatus,
         String additionalMaterial,

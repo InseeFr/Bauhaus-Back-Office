@@ -7,7 +7,7 @@ import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.RepositoryInitiator;
 import fr.insee.rmes.graphdb.RepositoryUtils;
 import fr.insee.rmes.json.JSONUtils;
-import fr.insee.rmes.persistance.sparql_queries.classifications.ClassificationLevelsQueries;
+import fr.insee.rmes.modules.classifications.nomenclatures.infrastructure.graphdb.ClassificationLevelsQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.testcontainers.WithGraphDBContainer;
 import java.util.ArrayList;
@@ -45,7 +45,7 @@ class ClassificationLevelsQueriesIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void levelQuery_returns_the_level_with_its_notation_and_its_narrower_level() throws RmesException {
+    void level_query_returns_the_level_with_its_notation_and_its_narrower_level() throws RmesException {
         JSONObject level = repositoryGestion.getResponseAsObject(queries.levelQuery(CLASSIFICATION_ID, "lvlMig1"));
 
         assertThat(level.getString("classificationId"))
@@ -68,7 +68,7 @@ class ClassificationLevelsQueriesIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void levelQuery_returns_the_broader_level_of_the_second_level() throws RmesException {
+    void level_query_returns_the_broader_level_of_the_second_level() throws RmesException {
         JSONObject level = repositoryGestion.getResponseAsObject(queries.levelQuery(CLASSIFICATION_ID, "lvlMig2"));
 
         assertThat(level.getString("levelId")).isEqualTo("lvlMig2");
@@ -83,14 +83,14 @@ class ClassificationLevelsQueriesIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void levelQuery_returns_nothing_for_an_unknown_level() throws RmesException {
+    void level_query_returns_nothing_for_an_unknown_level() throws RmesException {
         JSONObject level = repositoryGestion.getResponseAsObject(queries.levelQuery(CLASSIFICATION_ID, "lvlInconnu"));
 
         assertThat(level.isEmpty()).isTrue();
     }
 
     @Test
-    void levelMembersQuery_returns_the_items_of_the_level_ordered_by_id() throws RmesException {
+    void level_members_query_returns_the_items_of_the_level_ordered_by_id() throws RmesException {
         JSONArray members =
                 repositoryGestion.getResponseAsArray(queries.levelMembersQuery(CLASSIFICATION_ID, "lvlMig1"));
 
@@ -100,7 +100,7 @@ class ClassificationLevelsQueriesIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void levelMembersQuery_returns_nothing_for_a_level_without_member() throws RmesException {
+    void level_members_query_returns_nothing_for_a_level_without_member() throws RmesException {
         JSONArray members =
                 repositoryGestion.getResponseAsArray(queries.levelMembersQuery(CLASSIFICATION_ID, "lvlMig2"));
 

@@ -25,4 +25,35 @@ public record PhysicalInstanceSearchRow(
         String groupId,
         String groupLabel,
         List<String> studyUnitAlternateTitles,
-        List<String> groupAlternateTitles) {}
+        List<String> groupAlternateTitles,
+        String description) {
+
+    public PhysicalInstanceSearchRow(
+            String agency,
+            String id,
+            String label,
+            Date versionDate,
+            String studyUnitAgency,
+            String studyUnitId,
+            String studyUnitLabel,
+            String groupAgency,
+            String groupId,
+            String groupLabel,
+            List<String> studyUnitAlternateTitles,
+            List<String> groupAlternateTitles) {
+        this(
+                agency,
+                id,
+                label,
+                versionDate,
+                studyUnitAgency,
+                studyUnitId,
+                studyUnitLabel,
+                groupAgency,
+                groupId,
+                groupLabel,
+                studyUnitAlternateTitles,
+                groupAlternateTitles,
+                null);
+    }
+}

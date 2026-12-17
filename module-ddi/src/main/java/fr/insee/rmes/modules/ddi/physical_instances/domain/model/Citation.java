@@ -11,7 +11,12 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Citation(
         @JsonProperty("Title") List<LangString> title,
-        @JsonProperty("AlternateTitle") List<LangString> alternateTitle) {
+        @JsonProperty("AlternateTitle") List<LangString> alternateTitle,
+        @JsonProperty("DublinCoreDescription") List<LangString> dublinCoreDescription) {
+
+    public Citation(List<LangString> title, List<LangString> alternateTitle) {
+        this(title, alternateTitle, null);
+    }
 
     /** A citation carrying a title only, without any alternate title. */
     public Citation(List<LangString> title) {

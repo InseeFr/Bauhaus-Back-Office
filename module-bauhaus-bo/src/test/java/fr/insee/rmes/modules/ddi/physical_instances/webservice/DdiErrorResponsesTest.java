@@ -11,7 +11,6 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDISe
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.GroupService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.StudyUnitService;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import java.io.IOException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,9 +40,6 @@ class DdiErrorResponsesTest {
     private DDIService ddiService;
 
     @Mock
-    private UserProvider userProvider;
-
-    @Mock
     private UserService userService;
 
     private MockMvc mockMvc;
@@ -51,7 +47,7 @@ class DdiErrorResponsesTest {
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(
-                        new GroupResources(groupService, ddiService, userProvider, userService),
+                        new GroupResources(groupService, ddiService, userService),
                         new StudyUnitResources(studyUnitService, ddiService),
                         new CodesListResources(ddiService))
                 .setControllerAdvice(new DdiExceptionHandler(), new UnexpectedErrorHandler())

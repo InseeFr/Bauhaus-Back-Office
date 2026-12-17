@@ -7,13 +7,14 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.datasets.DatasetService;
-import fr.insee.rmes.bauhaus_services.distribution.DistributionService;
 import fr.insee.rmes.config.auth.UserAuthTestConfiguration;
 import fr.insee.rmes.integration.AbstractResourcesEnvProd;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import fr.insee.rmes.modules.datasets.distributions.webservice.DistributionResources;
+import fr.insee.rmes.modules.datasets.legacy.services.datasets.DatasetService;
+import fr.insee.rmes.modules.datasets.legacy.services.distribution.DistributionService;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;
+import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
 import java.util.Collections;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -51,6 +52,9 @@ class TestDistributionsResourcesEnvProd extends AbstractResourcesEnvProd {
 
     @MockitoBean
     private DistributionService distributionService;
+
+    @MockitoBean
+    private UserService userService;
 
     int distributionId = 10;
 

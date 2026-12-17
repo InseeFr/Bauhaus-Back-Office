@@ -6,7 +6,6 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
-import fr.insee.rmes.model.concepts.PartialConcept;
 import fr.insee.rmes.modules.commons.configuration.ConditionalOnModule;
 import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptAlreadyPublishedException;
 import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptNotFoundException;
@@ -15,9 +14,11 @@ import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptsSaveExce
 import fr.insee.rmes.modules.concepts.concept.domain.exceptions.InvalidConceptIdException;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptForAdvancedSearch;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptId;
+import fr.insee.rmes.modules.concepts.concept.webservice.response.ConceptExportSizesResponse;
 import fr.insee.rmes.modules.concepts.concept.webservice.response.ConceptForAdvancedSearchResponse;
 import fr.insee.rmes.modules.concepts.concept.webservice.response.ConceptToValidateResponse;
 import fr.insee.rmes.modules.concepts.concept.webservice.response.PartialConceptResponse;
+import fr.insee.rmes.modules.concepts.legacy.model.PartialConcept;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Language;
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
@@ -27,6 +28,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import java.net.URI;
+import java.util.Arrays;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -40,11 +42,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @ConditionalOnModule("concepts")
 public class ConceptsResources {
 
-    private final fr.insee.rmes.bauhaus_services.ConceptsService legacyConceptsService;
+    private final fr.insee.rmes.modules.concepts.legacy.services.ConceptsService legacyConceptsService;
     private final fr.insee.rmes.modules.concepts.concept.domain.port.clientside.ConceptsService conceptsService;
 
     public ConceptsResources(
-            fr.insee.rmes.bauhaus_services.ConceptsService legacyConceptsService,
+            fr.insee.rmes.modules.concepts.legacy.services.ConceptsService legacyConceptsService,
             fr.insee.rmes.modules.concepts.concept.domain.port.clientside.ConceptsService conceptsService) {
         this.legacyConceptsService = legacyConceptsService;
         this.conceptsService = conceptsService;
@@ -201,6 +203,19 @@ public class ConceptsResources {
             @PathVariable(Constants.ID) String id, @RequestHeader(required = false) String accept)
             throws RmesException {
         return legacyConceptsService.exportConcept(id, accept);
+    }
+
+    @HasAccess(module = RBAC.Module.CONCEPT_CONCEPT, privilege = RBAC.Privilege.READ)
+    @GetMapping(value = "/concept/export-sizes/{ids}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ConceptExportSizesResponse estimateExportSizes(@PathVariable("ids") String ids) {
+        try {
+            return ConceptExportSizesResponse.fromDomain(
+                    conceptsService.estimateExportSizes(Arrays.asList(ids.split("_AND_"))));
+        } catch (InvalidConceptIdException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
+        } catch (ConceptsFetchException e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
+        }
     }
 
     @HasAccess(module = RBAC.Module.CONCEPT_CONCEPT, privilege = RBAC.Privilege.READ)

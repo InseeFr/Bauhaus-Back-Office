@@ -8,7 +8,7 @@ import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.graphdb.RepositoryInitiator;
 import fr.insee.rmes.graphdb.RepositoryUtils;
 import fr.insee.rmes.json.JSONUtils;
-import fr.insee.rmes.persistance.sparql_queries.classifications.ClassificationsQueries;
+import fr.insee.rmes.modules.classifications.nomenclatures.infrastructure.graphdb.ClassificationsQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.testcontainers.WithGraphDBContainer;
 import java.util.ArrayList;
@@ -44,7 +44,7 @@ class ClassificationsQueriesIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void classificationsUriById_resolves_the_iri_of_a_single_classification() throws RmesException {
+    void classifications_uri_by_id_resolves_the_iri_of_a_single_classification() throws RmesException {
         JSONArray result =
                 repositoryGestion.getResponseAsArray(queries.classificationsUriById(new String[] {CLASSIFICATION_A}));
 
@@ -55,7 +55,7 @@ class ClassificationsQueriesIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void classificationsUriById_resolves_only_the_requested_classifications() throws RmesException {
+    void classifications_uri_by_id_resolves_only_the_requested_classifications() throws RmesException {
         JSONArray result = repositoryGestion.getResponseAsArray(
                 queries.classificationsUriById(new String[] {CLASSIFICATION_A, CLASSIFICATION_C}));
 
@@ -65,7 +65,7 @@ class ClassificationsQueriesIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void classificationsUriById_returns_nothing_for_an_unknown_classification() throws RmesException {
+    void classifications_uri_by_id_returns_nothing_for_an_unknown_classification() throws RmesException {
         JSONArray result =
                 repositoryGestion.getResponseAsArray(queries.classificationsUriById(new String[] {"clsInconnue"}));
 
@@ -73,7 +73,7 @@ class ClassificationsQueriesIntegrationTest extends WithGraphDBContainer {
     }
 
     @Test
-    void classificationsUriById_returns_nothing_when_no_id_is_requested() throws RmesException {
+    void classifications_uri_by_id_returns_nothing_when_no_id_is_requested() throws RmesException {
         JSONArray result = repositoryGestion.getResponseAsArray(queries.classificationsUriById(new String[0]));
 
         assertThat(result.length()).isZero();

@@ -6,6 +6,7 @@ import fr.insee.rmes.modules.concepts.concept.domain.exceptions.ConceptsSaveExce
 import fr.insee.rmes.modules.concepts.concept.domain.model.Concept;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptDashboardItem;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptId;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptNotesVolume;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptToValidate;
 import fr.insee.rmes.modules.concepts.concept.domain.model.PartialConcept;
 import java.util.List;
@@ -33,6 +34,8 @@ public interface ConceptsRepository {
     Set<String> findExistingConceptIds(List<String> ids) throws ConceptsFetchException;
 
     Set<String> findValidatedConceptIds(List<String> ids) throws ConceptsFetchException;
+
+    List<ConceptNotesVolume> findNotesVolumes(List<String> ids) throws ConceptsFetchException;
 
     void validate(List<ConceptId> ids) throws ConceptsSaveException;
 

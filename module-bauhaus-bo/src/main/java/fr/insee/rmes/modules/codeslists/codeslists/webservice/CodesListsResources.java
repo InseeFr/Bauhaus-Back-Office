@@ -2,9 +2,6 @@ package fr.insee.rmes.modules.codeslists.codeslists.webservice;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import fr.insee.rmes.Constants;
-import fr.insee.rmes.bauhaus_services.CodeListService;
-import fr.insee.rmes.bauhaus_services.code_list.CodeListItem;
-import fr.insee.rmes.bauhaus_services.code_list.CodeListKind;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.RmesBadRequestException;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
@@ -16,6 +13,9 @@ import fr.insee.rmes.modules.codeslists.codeslists.domain.exceptions.CodesListsF
 import fr.insee.rmes.modules.codeslists.codeslists.domain.exceptions.CodesListsSaveException;
 import fr.insee.rmes.modules.codeslists.codeslists.domain.model.CodesListId;
 import fr.insee.rmes.modules.codeslists.codeslists.domain.port.clientside.CodesListsService;
+import fr.insee.rmes.modules.codeslists.legacy.services.CodeListItem;
+import fr.insee.rmes.modules.codeslists.legacy.services.CodeListKind;
+import fr.insee.rmes.modules.codeslists.legacy.services.CodeListService;
 import fr.insee.rmes.modules.codeslists.partialcodeslists.model.PartialCodesList;
 import fr.insee.rmes.modules.commons.configuration.swagger.model.Id;
 import fr.insee.rmes.modules.commons.configuration.swagger.model.code_list.CodeList;

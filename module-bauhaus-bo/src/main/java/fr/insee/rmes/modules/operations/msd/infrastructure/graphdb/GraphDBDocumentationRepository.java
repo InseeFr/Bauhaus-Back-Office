@@ -1,17 +1,24 @@
 package fr.insee.rmes.modules.operations.msd.infrastructure.graphdb;
 
+import fr.insee.rmes.BauhausLanguagesProperties;
 import fr.insee.rmes.Constants;
-import fr.insee.rmes.bauhaus_services.rdf_utils.RdfTriples;
 import fr.insee.rmes.domain.exceptions.RmesException;
-import fr.insee.rmes.model.operations.documentations.RangeType;
+import fr.insee.rmes.json.JSONUtils;
 import fr.insee.rmes.modules.commons.domain.GenericInternalServerException;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
+import fr.insee.rmes.modules.operations.documents.domain.port.serverside.DocumentFileStorage;
+import fr.insee.rmes.modules.operations.legacy.model.documentations.RangeType;
 import fr.insee.rmes.modules.operations.msd.domain.NotFoundAttributeException;
 import fr.insee.rmes.modules.operations.msd.domain.OperationDocumentationRubricWithoutRangeException;
 import fr.insee.rmes.modules.operations.msd.domain.model.DocumentationAttribute;
+import fr.insee.rmes.modules.operations.msd.domain.model.MetadataReportVolume;
 import fr.insee.rmes.modules.operations.msd.domain.port.serverside.DocumentationRepository;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.OptionalLong;
+import java.util.stream.Collectors;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.stereotype.Repository;
@@ -23,11 +30,18 @@ public class GraphDBDocumentationRepository implements DocumentationRepository {
 
     private final RepositoryGestion repositoryGestion;
     private final DocumentationQueries documentationQueries;
+    private final BauhausLanguagesProperties languages;
+    private final DocumentFileStorage documentFileStorage;
 
     public GraphDBDocumentationRepository(
-            RepositoryGestion repositoryGestion, DocumentationQueries documentationQueries) {
+            RepositoryGestion repositoryGestion,
+            DocumentationQueries documentationQueries,
+            BauhausLanguagesProperties languages,
+            DocumentFileStorage documentFileStorage) {
         this.repositoryGestion = repositoryGestion;
         this.documentationQueries = documentationQueries;
+        this.languages = languages;
+        this.documentFileStorage = documentFileStorage;
     }
 
     @Override
@@ -82,6 +96,27 @@ public class GraphDBDocumentationRepository implements DocumentationRepository {
 
         if (!type.equals(RangeType.CODELIST)) {
             mas.remove(Constants.CODELIST);
+        }
+    }
+
+    @Override
+    public MetadataReportVolume getVolume(String idSims) throws GenericInternalServerException {
+        try {
+            Map<String, Long> textByLanguage = JSONUtils.stream(repositoryGestion.getResponseAsArray(
+                            documentationQueries.getMetadataReportTextVolume(idSims)))
+                    .collect(Collectors.toMap(row -> row.getString("language"), row -> row.optLong("length")));
+            List<OptionalLong> documentSizes = JSONUtils.stream(repositoryGestion.getResponseAsArray(
+                            documentationQueries.getMetadataReportDocumentSizes(idSims)))
+                    .map(row -> row.has("size")
+                            ? OptionalLong.of(row.getLong("size"))
+                            : documentFileStorage.size(documentFileStorage.fileNameOf(row.getString("url"))))
+                    .toList();
+            return new MetadataReportVolume(
+                    textByLanguage.getOrDefault(languages.lg1(), 0L),
+                    textByLanguage.getOrDefault(languages.lg2(), 0L),
+                    documentSizes);
+        } catch (RmesException e) {
+            throw new GenericInternalServerException(e.getDetails());
         }
     }
 }

@@ -8,11 +8,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.OperationsService;
 import fr.insee.rmes.config.auth.UserAuthTestConfiguration;
 import fr.insee.rmes.integration.AbstractResourcesEnvProd;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import fr.insee.rmes.modules.operations.indicators.webservice.IndicatorsResources;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsService;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;
 import java.util.Collections;
 import java.util.List;
@@ -58,7 +58,8 @@ class TestIndicatorsResourcesEnvProd extends AbstractResourcesEnvProd {
     private static final String INDICATOR_ID = "p1";
 
     private static final String INDICATOR_BODY = """
-            {"prefLabelLg1": "Indicateur"}""";
+            {"prefLabelLg1": "Indicateur", "prefLabelLg2": "Indicator", "creators": ["DG75-L201"],
+             "wasGeneratedBy": [{"id": "s1", "type": "series"}]}""";
 
     static Stream<Arguments> indicatorWrites() {
         return Stream.of(
@@ -101,7 +102,8 @@ class TestIndicatorsResourcesEnvProd extends AbstractResourcesEnvProd {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"prefLabelLg1": "Indicateur",
+                                {"prefLabelLg1": "Indicateur", "prefLabelLg2": "Indicator",
+                                 "wasGeneratedBy": [{"id": "s1", "type": "series"}],
                                  "creators": ["http://bauhaus/organisations/insee/DG75-L201", "DG75-G401"]}
                                 """))
                 .andExpect(status().isOk());

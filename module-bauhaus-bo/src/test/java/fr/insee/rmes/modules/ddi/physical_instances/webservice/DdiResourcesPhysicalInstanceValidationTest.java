@@ -9,17 +9,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausUriBuilder;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CreatePhysicalInstanceRequest;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.UpdatePhysicalInstanceRequest;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI3toDDI4ConverterService;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIItemConvertService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.Ddi4SchemaService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI3toDDI4ConverterService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import java.util.List;
 import java.util.stream.Stream;
 import org.json.JSONObject;
@@ -67,9 +66,6 @@ class DdiResourcesPhysicalInstanceValidationTest {
 
     @MockitoBean
     private DDIItemConvertService ddiItemConvertService;
-
-    @MockitoBean
-    private UserProvider userProvider;
 
     @MockitoBean
     private UserService userService;
@@ -141,6 +137,42 @@ class DdiResourcesPhysicalInstanceValidationTest {
                         "fr.insee",
                         "group-1",
                         "fr.insee"));
+    }
+
+    @Test
+    void create_physical_instance_passes_the_description_to_the_service() throws Exception {
+        mockMvc.perform(post("/ddi/physical-instance")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(withValue("physicalInstanceDescription", "Fichier de septembre")
+                                .toString()))
+                .andExpect(status().isOk());
+
+        verify(ddiService)
+                .createPhysicalInstance(new CreatePhysicalInstanceRequest(
+                        "PI",
+                        "Structure : PI",
+                        "Enregistrement logique : PI",
+                        "su-1",
+                        "fr.insee",
+                        "group-1",
+                        "fr.insee",
+                        "Fichier de septembre"));
+    }
+
+    @Test
+    void update_physical_instance_passes_the_description_to_the_service() throws Exception {
+        mockMvc.perform(patch("/ddi/physical-instance/fr.insee/pi-1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new JSONObject()
+                                .put("physicalInstanceDescription", "")
+                                .toString()))
+                .andExpect(status().isOk());
+
+        verify(ddiService)
+                .updatePhysicalInstance(
+                        "fr.insee",
+                        "pi-1",
+                        new UpdatePhysicalInstanceRequest(null, null, null, null, null, null, null, ""));
     }
 
     /** Un PATCH ne réécrit que les libellés présents : présents, ils ne peuvent pas être vides. */

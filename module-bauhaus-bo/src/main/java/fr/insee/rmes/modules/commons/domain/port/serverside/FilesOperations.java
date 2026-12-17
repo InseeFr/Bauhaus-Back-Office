@@ -3,6 +3,7 @@ package fr.insee.rmes.modules.commons.domain.port.serverside;
 import fr.insee.rmes.modules.commons.domain.model.Document;
 import fr.insee.rmes.modules.commons.hexagonal.ServerSidePort;
 import java.io.InputStream;
+import java.util.OptionalLong;
 
 @ServerSidePort
 public interface FilesOperations {
@@ -19,4 +20,6 @@ public interface FilesOperations {
     boolean exists(String path);
 
     boolean exists(Document document);
+
+    OptionalLong size(Document document);
 }

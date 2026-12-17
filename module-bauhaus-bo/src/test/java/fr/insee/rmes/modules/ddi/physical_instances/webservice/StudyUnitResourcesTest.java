@@ -53,7 +53,7 @@ class StudyUnitResourcesTest {
 
     @Test
     void createOrUpdateStudyUnit_shouldReturn201() {
-        Ddi4StudyUnit studyUnit = new Ddi4StudyUnit(
+        StudyUnitWriteRequest studyUnit = new StudyUnitWriteRequest(
                 Ddi4StudyUnit.TYPE_NAME,
                 CogsDate.ofDateTime("2026-04-03T12:00:00Z"),
                 "urn:ddi:fr.insee:su-id:1",
@@ -62,12 +62,14 @@ class StudyUnitResourcesTest {
                 "1",
                 new Citation(LangStrings.of("fr-FR", "Test StudyUnit")),
                 "http://id.insee.fr/operations/operation/op1",
+                null,
+                null,
                 null);
 
         ResponseEntity<Void> response = studyUnitResources.createOrUpdateStudyUnit(studyUnit);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        verify(studyUnitService).createOrUpdate(studyUnit);
+        verify(studyUnitService).createOrUpdate(studyUnit.toDomain());
     }
 
     @Test

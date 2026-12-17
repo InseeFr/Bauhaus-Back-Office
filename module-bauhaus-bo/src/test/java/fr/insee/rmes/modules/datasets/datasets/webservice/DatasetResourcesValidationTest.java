@@ -11,9 +11,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.datasets.DatasetService;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import fr.insee.rmes.modules.datasets.datasets.model.Dataset;
+import fr.insee.rmes.modules.datasets.legacy.services.datasets.DatasetService;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -51,6 +51,7 @@ class DatasetResourcesValidationTest {
             {"labelLg1": "Recensement de la population",
              "labelLg2": "Population census",
              "disseminationStatus": "http://id.insee.fr/codes/base/statutDiffusion/PublicGenerique",
+             "wasGeneratedIRIs": ["http://bauhaus/operations/serie/s1"],
              "catalogRecord": {"creator": "DG75-L201", "contributor": ["DG75-L201"]}}""";
 
     private static final String COMPLETE_BODY = """
@@ -113,7 +114,7 @@ class DatasetResourcesValidationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field")
                         .value(Matchers.containsInAnyOrder(
-                                "labelLg1", "labelLg2", "disseminationStatus", "catalogRecord")));
+                                "labelLg1", "labelLg2", "disseminationStatus", "wasGeneratedIRIs", "catalogRecord")));
 
         verify(datasetService, never()).create(any(Dataset.class));
     }

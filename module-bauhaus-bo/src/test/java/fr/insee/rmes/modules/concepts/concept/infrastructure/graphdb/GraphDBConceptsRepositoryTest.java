@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import fr.insee.rmes.BauhausLanguagesProperties;
-import fr.insee.rmes.bauhaus_services.concepts.concepts.LegacyConceptsRepository;
-import fr.insee.rmes.persistance.sparql_queries.concepts.ConceptCollectionsQueries;
-import fr.insee.rmes.persistance.sparql_queries.concepts.ConceptConceptsQueries;
+import fr.insee.rmes.modules.concepts.legacy.queries.ConceptCollectionsQueries;
+import fr.insee.rmes.modules.concepts.legacy.queries.ConceptConceptsQueries;
+import fr.insee.rmes.modules.concepts.legacy.services.concepts.LegacyConceptsRepository;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import org.json.JSONArray;
 import org.junit.jupiter.api.BeforeEach;

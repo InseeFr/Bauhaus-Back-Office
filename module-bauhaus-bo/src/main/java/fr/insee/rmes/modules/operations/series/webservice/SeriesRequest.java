@@ -1,9 +1,14 @@
 package fr.insee.rmes.modules.operations.series.webservice;
 
+import static fr.insee.rmes.modules.commons.webservice.ValidationMessages.REQUIRED;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import fr.insee.rmes.modules.operations.series.domain.model.SeriesLink;
 import fr.insee.rmes.modules.operations.series.domain.model.commands.SeriesCommand;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -22,14 +27,14 @@ import java.util.List;
  */
 public record SeriesRequest(
         @NotBlank(message = "prefLabelLg1 is required") String prefLabelLg1,
-        String prefLabelLg2,
+        @NotBlank(message = REQUIRED) String prefLabelLg2,
         String altLabelLg1,
         String altLabelLg2,
         String abstractLg1,
         String abstractLg2,
         String historyNoteLg1,
         String historyNoteLg2,
-        FamilyRequest family,
+        @NotNull(message = REQUIRED) @Valid FamilyRequest family,
         String typeCode,
         String typeList,
         String accrualPeriodicityCode,
@@ -38,7 +43,7 @@ public record SeriesRequest(
         List<LinkRequest> contributors,
         List<LinkRequest> dataCollectors,
         // Le dépôt acceptait un créateur seul, hors tableau : on garde cette tolérance.
-        @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+        @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY) @NotEmpty(message = REQUIRED)
         List<String> creators,
 
         List<LinkRequest> seeAlso,
@@ -80,7 +85,8 @@ public record SeriesRequest(
     }
 
     /** La famille, dont seul l'identifiant compte : le front renvoie aussi ses libellés. */
-    public record FamilyRequest(String id) {}
+    public record FamilyRequest(
+            @NotBlank(message = REQUIRED) String id) {}
 
     /** Un lien tel que le front l'envoie : il renvoie les libellés reçus en lecture, on les ignore. */
     public record LinkRequest(String id, String type) {

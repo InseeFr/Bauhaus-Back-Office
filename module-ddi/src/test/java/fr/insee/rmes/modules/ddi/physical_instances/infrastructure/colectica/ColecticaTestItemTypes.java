@@ -8,9 +8,9 @@ import java.util.Map;
  * hors classpath de ce module). Un stub de {@code itemTypes()} part de cette map et n'y surcharge
  * que les clés propres au test, comme le ferait la configuration réelle.
  */
-final class ColecticaTestItemTypes {
+public final class ColecticaTestItemTypes {
 
-    static final Map<String, String> CONFIGURED = Map.ofEntries(
+    public static final Map<String, String> CONFIGURED = Map.ofEntries(
             Map.entry("PhysicalInstance", "a51e85bb-6259-4488-8df2-f08cb43485f8"),
             Map.entry("LogicalProduct", "965c8d28-7d48-4950-bea7-04b27e52bb9b"),
             Map.entry("DataRelationship", "f39ff278-8500-45fe-a850-3906da2d242b"),
@@ -20,6 +20,8 @@ final class ColecticaTestItemTypes {
             Map.entry("CodeListGroup", "394b9ff3-7248-4ede-b945-9bebdbf56bed"),
             Map.entry("Category", "7e47c269-bcab-40f7-a778-af7bbc4e3d00"),
             Map.entry("CategoryScheme", "1c11de94-a36d-4d80-95dc-950c6f37f624"),
+            Map.entry("CategoryGroup", "8a3ba89d-70da-4ba1-871a-b41954175453"),
+            Map.entry("ResourcePackage", "679a61f5-4246-4c89-b482-924dec09af98"),
             Map.entry("VariableScheme", "50907716-b67a-4dcd-8f9f-8a283cb5fee0"),
             Map.entry("ManagedRepresentationScheme", "16d4d829-41e1-4677-aa17-81190b6a0e66"),
             Map.entry("ManagedMissingValuesRepresentation", "c29c3125-2a53-4179-8fa6-aa3beb2bb5ed"),
@@ -30,7 +32,7 @@ final class ColecticaTestItemTypes {
     private ColecticaTestItemTypes() {}
 
     /** La configuration réelle, dont {@code overrides} remplace ou complète des clés. */
-    static Map<String, String> configuredWith(Map<String, String> overrides) {
+    public static Map<String, String> configuredWith(Map<String, String> overrides) {
         Map<String, String> itemTypes = new HashMap<>(CONFIGURED);
         itemTypes.putAll(overrides);
         return itemTypes;

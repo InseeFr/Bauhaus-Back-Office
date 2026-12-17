@@ -32,7 +32,7 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.PartialStudyUni
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.PhysicalInstanceParents;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.PhysicalInstanceSearchRow;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Reference;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI3toDDI4ConverterService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI3toDDI4ConverterService;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -236,13 +236,20 @@ class ColecticaCatalogRepository {
     List<PartialPhysicalInstance> getPhysicalInstancesViaAdvancedQuery() {
         logger.info("Getting physical instances from Colectica API via HTTP (_query/advanced)");
 
+        return toPartialPhysicalInstances(latestAdvancedPhysicalInstances());
+    }
+
+    private List<ColecticaAdvancedItem> latestAdvancedPhysicalInstances() {
         ColecticaAdvancedResponse response = colecticaClient.queryAdvanced(List.of(itemType(PHYSICAL_INSTANCE)));
 
         if (response == null || response.results() == null) {
             return List.of();
         }
+        return ColecticaItems.latestAdvancedVersions(response.results());
+    }
 
-        return ColecticaItems.latestAdvancedVersions(response.results()).stream()
+    private List<PartialPhysicalInstance> toPartialPhysicalInstances(List<ColecticaAdvancedItem> items) {
+        return items.stream()
                 .map(item -> new PartialPhysicalInstance(
                         item.identifier(), labels.ofAdvanced(item), advancedVersionDate(item), item.agencyId()))
                 .toList();
@@ -279,8 +286,9 @@ class ColecticaCatalogRepository {
                 "Building physical instance advanced-search rows (bysubject descent Group -> StudyUnit -> PhysicalInstance)");
         String physicalInstanceType = itemType(PHYSICAL_INSTANCE);
 
+        List<ColecticaAdvancedItem> advancedPhysicalInstances = latestAdvancedPhysicalInstances();
         Map<String, PartialPhysicalInstance> piByKey = new LinkedHashMap<>();
-        for (PartialPhysicalInstance pi : getPhysicalInstancesViaAdvancedQuery()) {
+        for (PartialPhysicalInstance pi : toPartialPhysicalInstances(advancedPhysicalInstances)) {
             piByKey.put(ColecticaItems.key(pi.agency(), pi.id()), pi);
         }
 
@@ -328,7 +336,9 @@ class ColecticaCatalogRepository {
 
             List<ColecticaItem> parents = new ArrayList<>(groups);
             descents.forEach(descent -> parents.add(descent.studyUnit()));
-            Map<String, List<String>> alternateTitlesByKey = alternateTitlesByKey(parents);
+            Map<String, String> fragmentsByKey = fragmentsByKey(parents, advancedPhysicalInstances);
+            Map<String, List<String>> alternateTitlesByKey = alternateTitlesByKey(parents, fragmentsByKey);
+            piByKey.replaceAll((key, pi) -> withDescription(pi, fragmentsByKey.get(key)));
 
             for (StudyUnitDescent descent : descents) {
                 ColecticaItem group = descent.group();
@@ -354,7 +364,8 @@ class ColecticaCatalogRepository {
                             group.identifier(),
                             descent.groupLabel(),
                             alternateTitlesOf(alternateTitlesByKey, studyUnit),
-                            alternateTitlesOf(alternateTitlesByKey, group)));
+                            alternateTitlesOf(alternateTitlesByKey, group),
+                            pi.description()));
                 }
             }
         }
@@ -375,7 +386,8 @@ class ColecticaCatalogRepository {
                         null,
                         null,
                         List.of(),
-                        List.of()));
+                        List.of(),
+                        pi.description()));
             }
         }
         return rows;
@@ -385,20 +397,47 @@ class ColecticaCatalogRepository {
      * Les titres alternatifs ({@code r:AlternateTitle}) des Groups et StudyUnits, absents du résumé
      * renvoyé par {@code _query} : un unique {@code item/_getList} relit leurs fragments.
      */
-    private Map<String, List<String>> alternateTitlesByKey(List<ColecticaItem> items) {
+    private Map<String, List<String>> alternateTitlesByKey(
+            List<ColecticaItem> items, Map<String, String> fragmentsByKey) {
         Map<String, List<String>> alternateTitlesByKey = new HashMap<>();
-        if (items.isEmpty()) {
-            return alternateTitlesByKey;
-        }
-        ColecticaItemResponse[] fragments = colecticaClient.getDescriptions(ColecticaItems.identifiersOf(items));
-        if (fragments != null) {
-            for (ColecticaItemResponse fragment : fragments) {
-                alternateTitlesByKey.put(
-                        ColecticaItems.key(fragment.agencyId(), fragment.identifier()),
-                        ColecticaXml.alternateTitles(fragment.item()));
+        for (ColecticaItem item : items) {
+            String key = ColecticaItems.key(item.agencyId(), item.identifier());
+            String fragment = fragmentsByKey.get(key);
+            if (fragment != null) {
+                alternateTitlesByKey.put(key, ColecticaXml.alternateTitles(fragment));
             }
         }
         return alternateTitlesByKey;
+    }
+
+    private Map<String, String> fragmentsByKey(
+            List<ColecticaItem> parents, List<ColecticaAdvancedItem> physicalInstances) {
+        List<GetDescriptionsRequest.IdentifierRef> identifiers = new ArrayList<>(ColecticaItems.identifiersOf(parents));
+        for (ColecticaAdvancedItem pi : physicalInstances) {
+            if (pi.version() != null) {
+                identifiers.add(new GetDescriptionsRequest.IdentifierRef(pi.agencyId(), pi.identifier(), pi.version()));
+            }
+        }
+        Map<String, String> fragmentsByKey = new HashMap<>();
+        if (identifiers.isEmpty()) {
+            return fragmentsByKey;
+        }
+        ColecticaItemResponse[] fragments = colecticaClient.getDescriptions(identifiers);
+        if (fragments != null) {
+            for (ColecticaItemResponse fragment : fragments) {
+                fragmentsByKey.put(ColecticaItems.key(fragment.agencyId(), fragment.identifier()), fragment.item());
+            }
+        }
+        return fragmentsByKey;
+    }
+
+    private PartialPhysicalInstance withDescription(PartialPhysicalInstance pi, String fragment) {
+        return new PartialPhysicalInstance(
+                pi.id(),
+                pi.label(),
+                pi.versionDate(),
+                pi.agency(),
+                ColecticaXml.description(fragment, labels.defaultLang()).orElse(null));
     }
 
     private static List<String> alternateTitlesOf(Map<String, List<String>> alternateTitlesByKey, ColecticaItem item) {

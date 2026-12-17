@@ -1,6 +1,13 @@
 package fr.insee.rmes.modules;
 
+import static com.tngtech.archunit.core.domain.Dependency.Predicates.dependencyOrigin;
+import static com.tngtech.archunit.core.domain.Dependency.Predicates.dependencyTarget;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
+import static com.tngtech.archunit.lang.conditions.ArchConditions.onlyHaveDependenciesWhere;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.codeUnits;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.base.DescribedPredicate;
@@ -13,6 +20,7 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.library.freeze.FreezingArchRule;
+import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.commons.hexagonal.ClientSidePort;
 import fr.insee.rmes.modules.commons.hexagonal.ServerSideAdaptor;
 import fr.insee.rmes.modules.commons.hexagonal.ServerSidePort;
@@ -31,6 +39,24 @@ import org.springframework.web.bind.annotation.*;
  */
 @AnalyzeClasses(packages = "fr.insee.rmes", importOptions = ImportOption.DoNotIncludeTests.class)
 public class HexagonaleArchTest {
+
+    static final ArchRule DOMAIN_DEPENDENCIES = classes()
+            .that()
+            .resideInAPackage("..domain..")
+            .should(onlyHaveDependenciesWhere(dependencyTarget(resideInAnyPackage(
+                                    "..domain..",
+                                    "java..",
+                                    "org.apache.commons.lang3..",
+                                    "org.jspecify.annotations..",
+                                    "org.slf4j..",
+                                    "fr.insee.rmes.modules.commons.hexagonal.."))
+                            .or(dependencyOrigin(resideInAPackage("..domain.model.."))
+                                    .and(dependencyTarget(resideInAPackage("com.fasterxml.jackson.annotation..")))))
+                    .as("only depend on classes that reside in any package ['..domain..', 'java..',"
+                            + " 'org.apache.commons.lang3..', 'org.jspecify.annotations..', 'org.slf4j..',"
+                            + " 'fr.insee.rmes.modules.commons.hexagonal..'], or in 'com.fasterxml.jackson.annotation..'"
+                            + " from '..domain.model..'"))
+            .because("The domain should only depends of the domain");
 
     private static ArchCondition<JavaClass> beImplementedIn(String targetPackage, String prefix) {
         String description = prefix != null
@@ -72,19 +98,7 @@ public class HexagonaleArchTest {
     }
 
     @ArchTest
-    public static final ArchRule domainDependencies = FreezingArchRule.freeze(classes()
-            .that()
-            .resideInAPackage("..domain..")
-            .should()
-            .onlyDependOnClassesThat()
-            .resideInAnyPackage(
-                    "..domain..",
-                    "java..",
-                    "org.apache.commons.lang3..",
-                    "org.jspecify.annotations..",
-                    "org.slf4j..",
-                    "fr.insee.rmes.modules.commons.hexagonal..")
-            .because("The domain should only depends of the domain"));
+    public static final ArchRule domainDependencies = FreezingArchRule.freeze(DOMAIN_DEPENDENCIES);
 
     @ArchTest
     public static final ArchRule webServiceNaming = FreezingArchRule.freeze(classes()
@@ -186,7 +200,7 @@ public class HexagonaleArchTest {
             .resideInAPackage("..webservice..")
             .should()
             .dependOnClassesThat()
-            .resideInAPackage("fr.insee.rmes.bauhaus_services..")
+            .resideInAPackage("fr.insee.rmes.modules.*.legacy.services..")
             .because("The webservices should depend on the domain ports, not on the legacy bauhaus_services"));
 
     // Port structure
@@ -198,4 +212,13 @@ public class HexagonaleArchTest {
             .should()
             .beInterfaces()
             .because("All ports should be interfaces to define contracts"));
+
+    @ArchTest
+    public static final ArchRule domainShouldNotThrowRmesException = FreezingArchRule.freeze(codeUnits()
+            .that()
+            .areDeclaredInClassesThat()
+            .resideInAPackage("fr.insee.rmes.modules..domain..")
+            .should()
+            .notDeclareThrowableOfType(assignableTo(RmesException.class))
+            .because("The domain should expose unchecked domain exceptions, not the legacy checked RmesException"));
 }

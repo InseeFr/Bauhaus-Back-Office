@@ -2,16 +2,20 @@ package fr.insee.rmes.modules.ddi.physical_instances.domain.services;
 
 import static fr.insee.rmes.modules.ddi.physical_instances.domain.services.Lifecycle33TestFixtures.sentinelValuesMmvr;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Citation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Code;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CodeRepresentation;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CodeValue;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CogsDate;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi3Response;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Category;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CategoryGroup;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CategoryScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeList;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeListGroup;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeListScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4DataRelationship;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Group;
@@ -19,6 +23,7 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4LogicalProd
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ManagedMissingValuesRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ManagedRepresentationScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4PhysicalInstance;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ResourcePackage;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Response;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4StudyUnit;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Variable;
@@ -54,7 +59,10 @@ class DDI4toDDI3ConverterServiceImplTest {
             Map.entry("LogicalProduct", "965c8d28-7d48-4950-bea7-04b27e52bb9b"),
             Map.entry("Category", "7e47c269-bcab-40f7-a778-af7bbc4e3d00"),
             Map.entry("ManagedRepresentationScheme", "16d4d829-41e1-4677-aa17-81190b6a0e66"),
-            Map.entry("ManagedMissingValuesRepresentation", "c29c3125-2a53-4179-8fa6-aa3beb2bb5ed"));
+            Map.entry("ManagedMissingValuesRepresentation", "c29c3125-2a53-4179-8fa6-aa3beb2bb5ed"),
+            Map.entry("ResourcePackage", "679a61f5-4246-4c89-b482-924dec09af98"),
+            Map.entry("CodeListGroup", "394b9ff3-7248-4ede-b945-9bebdbf56bed"),
+            Map.entry("CategoryGroup", "8a3ba89d-70da-4ba1-871a-b41954175453"));
 
     @BeforeEach
     void setUp() {
@@ -116,7 +124,6 @@ class DDI4toDDI3ConverterServiceImplTest {
                 null,
                 LangStrings.of("fr-FR", "SAPHIR - RP99"),
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
                         "urn:ddi:fr.insee:lr:1",
                         "fr.insee",
                         "saphir-rp99-sas",
@@ -145,13 +152,7 @@ class DDI4toDDI3ConverterServiceImplTest {
                 null,
                 new VariableRepresentation(
                         null,
-                        new CodeRepresentation(
-                                CodeRepresentation.TYPE_NAME,
-                                false,
-                                Reference.of("fr.insee", "CL_AGEMEN8", "1", "CodeList")),
-                        null,
-                        null,
-                        null,
+                        new CodeRepresentation(false, Reference.of("fr.insee", "CL_AGEMEN8", "1", "CodeList")),
                         null),
                 null);
         Ddi4Response ddi4 = new Ddi4Response("file:/jsonSchema.json", null, null, null, List.of(var), null, null, null);
@@ -300,9 +301,7 @@ class DDI4toDDI3ConverterServiceImplTest {
                 "1",
                 LangStrings.of("fr-FR", "Valeurs manquantes standard"),
                 List.of(new CodeRepresentation(
-                        CodeRepresentation.TYPE_NAME,
-                        Boolean.FALSE,
-                        Reference.of("fr.insee", "CL_SENTINEL", "1", "CodeList"))));
+                        Boolean.FALSE, Reference.of("fr.insee", "CL_SENTINEL", "1", "CodeList"))));
 
         Ddi3Response.Ddi3Item item = converter.toManagedMissingValuesRepresentationItem(mmvr);
 
@@ -328,7 +327,6 @@ class DDI4toDDI3ConverterServiceImplTest {
                 LangStrings.of("fr-FR", "Liste sentinelle"),
                 null,
                 List.of(new Code(
-                        Code.TYPE_NAME,
                         "urn:ddi:fr.insee:CODE_1:1",
                         "fr.insee",
                         "CODE_1",
@@ -524,6 +522,129 @@ class DDI4toDDI3ConverterServiceImplTest {
     }
 
     /** Converts the response, which must yield exactly one DDI 3 item, and returns it. */
+    @Test
+    void shouldConvertEveryResourcePackageItemToDdi3AndBackUnchanged() {
+        Ddi4Response ddi4 = resourcePackageSet();
+
+        Ddi3Response ddi3 = converter.convertDdi4ToDdi3(ddi4);
+        Ddi4Response roundTripped =
+                new DDI3toDDI4ConverterServiceImpl(ITEM_TYPES).convertDdi3ToDdi4(ddi3, Ddi4Response.SCHEMA_ID);
+
+        assertThat(roundTripped.resourcePackage()).isEqualTo(ddi4.resourcePackage());
+        assertThat(roundTripped.codeListScheme()).isEqualTo(ddi4.codeListScheme());
+        assertThat(roundTripped.codeListGroup()).isEqualTo(ddi4.codeListGroup());
+        assertThat(roundTripped.categoryScheme()).isEqualTo(ddi4.categoryScheme());
+        assertThat(roundTripped.categoryGroup()).isEqualTo(ddi4.categoryGroup());
+    }
+
+    @Test
+    void shouldFileEveryResourcePackageItemUnderItsColecticaItemType() {
+        Ddi3Response ddi3 = converter.convertDdi4ToDdi3(resourcePackageSet());
+
+        assertThat(ddi3.items())
+                .extracting(Ddi3Response.Ddi3Item::identifier, Ddi3Response.Ddi3Item::itemType)
+                .containsExactlyInAnyOrder(
+                        tuple("rp-1", ITEM_TYPES.get("ResourcePackage")),
+                        tuple("cls-1", ITEM_TYPES.get("CodeListScheme")),
+                        tuple("clg-1", ITEM_TYPES.get("CodeListGroup")),
+                        tuple("cats-1", ITEM_TYPES.get("CategoryScheme")),
+                        tuple("catg-1", ITEM_TYPES.get("CategoryGroup")));
+    }
+
+    @Test
+    void shouldUseTheResourcePackageAsTopLevelReferenceOfTheDdi3Document() {
+        String xml = converter.convertDdi4ToDdi3Xml(resourcePackageSet());
+
+        assertThat(xml)
+                .containsPattern("(?s)<ddi:TopLevelReference>.*<r:ID>rp-1</r:ID>.*"
+                        + "<r:TypeOfObject>ResourcePackage</r:TypeOfObject>.*</ddi:TopLevelReference>");
+    }
+
+    @Test
+    void shouldAcceptEveryResourcePackageItemFromTheWire() throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        Ddi4Response ddi4 = resourcePackageSet();
+
+        Ddi4Response fromWire = mapper.readValue(mapper.writeValueAsString(ddi4), Ddi4Response.class);
+
+        assertThat(fromWire).isEqualTo(ddi4);
+    }
+
+    private static Ddi4Response resourcePackageSet() {
+        CogsDate versionDate = CogsDate.ofDateTime("2026-04-03T12:00:00Z");
+        return new Ddi4Response(
+                Ddi4Response.SCHEMA_ID,
+                List.of(Reference.of("fr.insee", "rp-1", "1", Ddi4ResourcePackage.TYPE_NAME)),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                List.of(new Ddi4ResourcePackage(
+                        Ddi4ResourcePackage.TYPE_NAME,
+                        versionDate,
+                        "urn:ddi:fr.insee:rp-1:1",
+                        "fr.insee",
+                        "rp-1",
+                        "1",
+                        new Citation(LangStrings.of("fr-FR", "Listes mutualisées")),
+                        new CodeValue("Mutualisé", "http://cv/rp"),
+                        List.of(Reference.of("fr.insee", "cats-1", "1", Ddi4CategoryScheme.TYPE_NAME)),
+                        List.of(Reference.of("fr.insee", "cls-1", "1", Ddi4CodeListScheme.TYPE_NAME)),
+                        VERSION_RESPONSIBILITY)),
+                List.of(new Ddi4CodeListScheme(
+                        Ddi4CodeListScheme.TYPE_NAME,
+                        versionDate,
+                        "urn:ddi:fr.insee:cls-1:1",
+                        "fr.insee",
+                        "cls-1",
+                        "1",
+                        LangStrings.of("fr-FR", "Listes"),
+                        List.of(Reference.of("fr.insee", "cl-1", "1", Ddi4CodeList.TYPE_NAME)),
+                        List.of(Reference.of("fr.insee", "clg-1", "1", Ddi4CodeListGroup.TYPE_NAME)),
+                        VERSION_RESPONSIBILITY)),
+                List.of(new Ddi4CodeListGroup(
+                        Ddi4CodeListGroup.TYPE_NAME,
+                        versionDate,
+                        "urn:ddi:fr.insee:clg-1:1",
+                        "fr.insee",
+                        "clg-1",
+                        "1",
+                        new CodeValue("Thème", "http://cv/clg"),
+                        LangStrings.of("fr-FR", "GROUPE_LISTES"),
+                        LangStrings.of("fr-FR", "Groupe de listes"),
+                        List.of(Reference.of("fr.insee", "cl-1", "1", Ddi4CodeList.TYPE_NAME)),
+                        List.of(Reference.of("fr.insee", "clg-2", "1", Ddi4CodeListGroup.TYPE_NAME)),
+                        true,
+                        VERSION_RESPONSIBILITY)),
+                List.of(new Ddi4CategoryScheme(
+                        Ddi4CategoryScheme.TYPE_NAME,
+                        versionDate,
+                        "urn:ddi:fr.insee:cats-1:1",
+                        "fr.insee",
+                        "cats-1",
+                        "1",
+                        LangStrings.of("fr-FR", "Catégories"),
+                        List.of(Reference.of("fr.insee", "cat-1", "1", Ddi4Category.TYPE_NAME)),
+                        List.of(Reference.of("fr.insee", "catg-1", "1", Ddi4CategoryGroup.TYPE_NAME)),
+                        VERSION_RESPONSIBILITY)),
+                List.of(new Ddi4CategoryGroup(
+                        Ddi4CategoryGroup.TYPE_NAME,
+                        versionDate,
+                        "urn:ddi:fr.insee:catg-1:1",
+                        "fr.insee",
+                        "catg-1",
+                        "1",
+                        new CodeValue("Domaine", "http://cv/catg"),
+                        LangStrings.of("fr-FR", "GROUPE_CATEGORIES"),
+                        LangStrings.of("fr-FR", "Groupe de catégories"),
+                        List.of(Reference.of("fr.insee", "cat-1", "1", Ddi4Category.TYPE_NAME)),
+                        List.of(Reference.of("fr.insee", "catg-2", "1", Ddi4CategoryGroup.TYPE_NAME)),
+                        false,
+                        VERSION_RESPONSIBILITY)));
+    }
+
     private Ddi3Response.Ddi3Item convertSingleItem(Ddi4Response ddi4) {
         Ddi3Response result = converter.convertDdi4ToDdi3(ddi4);
 

@@ -1,5 +1,7 @@
 package fr.insee.rmes;
 
+import java.util.List;
+
 public class Constants {
 
     /*A*/
@@ -7,6 +9,9 @@ public class Constants {
     public static final String ACCRUAL_PERIODICITY = "accrualPeriodicity";
     public static final String ALT_LABEL_LG1 = "altLabelLg1";
     public static final String ALT_LABEL_LG2 = "altLabelLg2";
+
+    /*B*/
+    public static final String BROADER = "broader";
 
     /*C*/
     public static final String CODELIST = "codeList";
@@ -71,6 +76,7 @@ public class Constants {
     public static final String MODIFIED = "modified";
 
     /*N*/
+    public static final String NARROWER = "narrower";
     public static final String NOTATION = "notation";
 
     /*O*/
@@ -90,6 +96,7 @@ public class Constants {
 
     /*R*/
     public static final String RANGE_TYPE = "rangeType";
+    public static final String RELATED = "related";
     public static final String REPLACES = "replaces";
     public static final String REPOSITORY_EXCEPTION = "RepositoryException";
 
@@ -136,6 +143,9 @@ public class Constants {
     public static final String XML_INF_REPLACEMENT = "replacementForInf";
     public static final String XML_SUP_REPLACEMENT = "replacementForSup";
     public static final String XML_ESPERLUETTE_REPLACEMENT = "replacementForEsperluette";
+
+    public static final List<String> LINKS_BETWEEN_CONCEPTS =
+            List.of(RELATED, REPLACES, ISREPLACEDBY, BROADER, NARROWER);
 
     private Constants() {
         throw new IllegalStateException("Utility class");

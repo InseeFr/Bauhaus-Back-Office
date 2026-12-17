@@ -30,9 +30,9 @@ class ConceptEndToEndTest extends WithGraphDBContainer {
     private static final String CREATOR = "http://bauhaus/HIE000000";
     private static final String CONTRIBUTOR = "http://bauhaus/HIE000000";
 
-    private static final String CREATE_CONCEPT_JSON = """
+    private static final String CONCEPT_JSON = """
             {
-                "prefLabelLg1": "Concept E2E",
+                "prefLabelLg1": "%%s",
                 "prefLabelLg2": "E2E concept",
                 "creator": "%s",
                 "contributor": "%s",
@@ -42,6 +42,8 @@ class ConceptEndToEndTest extends WithGraphDBContainer {
                 ]
             }
             """.formatted(CREATOR, CONTRIBUTOR, DISSEMINATION_STATUS_PRIVE);
+
+    private static final String CREATE_CONCEPT_JSON = CONCEPT_JSON.formatted("Concept E2E");
 
     private static final String UPDATE_CONCEPT_JSON = """
             {
@@ -128,7 +130,7 @@ class ConceptEndToEndTest extends WithGraphDBContainer {
     void update_existing_concept_returns_no_content() {
         RestClient restClient = RestClient.create();
 
-        String id = createConcept(restClient, CREATE_CONCEPT_JSON);
+        String id = createConcept(restClient, CONCEPT_JSON.formatted("Concept E2E 1"));
         assertThat(id).isNotNull();
 
         var updateResponse = restClient
@@ -147,7 +149,7 @@ class ConceptEndToEndTest extends WithGraphDBContainer {
     void to_validate_then_validate_workflow() {
         RestClient restClient = RestClient.create();
 
-        String id = createConcept(restClient, CREATE_CONCEPT_JSON);
+        String id = createConcept(restClient, CONCEPT_JSON.formatted("Concept E2E 2"));
 
         var toValidateBefore = getJson(restClient, conceptsBaseUrl() + "/toValidate");
         JSONArray toValidateArray = new JSONArray(toValidateBefore);
@@ -176,7 +178,7 @@ class ConceptEndToEndTest extends WithGraphDBContainer {
     void list_all_concepts_contains_created_one() {
         RestClient restClient = RestClient.create();
 
-        String id = createConcept(restClient, CREATE_CONCEPT_JSON);
+        String id = createConcept(restClient, CONCEPT_JSON.formatted("Concept E2E 3"));
 
         var listing = getJson(restClient, conceptsBaseUrl());
 
@@ -189,7 +191,7 @@ class ConceptEndToEndTest extends WithGraphDBContainer {
     void advanced_search_contains_created_one() {
         RestClient restClient = RestClient.create();
 
-        String id = createConcept(restClient, CREATE_CONCEPT_JSON);
+        String id = createConcept(restClient, CONCEPT_JSON.formatted("Concept E2E 4"));
 
         var listing = getJson(restClient, conceptsBaseUrl() + "/advanced-search");
 
@@ -248,7 +250,7 @@ class ConceptEndToEndTest extends WithGraphDBContainer {
     void links_endpoint_returns_empty_array_for_isolated_concept() {
         RestClient restClient = RestClient.create();
 
-        String id = createConcept(restClient, CREATE_CONCEPT_JSON);
+        String id = createConcept(restClient, CONCEPT_JSON.formatted("Concept E2E 5"));
 
         var links = getJson(restClient, conceptsBaseUrl() + "/concept/" + id + "/links");
 
@@ -262,7 +264,7 @@ class ConceptEndToEndTest extends WithGraphDBContainer {
     void export_concept_returns_attachment() {
         RestClient restClient = RestClient.create();
 
-        String id = createConcept(restClient, CREATE_CONCEPT_JSON);
+        String id = createConcept(restClient, CONCEPT_JSON.formatted("Concept E2E 6"));
 
         var exportResponse = restClient
                 .get()
@@ -295,13 +297,56 @@ class ConceptEndToEndTest extends WithGraphDBContainer {
     void delete_isolated_concept_then_get_returns_404() {
         RestClient restClient = RestClient.create();
 
-        String id = createConcept(restClient, CREATE_CONCEPT_JSON);
+        String id = createConcept(restClient, CONCEPT_JSON.formatted("Concept E2E 7"));
 
         var deleteResponse =
                 restClient.delete().uri(conceptsBaseUrl() + "/" + id).retrieve().toBodilessEntity();
         assertThat(deleteResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         assertGetReturnsNotFound(restClient, conceptsBaseUrl() + "/concept/" + id);
+    }
+
+    @Test
+    @Order(13)
+    @DisplayName("POST /concepts/concept with a prefLabelLg1 already used returns 400 with the error code")
+    void bad_request_when_pref_label_lg1_is_already_used() {
+        RestClient restClient = RestClient.create();
+
+        assertCreationRejectedWith(
+                restClient, CONCEPT_JSON.formatted("Concept préexistant"), "406_CONCEPT_EXISTING_PREF_LABEL_LG1");
+    }
+
+    @Test
+    @Order(14)
+    @DisplayName("PUT /concepts/concept/{id} keeping its own prefLabelLg1 returns 204")
+    void update_keeping_own_pref_label_returns_no_content() {
+        RestClient restClient = RestClient.create();
+        String json = CONCEPT_JSON.formatted("Concept E2E inchangé");
+        String id = createConcept(restClient, json);
+
+        var updateResponse = restClient
+                .put()
+                .uri(conceptsBaseUrl() + "/concept/" + id)
+                .body(json)
+                .contentType(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .toBodilessEntity();
+
+        assertThat(updateResponse.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+    }
+
+    private void assertCreationRejectedWith(RestClient restClient, String body, String expectedCode) {
+        restClient
+                .post()
+                .uri(conceptsBaseUrl() + "/concept")
+                .body(body)
+                .contentType(MediaType.APPLICATION_JSON)
+                .exchange((request, response) -> {
+                    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+                    assertThat(new JSONObject(response.bodyTo(String.class)).getString("code"))
+                            .isEqualTo(expectedCode);
+                    return null;
+                });
     }
 
     private RestClient.ResponseSpec postConcept(RestClient restClient, String conceptJson) {

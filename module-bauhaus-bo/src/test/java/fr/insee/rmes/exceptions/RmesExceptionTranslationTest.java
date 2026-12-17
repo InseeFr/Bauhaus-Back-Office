@@ -8,12 +8,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.GeographyService;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import fr.insee.rmes.modules.commons.domain.exceptions.ThemeFetchException;
 import fr.insee.rmes.modules.commons.domain.port.clientside.ThemeService;
 import fr.insee.rmes.modules.commons.webservice.ThemeResources;
+import fr.insee.rmes.modules.geographies.legacy.services.GeographyService;
 import fr.insee.rmes.modules.geographies.webservice.GeographyResources;
 import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationService;
 import fr.insee.rmes.modules.organisations.webservice.StampResources;

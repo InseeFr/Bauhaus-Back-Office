@@ -33,7 +33,7 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.RolloverRequest
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.RolloverVariable;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.UpdatePhysicalInstanceRequest;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.VariablesInRecord;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI4toDDI3ConverterService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI4toDDI3ConverterService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -104,6 +104,7 @@ class ColecticaPhysicalInstanceWriter {
                 physicalInstanceId,
                 version,
                 request.physicalInstanceLabel(),
+                request.physicalInstanceDescription(),
                 dataRelationshipId,
                 versionDate);
 
@@ -182,7 +183,12 @@ class ColecticaPhysicalInstanceWriter {
                 currentPI.id(),
                 currentPI.version(),
                 currentPI.basedOnObject(),
-                new Citation(LangStrings.of(currentTitle.language(), newPhysicalInstanceLabel)),
+                new Citation(
+                        LangStrings.of(currentTitle.language(), newPhysicalInstanceLabel),
+                        currentPI.citation().alternateTitle(),
+                        request.physicalInstanceDescription() == null
+                                ? currentPI.citation().dublinCoreDescription()
+                                : descriptionOf(request.physicalInstanceDescription())),
                 currentPI.dataRelationshipReference());
 
         Ddi4Response updatedResponse = new Ddi4Response(
@@ -513,7 +519,6 @@ class ColecticaPhysicalInstanceWriter {
                 .map(logicalRecord -> {
                     String copyId = UUID.randomUUID().toString();
                     return new LogicalRecord(
-                            LogicalRecord.TYPE_NAME,
                             Reference.synthesizeUrn(agencyId, copyId, COPY_VERSION),
                             agencyId,
                             copyId,
@@ -550,7 +555,6 @@ class ColecticaPhysicalInstanceWriter {
         if (updatedLRs != null && request.logicalRecordLabel() != null) {
             updatedLRs = updatedLRs.stream()
                     .map(lr -> new LogicalRecord(
-                            LogicalRecord.TYPE_NAME,
                             lr.urn(),
                             lr.agency(),
                             lr.id(),
@@ -721,7 +725,13 @@ class ColecticaPhysicalInstanceWriter {
     }
 
     private String buildPhysicalInstanceXml(
-            String agencyId, String id, int version, String label, String dataRelationshipId, String versionDate) {
+            String agencyId,
+            String id,
+            int version,
+            String label,
+            String description,
+            String dataRelationshipId,
+            String versionDate) {
         return String.format(
                 """
             <Fragment xmlns:r="ddi:reusable:3_3" xmlns="ddi:instance:3_3">
@@ -734,7 +744,7 @@ class ColecticaPhysicalInstanceWriter {
                 <r:Citation>
                   <r:Title>
                     <r:String xml:lang="%s">%s</r:String>
-                  </r:Title>
+                  </r:Title>%s
                 </r:Citation>
                 %s
               </PhysicalInstance>
@@ -749,7 +759,21 @@ class ColecticaPhysicalInstanceWriter {
                 versionResponsibilityXml(),
                 labels.defaultLang(),
                 ColecticaXml.escape(label),
+                descriptionXml(description),
                 dataRelationshipReferenceXml(agencyId, dataRelationshipId, version));
+    }
+
+    private String descriptionXml(String description) {
+        if (description == null || description.isBlank()) {
+            return "";
+        }
+        return String.format("""
+
+                  <dc:description xml:lang="%s" xmlns:dc="http://purl.org/dc/elements/1.1/">%s</dc:description>""", labels.defaultLang(), ColecticaXml.escape(description));
+    }
+
+    private List<LangString> descriptionOf(String description) {
+        return description.isBlank() ? null : LangStrings.of(labels.defaultLang(), description);
     }
 
     private String dataRelationshipReferenceXml(String agencyId, String dataRelationshipId, int version) {

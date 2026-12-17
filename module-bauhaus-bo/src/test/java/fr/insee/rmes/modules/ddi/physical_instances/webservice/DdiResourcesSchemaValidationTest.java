@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausUriBuilder;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
 import fr.insee.rmes.modules.commons.webservice.ApiError;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Citation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Code;
@@ -24,17 +24,16 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Reference;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.ValueType;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.VariableRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.VariablesInRecord;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI3toDDI4ConverterService;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIItemConvertService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.serverside.Ddi4SchemaRepository;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI3toDDI4ConverterService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DomainDdi4SchemaService;
 import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.schema.ClasspathDdi4SchemaRepository;
 import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.schema.NetworkntDdi4SchemaValidator;
 import fr.insee.rmes.modules.ddi.physical_instances.webservice.response.ValidationResponse;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
-import fr.insee.rmes.modules.users.infrastructure.UserProvider;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,9 +66,6 @@ class DdiResourcesSchemaValidationTest {
 
     @Mock
     private DDIItemConvertService ddiItemConvertService;
-
-    @Mock
-    private UserProvider userProvider;
 
     @Mock
     private UserService userService;
@@ -108,7 +104,6 @@ class DdiResourcesSchemaValidationTest {
                   "Label": [{"@language": "fr-FR", "@value": "Structure"}],
                   "LogicalRecord": [
                     {
-                      "$type": "LogicalRecordType",
                       "URN": "urn:ddi:fr.insee:lr-1:1", "Agency": "fr.insee", "ID": "lr-1", "Version": "1",
                       "Label": [{"@language": "fr-FR", "@value": "Enregistrement logique"}],
                       "VariablesInRecord": {
@@ -128,7 +123,7 @@ class DdiResourcesSchemaValidationTest {
                   "VariableName": [{"@language": "fr-FR", "@value": "copy"}],
                   "Label": [{"@language": "fr-FR", "@value": "cocpy"}],
                   "VariableRepresentation": {
-                    "CodeRepresentation": {
+                    "ValueRepresentation": {
                       "$type": "CodeRepresentationBaseType",
                       "BlankIsMissingValue": false,
                       "CodeListReference": {"$type": "CodeList", "URN": "urn:ddi:fr.insee:cl-1:1", "Agency": "fr.insee", "ID": "cl-1", "Version": "1"}
@@ -144,7 +139,6 @@ class DdiResourcesSchemaValidationTest {
                   "Label": [{"@language": "fr-FR", "@value": "Liste"}],
                   "Code": [
                     {
-                      "$type": "CodeType",
                       "URN": "urn:ddi:fr.insee:code-1:1", "Agency": "fr.insee", "ID": "code-1", "Version": "1",
                       "Value": {"StringValue": "1"},
                       "CategoryReference": {"$type": "Category", "URN": "urn:ddi:fr.insee:cat-1:1", "Agency": "fr.insee", "ID": "cat-1", "Version": "1"}
@@ -172,7 +166,6 @@ class DdiResourcesSchemaValidationTest {
                 ddi4toDdi3ConverterService,
                 ddi3toDdi4ConverterService,
                 ddiItemConvertService,
-                userProvider,
                 userService,
                 bauhausUriBuilder,
                 new DomainDdi4SchemaService(schemaRepository, new NetworkntDdi4SchemaValidator(schemaRepository)));
@@ -261,7 +254,6 @@ class DdiResourcesSchemaValidationTest {
                         null,
                         LangStrings.of("fr-FR", "Structure"),
                         List.of(new LogicalRecord(
-                                LogicalRecord.TYPE_NAME,
                                 "urn:ddi:fr.insee:lr-1:1",
                                 "fr.insee",
                                 "lr-1",
@@ -283,12 +275,7 @@ class DdiResourcesSchemaValidationTest {
                         new VariableRepresentation(
                                 null,
                                 new CodeRepresentation(
-                                        CodeRepresentation.TYPE_NAME,
-                                        false,
-                                        Reference.of("fr.insee", "cl-1", "1", Ddi4CodeList.TYPE_NAME)),
-                                null,
-                                null,
-                                null,
+                                        false, Reference.of("fr.insee", "cl-1", "1", Ddi4CodeList.TYPE_NAME)),
                                 null),
                         null)),
                 List.of(new Ddi4CodeList(
@@ -301,7 +288,6 @@ class DdiResourcesSchemaValidationTest {
                         LangStrings.of("fr-FR", "Liste"),
                         null,
                         List.of(new Code(
-                                Code.TYPE_NAME,
                                 "urn:ddi:fr.insee:code-1:1",
                                 "fr.insee",
                                 "code-1",

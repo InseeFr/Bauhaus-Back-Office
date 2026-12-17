@@ -1,9 +1,9 @@
 package fr.insee.rmes.modules.organisations.webservice;
 
-import fr.insee.rmes.bauhaus_services.OrganizationsService;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.organisations.domain.exceptions.OrganisationFetchException;
 import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationsService;
+import fr.insee.rmes.modules.organisations.legacy.services.OrganizationsService;
 import fr.insee.rmes.utils.XMLUtils;
 import java.util.List;
 import org.apache.http.HttpStatus;

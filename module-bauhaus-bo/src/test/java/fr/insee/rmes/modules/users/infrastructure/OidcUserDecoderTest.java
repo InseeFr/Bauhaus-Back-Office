@@ -7,7 +7,7 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 import fr.insee.rmes.modules.organisations.domain.exceptions.OrganisationFetchException;
-import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationsService;
+import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationsRepository;
 import fr.insee.rmes.modules.users.domain.exceptions.EmptyUserInformationException;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;
 import fr.insee.rmes.modules.users.domain.model.User;
@@ -23,7 +23,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 class OidcUserDecoderTest {
 
     @Mock
-    private OrganisationsService organisationsService;
+    private OrganisationsRepository organisationsRepository;
 
     @Mock
     private JwtProperties jwtProperties;
@@ -46,11 +46,13 @@ class OidcUserDecoderTest {
         lenient().when(jwtProperties.getRoleClaimConfig()).thenReturn(roleClaimConfig);
         lenient().when(roleClaimConfig.getRoles()).thenReturn("roles");
 
-        lenient().when(organisationsService.getAdmsIdentifier(anyString())).thenReturn(Optional.empty());
-        lenient().when(organisationsService.getDctermsIdentifier(anyString())).thenReturn(Optional.empty());
+        lenient().when(organisationsRepository.getAdmsIdentifier(anyString())).thenReturn(Optional.empty());
+        lenient()
+                .when(organisationsRepository.getDctermsIdentifier(anyString()))
+                .thenReturn(Optional.empty());
 
         roleClaimExtractor = new RoleClaimExtractor(jwtProperties);
-        userDecoder = new OidcUserDecoder(organisationsService, jwtProperties, roleClaimExtractor);
+        userDecoder = new OidcUserDecoder(organisationsRepository, jwtProperties, roleClaimExtractor);
     }
 
     private Map<String, Object> buildRolesClaim(List<String> roles) {
@@ -120,7 +122,7 @@ class OidcUserDecoderTest {
             throws MissingUserInformationException, OrganisationFetchException {
         // Hors PROD, le DevAuthenticationFilter pose directement un User : il doit recevoir le même
         // identifiant alternatif qu'un utilisateur venu d'un jeton.
-        when(organisationsService.getAdmsIdentifier("DG75-T001")).thenReturn(Optional.of("HIE9990001"));
+        when(organisationsRepository.getAdmsIdentifier("DG75-T001")).thenReturn(Optional.of("HIE9990001"));
         var user = new User("dev", List.of("Gestionnaire_variables_RMESGNCS"), Set.of("DG75-T001"), "ssm");
 
         Optional<User> result = userDecoder.fromPrincipal(user);
@@ -211,7 +213,7 @@ class OidcUserDecoderTest {
     @Test
     void should_add_adms_identifier_when_stamp_claim_present()
             throws MissingUserInformationException, OrganisationFetchException {
-        when(organisationsService.getAdmsIdentifier("DG75-F601")).thenReturn(Optional.of("HIE3000165"));
+        when(organisationsRepository.getAdmsIdentifier("DG75-F601")).thenReturn(Optional.of("HIE3000165"));
 
         User user = decode(buildClaims("DG75-F601", "insee", List.of("USER")));
 
@@ -224,7 +226,7 @@ class OidcUserDecoderTest {
         givenInseeGroupClaim();
         // The application suffix must be stripped before looking up the organisation:
         // GraphDB stores the HIE code (adms:identifier) without the "_APP" suffix.
-        when(organisationsService.getDctermsIdentifier("HIE3000165")).thenReturn(Optional.of("DG75-F601"));
+        when(organisationsRepository.getDctermsIdentifier("HIE3000165")).thenReturn(Optional.of("DG75-F601"));
 
         Map<String, Object> claims = buildClaims(null, "insee", List.of("USER"));
         claims.put("groups", List.of("HIE3000165_APP"));
@@ -237,7 +239,7 @@ class OidcUserDecoderTest {
     @Test
     void should_handle_organisation_service_exception_gracefully()
             throws MissingUserInformationException, OrganisationFetchException {
-        when(organisationsService.getAdmsIdentifier("STAMP-01")).thenThrow(new OrganisationFetchException());
+        when(organisationsRepository.getAdmsIdentifier("STAMP-01")).thenThrow(new OrganisationFetchException());
 
         User user = decode(buildClaims("STAMP-01", "insee", List.of("USER")));
 

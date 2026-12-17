@@ -4,8 +4,8 @@ import static fr.insee.rmes.integration.authorizations.TokenForTestsConfiguratio
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-import fr.insee.rmes.bauhaus_services.operations.documentations.documents.DocumentsPublication;
-import fr.insee.rmes.bauhaus_services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsPublication;
 import fr.insee.rmes.modules.operations.msd.infrastructure.graphdb.GraphDBDocumentationRepository;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Roles;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;

@@ -1,6 +1,7 @@
 package fr.insee.rmes.modules.clientconfig.domain.model;
 
 import java.util.List;
+import java.util.Map;
 
 public record ClientConfigProperties(
         String appHost,
@@ -14,4 +15,5 @@ public record ClientConfigProperties(
         List<String> extraMandatoryFields,
         String defaultAgencyId,
         List<String> colecticaLangs,
-        boolean enableDevTools) {}
+        boolean enableDevTools,
+        Map<String, List<String>> hiddenFields) {}

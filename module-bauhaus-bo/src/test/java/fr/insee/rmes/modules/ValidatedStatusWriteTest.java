@@ -37,11 +37,10 @@ class ValidatedStatusWriteTest {
             "module-bauhaus-bo/src/main/java/fr/insee/rmes/modules/shared_kernel/infrastructure/publication/ValidationStatusListener.java";
 
     private static final Set<String> FROZEN = Set.of(
-            "module-bauhaus-bo/src/main/java/fr/insee/rmes/bauhaus_services/classifications/ClassificationsServiceImpl.java",
-            "module-bauhaus-bo/src/main/java/fr/insee/rmes/bauhaus_services/concepts/concepts/LegacyConceptsRepository.java",
-            "module-bauhaus-bo/src/main/java/fr/insee/rmes/bauhaus_services/operations/documentations/DocumentationsUtils.java",
-            "module-bauhaus-bo/src/main/java/fr/insee/rmes/bauhaus_services/structures/persistence/StructureComponentRepository.java",
-            "module-bauhaus-bo/src/main/java/fr/insee/rmes/bauhaus_services/structures/persistence/StructureRepository.java");
+            "module-bauhaus-bo/src/main/java/fr/insee/rmes/modules/concepts/legacy/services/concepts/LegacyConceptsRepository.java",
+            "module-bauhaus-bo/src/main/java/fr/insee/rmes/modules/operations/legacy/services/documentations/LegacyDocumentationRepository.java",
+            "module-bauhaus-bo/src/main/java/fr/insee/rmes/modules/structures/legacy/services/persistence/StructureComponentRepository.java",
+            "module-bauhaus-bo/src/main/java/fr/insee/rmes/modules/structures/legacy/services/persistence/StructureRepository.java");
 
     private static final Pattern VALIDATED_WRITE =
             Pattern.compile("(?:setLiteralString|string)\\(\\s*ValidationStatus\\.VALIDATED\\s*\\)"

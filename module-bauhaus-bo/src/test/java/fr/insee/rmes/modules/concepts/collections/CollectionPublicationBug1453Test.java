@@ -41,8 +41,8 @@ class CollectionPublicationBug1453Test extends WithGraphDBContainer {
 
     private static final String CREATE_COLLECTION_REQUEST_JSON = """
             {
-                 "id": "%s",
-                 "labels": [{"value": "label fr", "lang": "fr"}],
+                 "id": "%1$s",
+                 "labels": [{"value": "label %1$s", "lang": "fr"}],
                  "descriptions": [],
                  "creator" : "http://bauhaus/HIE000000",
                  "contributor" : "http://bauhaus/HIE000000",

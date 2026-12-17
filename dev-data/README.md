@@ -77,3 +77,26 @@ Le filtrage compare le timbre de l'utilisateur aux créateurs **tels qu'ils sont
 base de gestion : `DG75-T001`, `HIE9990001` et l'IRI de l'organisation sont trois écritures
 différentes d'une même équipe. Changer `dev-user.stamps` permet de vérifier lesquelles sont
 reconnues.
+
+---
+
+# Jeu de données local — dates de validité des notes de nomenclature (#1715)
+
+`classification-notes-validity.trig` ajoute à la PCS 2020 le poste `1/9`
+(`/classifications/classification/pcs2020/item/9`), rattaché au niveau
+« Groupes socioprofessionnels » :
+
+| Note | Langues | Ce que le cas vérifie |
+|---|---|---|
+| Note générale | FR v1 et v2, EN v1 | versions et dates différentes selon la langue |
+| Contenu central | FR seule, IRI `…/v1/fr` | la traduction EN est proposée, créée en `…/v1/en` |
+| Contenu limite | FR seule, IRI `…/v1` sans langue | IRI publiée : aucune traduction proposée |
+| Note d'exclusion | FR et EN, sans date | dates vides, à saisir |
+
+## Charger les données
+
+```bash
+curl -X POST -H 'Content-Type: application/x-trig' \
+  --data-binary @dev-data/classification-notes-validity.trig \
+  http://localhost:7200/repositories/bauhaus/statements
+```

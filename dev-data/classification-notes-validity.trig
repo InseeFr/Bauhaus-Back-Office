@@ -1,0 +1,104 @@
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix xkos:    <http://rdf-vocabulary.ddialliance.org/xkos#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix pav:     <http://purl.org/pav/> .
+@prefix evoc:    <http://eurovoc.europa.eu/schema#> .
+@prefix insee:   <http://rdf.insee.fr/def/base#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+<http://rdf.insee.fr/graphes/codes/pcs2020> {
+
+  <http://bauhaus/codes/pcs2020/1/9>
+      a skos:Concept ;
+      skos:inScheme <http://bauhaus/codes/pcs2020/pcs> ;
+      skos:notation "9" ;
+      skos:prefLabel "Poste de démonstration des notes"@fr ;
+      skos:prefLabel "Notes demonstration item"@en ;
+      insee:validationState "Unpublished" ;
+      skos:definition <http://bauhaus/codes/pcs2020/1/9/noteGenerale/v1/fr> ,
+                      <http://bauhaus/codes/pcs2020/1/9/noteGenerale/v2/fr> ,
+                      <http://bauhaus/codes/pcs2020/1/9/noteGenerale/v1/en> ;
+      xkos:coreContentNote <http://bauhaus/codes/pcs2020/1/9/noteContenuCentral/v1/fr> ;
+      xkos:additionalContentNote <http://bauhaus/codes/pcs2020/1/9/noteContenuLimite/v1> ;
+      xkos:exclusionNote <http://bauhaus/codes/pcs2020/1/9/noteExclusion/v1/fr> ,
+                         <http://bauhaus/codes/pcs2020/1/9/noteExclusion/v1/en> .
+
+  <http://bauhaus/codes/pcs2020/groupeSocioprofessionnel>
+      skos:member <http://bauhaus/codes/pcs2020/1/9> .
+
+  <http://bauhaus/codes/pcs2020/pcs>
+      skos:hasTopConcept <http://bauhaus/codes/pcs2020/1/9> .
+
+  # Note générale : FR en v1 puis v2, EN restée en v1, chaque langue avec ses dates.
+  <http://bauhaus/codes/pcs2020/1/9/noteGenerale/v1/fr>
+      a xkos:ExplanatoryNote ;
+      pav:version "1"^^xsd:int ;
+      insee:conceptVersion "1"^^xsd:int ;
+      dcterms:language "fr"^^xsd:language ;
+      evoc:noteLiteral "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Note générale, première version.</p></div>"^^rdf:XMLLiteral ;
+      xkos:plainText "Note générale, première version."@fr ;
+      rdf:value "Note générale, première version."@fr ;
+      insee:validFrom "2020-01-01T00:00:00.000+01:00"^^xsd:dateTime ;
+      insee:validUntil "2022-12-31T00:00:00.000+01:00"^^xsd:dateTime .
+
+  <http://bauhaus/codes/pcs2020/1/9/noteGenerale/v2/fr>
+      a xkos:ExplanatoryNote ;
+      pav:version "2"^^xsd:int ;
+      insee:conceptVersion "2"^^xsd:int ;
+      dcterms:language "fr"^^xsd:language ;
+      evoc:noteLiteral "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Note générale, <strong>deuxième</strong> version.</p></div>"^^rdf:XMLLiteral ;
+      xkos:plainText "Note générale, deuxième version."@fr ;
+      rdf:value "Note générale, **deuxième** version."@fr ;
+      insee:validFrom "2023-01-01T00:00:00.000+01:00"^^xsd:dateTime .
+
+  <http://bauhaus/codes/pcs2020/1/9/noteGenerale/v1/en>
+      a xkos:ExplanatoryNote ;
+      pav:version "1"^^xsd:int ;
+      insee:conceptVersion "1"^^xsd:int ;
+      dcterms:language "en"^^xsd:language ;
+      evoc:noteLiteral "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>General note, first version.</p></div>"^^rdf:XMLLiteral ;
+      xkos:plainText "General note, first version."@en ;
+      rdf:value "General note, first version."@en ;
+      insee:validFrom "2021-06-01T00:00:00.000+02:00"^^xsd:dateTime .
+
+  # Contenu central : FR seulement, IRI au format NAF, la traduction EN peut être créée.
+  <http://bauhaus/codes/pcs2020/1/9/noteContenuCentral/v1/fr>
+      a xkos:ExplanatoryNote ;
+      pav:version "1"^^xsd:int ;
+      insee:conceptVersion "1"^^xsd:int ;
+      dcterms:language "fr"^^xsd:language ;
+      evoc:noteLiteral "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Contenu central sans traduction.</p></div>"^^rdf:XMLLiteral ;
+      xkos:plainText "Contenu central sans traduction."@fr ;
+      rdf:value "Contenu central sans traduction."@fr .
+
+  # Contenu limite : FR seulement, IRI publiée sans langue, pas de traduction proposée.
+  <http://bauhaus/codes/pcs2020/1/9/noteContenuLimite/v1>
+      a xkos:ExplanatoryNote ;
+      pav:version "1"^^xsd:int ;
+      insee:conceptVersion "1"^^xsd:int ;
+      dcterms:language "fr"^^xsd:language ;
+      evoc:noteLiteral "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Contenu limite à l'IRI historique.</p></div>"^^rdf:XMLLiteral ;
+      xkos:plainText "Contenu limite à l'IRI historique."@fr ;
+      rdf:value "Contenu limite à l'IRI historique."@fr ;
+      insee:validFrom "2019-01-01T00:00:00.000+01:00"^^xsd:dateTime .
+
+  # Note d'exclusion : les deux langues, sans aucune date.
+  <http://bauhaus/codes/pcs2020/1/9/noteExclusion/v1/fr>
+      a xkos:ExplanatoryNote ;
+      pav:version "1"^^xsd:int ;
+      insee:conceptVersion "1"^^xsd:int ;
+      dcterms:language "fr"^^xsd:language ;
+      evoc:noteLiteral "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Ne comprend pas.</p></div>"^^rdf:XMLLiteral ;
+      xkos:plainText "Ne comprend pas."@fr ;
+      rdf:value "Ne comprend pas."@fr .
+
+  <http://bauhaus/codes/pcs2020/1/9/noteExclusion/v1/en>
+      a xkos:ExplanatoryNote ;
+      pav:version "1"^^xsd:int ;
+      insee:conceptVersion "1"^^xsd:int ;
+      dcterms:language "en"^^xsd:language ;
+      evoc:noteLiteral "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Excludes.</p></div>"^^rdf:XMLLiteral ;
+      xkos:plainText "Excludes."@en ;
+      rdf:value "Excludes."@en .
+}

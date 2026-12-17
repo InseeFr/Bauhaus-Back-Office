@@ -8,9 +8,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.insee.rmes.AppSpringBootTest;
 import fr.insee.rmes.domain.exceptions.RmesException;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptExportSizes;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptForAdvancedSearch;
 import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptId;
 import fr.insee.rmes.modules.concepts.concept.domain.model.PartialConcept;
+import fr.insee.rmes.modules.concepts.concept.webservice.response.ConceptExportSizesResponse;
 import fr.insee.rmes.modules.shared_kernel.domain.model.LocalisedLabel;
 import java.util.List;
 import java.util.Objects;
@@ -48,7 +50,7 @@ class ConceptsResourcesTest {
             null);
 
     @MockitoBean
-    fr.insee.rmes.bauhaus_services.ConceptsService legacyConceptsService;
+    fr.insee.rmes.modules.concepts.legacy.services.ConceptsService legacyConceptsService;
 
     @MockitoBean
     fr.insee.rmes.modules.concepts.concept.domain.port.clientside.ConceptsService conceptsService;
@@ -165,5 +167,15 @@ class ConceptsResourcesTest {
         Assertions.assertEquals(
                 "<204 NO_CONTENT No Content,[]>",
                 newController().setConcept("mocked id", CONCEPT).toString());
+    }
+
+    @Test
+    void should_estimate_the_size_of_each_export_format_of_the_selected_concepts() throws Throwable {
+        when(conceptsService.estimateExportSizes(List.of("c1", "c2")))
+                .thenReturn(new ConceptExportSizes(19_000, 20_000, 21_000, 100_000));
+
+        var response = newController().estimateExportSizes("c1_AND_c2");
+
+        assertThat(response).isEqualTo(new ConceptExportSizesResponse(19_000, 20_000, 21_000, 100_000));
     }
 }

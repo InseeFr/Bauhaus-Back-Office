@@ -9,11 +9,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.OperationsDocumentationsService;
-import fr.insee.rmes.bauhaus_services.OperationsService;
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausUriBuilder;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausUriBuilder;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIService;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsDocumentationsService;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsService;
 import fr.insee.rmes.modules.operations.operations.domain.model.commands.OperationCommand;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,7 +59,19 @@ class OperationsResourcesValidationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[*].field").value("prefLabelLg1"));
+                .andExpect(jsonPath("$.errors[*].field").value(containsInAnyOrder("prefLabelLg1", "prefLabelLg2")));
+
+        verify(operationsService, never()).setOperation(any(), any());
+    }
+
+    @Test
+    void put_operation_with_a_blank_english_label_is_rejected() throws Exception {
+        mockMvc.perform(put("/operations/operation/{id}", "s1500")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"prefLabelLg1":"Enquête","prefLabelLg2":" "}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field").value("prefLabelLg2"));
 
         verify(operationsService, never()).setOperation(any(), any());
     }
@@ -79,7 +91,7 @@ class OperationsResourcesValidationTest {
         mockMvc.perform(put("/operations/operation/{id}", "s1500")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"prefLabelLg1":"Enquête","year":"deux mille"}"""))
+                                {"prefLabelLg1":"Enquête","prefLabelLg2":"Survey","year":"deux mille"}"""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field").value("year"));
 
@@ -92,7 +104,8 @@ class OperationsResourcesValidationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[*].field").value(containsInAnyOrder("prefLabelLg1", "series")));
+                .andExpect(jsonPath("$.errors[*].field")
+                        .value(containsInAnyOrder("prefLabelLg1", "prefLabelLg2", "series")));
 
         verify(operationsService, never()).createOperation(any());
     }
@@ -102,7 +115,7 @@ class OperationsResourcesValidationTest {
         mockMvc.perform(post("/operations/operation")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"prefLabelLg1":"Enquête","series":{"id":" "}}"""))
+                                {"prefLabelLg1":"Enquête","prefLabelLg2":"Survey","series":{"id":" "}}"""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field").value("series.id"));
 
@@ -142,12 +155,13 @@ class OperationsResourcesValidationTest {
         mockMvc.perform(put("/operations/operation/{id}", "s1500")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"prefLabelLg1":"Enquête emploi","year":""}"""))
+                                {"prefLabelLg1":"Enquête emploi","prefLabelLg2":"Labour survey","year":""}"""))
                 .andExpect(status().isNoContent());
 
         verify(operationsService)
                 .setOperation(
-                        "s1500", new OperationCommand("Enquête emploi", null, null, null, null, null, null, null));
+                        "s1500",
+                        new OperationCommand("Enquête emploi", "Labour survey", null, null, null, null, null, null));
     }
 
     @Test

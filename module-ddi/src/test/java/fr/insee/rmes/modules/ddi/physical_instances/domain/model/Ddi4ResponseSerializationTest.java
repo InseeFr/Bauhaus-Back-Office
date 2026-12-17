@@ -148,7 +148,6 @@ class Ddi4ResponseSerializationTest {
               "ID": "variant-cat",
               "Version": "1",
               "BasedOnObject": {
-                "$type": "BasedOnObjectType",
                 "BasedOnReference": [
                   {
                     "$type": "Category",
@@ -178,7 +177,6 @@ class Ddi4ResponseSerializationTest {
               "ID": "variant-cl",
               "Version": "1",
               "BasedOnObject": {
-                "$type": "BasedOnObjectType",
                 "BasedOnReference": [
                   {
                     "$type": "CodeList",

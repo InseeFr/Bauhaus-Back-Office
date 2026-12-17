@@ -8,7 +8,7 @@ import fr.insee.rmes.BauhausLanguagesProperties;
 import fr.insee.rmes.graphdb.RepositoryInitiator;
 import fr.insee.rmes.graphdb.RepositoryUtils;
 import fr.insee.rmes.json.JSONUtils;
-import fr.insee.rmes.persistance.sparql_queries.datasets.DatasetQueries;
+import fr.insee.rmes.modules.datasets.legacy.queries.DatasetQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.testcontainers.WithGraphDBContainer;
 import java.util.HashSet;

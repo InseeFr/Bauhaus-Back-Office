@@ -2,10 +2,6 @@ package fr.insee.rmes.modules.operations.families.infrastructure.graphdb;
 
 import fr.insee.rmes.BauhausLanguagesProperties;
 import fr.insee.rmes.Constants;
-import fr.insee.rmes.bauhaus_services.rdf_utils.BauhausIriFactory;
-import fr.insee.rmes.bauhaus_services.rdf_utils.PublicationUtils;
-import fr.insee.rmes.bauhaus_services.rdf_utils.RdfTriples;
-import fr.insee.rmes.bauhaus_services.rdf_utils.RepositoryPublication;
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.exceptions.ErrorCodes;
 import fr.insee.rmes.exceptions.RmesNotFoundException;
@@ -14,16 +10,20 @@ import fr.insee.rmes.graphdb.ontologies.ADMS;
 import fr.insee.rmes.graphdb.ontologies.INSEE;
 import fr.insee.rmes.json.JSONUtils;
 import fr.insee.rmes.modules.commons.hexagonal.ServerSideAdaptor;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.BauhausIriFactory;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RdfTriples;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.RepositoryPublication;
+import fr.insee.rmes.modules.commons.legacy.services.rdf_utils.ResourcePublisher;
 import fr.insee.rmes.modules.operations.families.domain.model.OperationFamily;
 import fr.insee.rmes.modules.operations.families.domain.model.OperationFamilySeries;
 import fr.insee.rmes.modules.operations.families.domain.model.OperationFamilySeriesWithReport;
 import fr.insee.rmes.modules.operations.families.domain.model.OperationFamilySubject;
 import fr.insee.rmes.modules.operations.families.domain.model.PartialOperationFamily;
 import fr.insee.rmes.modules.operations.families.domain.port.serverside.OperationFamilyRepository;
+import fr.insee.rmes.modules.operations.legacy.queries.OperationQueries;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Language;
 import fr.insee.rmes.modules.shared_kernel.domain.model.ValidationStatus;
 import fr.insee.rmes.modules.shared_kernel.infrastructure.publication.ObjectPublished;
-import fr.insee.rmes.persistance.sparql_queries.operations.OperationQueries;
 import fr.insee.rmes.rdf_utils.RepositoryGestion;
 import fr.insee.rmes.utils.DiacriticSorter;
 import fr.insee.rmes.utils.XhtmlToMarkdownUtils;
@@ -53,7 +53,7 @@ public class GraphDBOperationFamilyRepository implements OperationFamilyReposito
     private final OperationFamilyQueries operationFamilyQueries;
     private final OperationQueries operationQueries;
     private final RepositoryPublication repositoryPublication;
-    private final PublicationUtils publicationUtils;
+    private final ResourcePublisher resourcePublisher;
     private final BauhausLanguagesProperties languages;
     private final ApplicationEventPublisher events;
 
@@ -64,7 +64,7 @@ public class GraphDBOperationFamilyRepository implements OperationFamilyReposito
             OperationFamilyQueries operationFamilyQueries,
             OperationQueries operationQueries,
             RepositoryPublication repositoryPublication,
-            PublicationUtils publicationUtils,
+            ResourcePublisher resourcePublisher,
             BauhausLanguagesProperties languages,
             ApplicationEventPublisher events,
             BauhausIriFactory iriFactory) {
@@ -73,7 +73,7 @@ public class GraphDBOperationFamilyRepository implements OperationFamilyReposito
         this.operationFamilyQueries = operationFamilyQueries;
         this.operationQueries = operationQueries;
         this.repositoryPublication = repositoryPublication;
-        this.publicationUtils = publicationUtils;
+        this.resourcePublisher = resourcePublisher;
         this.languages = languages;
         this.events = events;
     }
@@ -219,7 +219,7 @@ public class GraphDBOperationFamilyRepository implements OperationFamilyReposito
         IRI familyURI = familyIRI(id);
         Resource graph = iriFactory.operationsGraph();
         repositoryPublication.publishResource(
-                publicationUtils.tranformBaseURIToPublish(familyURI),
+                resourcePublisher.tranformBaseURIToPublish(familyURI),
                 triplesToPublish(familyURI, graph),
                 Constants.FAMILY,
                 graph);
@@ -246,7 +246,7 @@ public class GraphDBOperationFamilyRepository implements OperationFamilyReposito
                 String predicate = statement.getPredicate().toString();
                 if (isPublished(predicate)) {
                     model.add(
-                            publicationUtils.tranformBaseURIToPublish(statement.getSubject()),
+                            resourcePublisher.tranformBaseURIToPublish(statement.getSubject()),
                             statement.getPredicate(),
                             statement.getObject(),
                             graph);

@@ -287,7 +287,8 @@ class DocumentsResourcesContractTest {
                                 .content(
                                         "{\"id\": \"12\", \"labelLg1\": \"Note révisée\", \"labelLg2\": \"Note EN\", \"lang\": \"fr\", \"sims\": [], \"url\": \"x\"}"))
                 .andExpect(status().isOk())
-                .andExpect(content().string("12"));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.identifier").value("12"));
 
         assertThat(repository.stored(DocumentKind.DOCUMENT, "12")).hasValueSatisfying(document -> {
             assertThat(document.form().labelLg1()).isEqualTo("Note révisée");
@@ -303,7 +304,8 @@ class DocumentsResourcesContractTest {
                                 .content(
                                         "{\"labelLg1\": \"Page\", \"labelLg2\": \"Page EN\", \"lang\": \"fr\", \"url\": \"https://www.insee.fr/autre\"}"))
                 .andExpect(status().isOk())
-                .andExpect(content().string("13"));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.identifier").value("13"));
     }
 
     @Test
@@ -344,7 +346,8 @@ class DocumentsResourcesContractTest {
     void should_delete_a_document() throws Exception {
         mvc.perform(delete("/documents/document/12"))
                 .andExpect(status().isOk())
-                .andExpect(content().string("12"));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.identifier").value("12"));
 
         assertThat(repository.stored(DocumentKind.DOCUMENT, "12")).isEmpty();
     }
@@ -362,7 +365,8 @@ class DocumentsResourcesContractTest {
     void should_delete_a_link() throws Exception {
         mvc.perform(delete("/documents/link/13"))
                 .andExpect(status().isOk())
-                .andExpect(content().string("13"));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.identifier").value("13"));
     }
 
     @Test

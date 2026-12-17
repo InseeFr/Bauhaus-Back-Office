@@ -1,6 +1,6 @@
 package fr.insee.rmes.integration;
 
-import fr.insee.rmes.modules.organisations.domain.port.clientside.OrganisationsService;
+import fr.insee.rmes.modules.organisations.domain.port.serverside.OrganisationsRepository;
 import fr.insee.rmes.modules.users.domain.port.clientside.AccessPrivilegesCheckerService;
 import fr.insee.rmes.modules.users.infrastructure.JwtProperties;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +26,7 @@ public abstract class AbstractResourcesEnvProd {
     protected JwtProperties jwtProperties;
 
     @MockitoBean
-    protected OrganisationsService organisationsService;
+    protected OrganisationsRepository organisationsRepository;
 
     protected final String idep = "xxxxxx";
     protected final String timbre = "XX59-YYY";

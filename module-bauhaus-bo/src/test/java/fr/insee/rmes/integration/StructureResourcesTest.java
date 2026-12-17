@@ -7,11 +7,11 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.structures.StructureComponent;
-import fr.insee.rmes.bauhaus_services.structures.StructureService;
 import fr.insee.rmes.config.auth.UserAuthTestConfiguration;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
 import fr.insee.rmes.modules.shared_kernel.domain.model.Roles;
+import fr.insee.rmes.modules.structures.legacy.services.StructureComponent;
+import fr.insee.rmes.modules.structures.legacy.services.StructureService;
 import fr.insee.rmes.modules.structures.structures.webservice.StructureResources;
 import java.util.List;
 import org.junit.jupiter.api.Test;

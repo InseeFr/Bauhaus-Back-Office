@@ -9,11 +9,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.OperationsDocumentationsService;
-import fr.insee.rmes.bauhaus_services.OperationsService;
 import fr.insee.rmes.config.auth.UserAuthTestConfiguration;
 import fr.insee.rmes.integration.AbstractResourcesEnvProd;
 import fr.insee.rmes.modules.commons.configuration.LogRequestFilter;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsDocumentationsService;
+import fr.insee.rmes.modules.operations.legacy.services.OperationsService;
 import fr.insee.rmes.modules.operations.series.webservice.SeriesResources;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;
 import java.util.Collections;
@@ -92,7 +92,8 @@ class TestSeriesResourcesEnvProd extends AbstractResourcesEnvProd {
      * cas 403.
      */
     private static final String SERIES_BODY = """
-            {"prefLabelLg1": "Série"}""";
+            {"prefLabelLg1": "Série", "prefLabelLg2": "Series", "family": {"id": "s1"},
+             "creators": ["DG75-L201"]}""";
 
     private static Stream<Arguments> provideDataForPutEndpoints() {
         return Stream.of(Arguments.of(200, true), Arguments.of(403, false));
@@ -151,7 +152,7 @@ class TestSeriesResourcesEnvProd extends AbstractResourcesEnvProd {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"prefLabelLg1": "Série",
+                                {"prefLabelLg1": "Série", "prefLabelLg2": "Series", "family": {"id": "s1"},
                                  "creators": ["http://bauhaus/organisations/insee/DG75-L201", "DG75-G401"]}
                                 """))
                 .andExpect(status().isOk());

@@ -11,6 +11,7 @@ import io.minio.messages.Item;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Iterator;
+import java.util.OptionalLong;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -106,6 +107,26 @@ public record MinioFilesOperation(MinioClient minioClient, String bucketName) im
         } catch (ErrorResponseException e) {
             if (NO_SUCH_KEY.equals(e.errorResponse().code())) {
                 return false;
+            }
+            throw existenceCheckFailure(objectName, e);
+        } catch (MinioException | IllegalStateException e) {
+            throw existenceCheckFailure(objectName, e);
+        }
+    }
+
+    @Override
+    public OptionalLong size(Document document) {
+        String objectName = document.getFullPath();
+        try {
+            return OptionalLong.of(minioClient
+                    .statObject(StatObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(objectName)
+                            .build())
+                    .size());
+        } catch (ErrorResponseException e) {
+            if (NO_SUCH_KEY.equals(e.errorResponse().code())) {
+                return OptionalLong.empty();
             }
             throw existenceCheckFailure(objectName, e);
         } catch (MinioException | IllegalStateException e) {

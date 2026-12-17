@@ -5,9 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record NumericRepresentation(
-        @JsonProperty("$type") String type,
         @JsonProperty("NumericTypeCode") CodeValue numericTypeCode,
-        @JsonProperty("NumberRange") NumberRange numberRange) {
+        @JsonProperty("NumberRange") NumberRange numberRange)
+        implements ValueRepresentation {
 
     public static final String TYPE_NAME = "NumericRepresentationBaseType";
 }

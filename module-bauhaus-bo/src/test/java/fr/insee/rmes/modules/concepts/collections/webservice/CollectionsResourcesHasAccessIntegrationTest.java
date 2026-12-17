@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import fr.insee.rmes.config.auth.UserAuthTestConfiguration;
@@ -16,6 +17,7 @@ import fr.insee.rmes.modules.concepts.collections.domain.exceptions.CollectionsS
 import fr.insee.rmes.modules.concepts.collections.domain.model.CollectionExport;
 import fr.insee.rmes.modules.concepts.collections.domain.model.CollectionId;
 import fr.insee.rmes.modules.concepts.collections.domain.port.clientside.CollectionsService;
+import fr.insee.rmes.modules.concepts.concept.domain.model.ConceptExportSizes;
 import fr.insee.rmes.modules.users.domain.exceptions.MissingUserInformationException;
 import java.util.Collections;
 import java.util.List;
@@ -173,6 +175,33 @@ class CollectionsResourcesHasAccessIntegrationTest extends AbstractResourcesEnvP
         when(collectionsService.getCollectionMembers(any())).thenReturn(List.of());
 
         performJsonRequest(get("/concepts/collections/" + collectionId + "/members"), code);
+    }
+
+    @MethodSource("provideCollectionData")
+    @ParameterizedTest
+    void estimateExportSizes(Integer code, boolean hasAccessReturn)
+            throws Exception, CollectionsFetchException, MissingUserInformationException {
+        givenAccess(hasAccessReturn);
+        when(collectionsService.estimateExportSizes(List.of(new CollectionId(collectionId), new CollectionId("other"))))
+                .thenReturn(new ConceptExportSizes(1, 2, 3, 4));
+
+        performJsonRequest(get("/concepts/collections/export-sizes/" + collectionId + "_AND_other"), code);
+    }
+
+    @Test
+    void estimate_export_sizes_returns_the_size_of_each_format_in_bytes()
+            throws Exception, CollectionsFetchException, MissingUserInformationException {
+        givenAccess(true);
+        when(collectionsService.estimateExportSizes(List.of(new CollectionId(collectionId))))
+                .thenReturn(new ConceptExportSizes(19_000, 20_000, 21_000, 100_000));
+
+        mvc.perform(get("/concepts/collections/export-sizes/" + collectionId)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer toto"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                        {"ods": 19000, "odtLg1": 20000, "odtLg2": 21000, "odtWithConcepts": 100000}
+                        """));
     }
 
     private void givenAccess(boolean hasAccessReturn) throws MissingUserInformationException {

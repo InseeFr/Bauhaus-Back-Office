@@ -11,7 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.insee.rmes.bauhaus_services.code_list.CodeListKind;
+import fr.insee.rmes.modules.codeslists.legacy.services.CodeListKind;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -62,6 +62,17 @@ class PartialCodeListsResourcesValidationTest extends AbstractCodesListsResource
                 .andExpect(jsonPath("$.errors[*].field")
                         .value(Matchers.containsInAnyOrder(
                                 "id", "labelLg1", "labelLg2", "creator", "disseminationStatus", "iriParent")));
+
+        verify(codeListService, never()).setCodesList(anyString(), any(CodeListKind.class));
+    }
+
+    @Test
+    void post_partial_code_list_with_forbidden_characters_in_identifier_is_rejected() throws Exception {
+        mockMvc.perform(post("/codeList/partial")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REQUIRED_FIELDS_BODY.replace("\"CL_PARTIAL\"", "\"CL partielle\"")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field").value(Matchers.contains("id")));
 
         verify(codeListService, never()).setCodesList(anyString(), any(CodeListKind.class));
     }

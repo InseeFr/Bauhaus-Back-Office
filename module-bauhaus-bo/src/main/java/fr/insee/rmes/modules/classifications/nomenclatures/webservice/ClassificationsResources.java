@@ -3,113 +3,58 @@ package fr.insee.rmes.modules.classifications.nomenclatures.webservice;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 
 import fr.insee.rmes.Constants;
-import fr.insee.rmes.bauhaus_services.classifications.ClassificationsService;
-import fr.insee.rmes.bauhaus_services.classifications.item.ClassificationItemService;
 import fr.insee.rmes.domain.exceptions.RmesException;
-import fr.insee.rmes.modules.classifications.families.model.PartialClassificationFamily;
-import fr.insee.rmes.modules.classifications.nomenclatures.model.PartialClassification;
-import fr.insee.rmes.modules.classifications.nomenclatures.webservice.response.PartialClassificationFamilyResponse;
+import fr.insee.rmes.exceptions.ErrorCodes;
+import fr.insee.rmes.exceptions.RmesBadRequestException;
+import fr.insee.rmes.exceptions.RmesNotFoundException;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.exceptions.ClassificationAlreadyPublishedException;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.exceptions.ClassificationNotFoundException;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.ClassificationDetail;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.ClassificationItemDetail;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.ClassificationItemNotes;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.ClassificationLevel;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.ClassificationLevelMember;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.Narrower;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.PartialClassificationItem;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.PartialClassificationLevel;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.clientside.ClassificationItemsService;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.clientside.ClassificationLevelsService;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.port.clientside.ClassificationsService;
 import fr.insee.rmes.modules.classifications.nomenclatures.webservice.response.PartialClassificationResponse;
-import fr.insee.rmes.modules.classifications.nomenclatures.webservice.response.PartialClassificationSeriesResponse;
-import fr.insee.rmes.modules.classifications.series.model.PartialClassificationSeries;
 import fr.insee.rmes.modules.commons.configuration.ConditionalOnModule;
 import fr.insee.rmes.modules.commons.configuration.swagger.model.Id;
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
 import jakarta.validation.Valid;
 import java.util.List;
-import org.springframework.http.HttpStatus;
+import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/classifications")
 @ConditionalOnModule("classifications")
 public class ClassificationsResources {
 
-    final ClassificationsService classificationsService;
+    private final ClassificationsService classificationsService;
 
-    final ClassificationItemService classificationItemService;
+    private final ClassificationLevelsService classificationLevelsService;
+
+    private final ClassificationItemsService classificationItemsService;
 
     public ClassificationsResources(
-            ClassificationsService classificationsService, ClassificationItemService classificationItemService) {
+            ClassificationsService classificationsService,
+            ClassificationLevelsService classificationLevelsService,
+            ClassificationItemsService classificationItemsService) {
         this.classificationsService = classificationsService;
-        this.classificationItemService = classificationItemService;
-    }
-
-    @HasAccess(module = RBAC.Module.CLASSIFICATION_FAMILY, privilege = RBAC.Privilege.READ)
-    @GetMapping(
-            value = "/families",
-            produces = {MediaType.APPLICATION_JSON_VALUE, "application/hal+json"})
-    public ResponseEntity<List<PartialClassificationFamilyResponse>> getFamilies() throws RmesException {
-        List<PartialClassificationFamily> families = classificationsService.getFamilies();
-
-        List<PartialClassificationFamilyResponse> responses = families.stream()
-                .map(family -> {
-                    var response = PartialClassificationFamilyResponse.fromDomain(family);
-                    response.add(linkTo(ClassificationsResources.class)
-                            .slash("family")
-                            .slash(family.id())
-                            .withSelfRel());
-                    return response;
-                })
-                .toList();
-
-        return ResponseEntity.ok()
-                .contentType(org.springframework.hateoas.MediaTypes.HAL_JSON)
-                .body(responses);
-    }
-
-    @HasAccess(module = RBAC.Module.CLASSIFICATION_FAMILY, privilege = RBAC.Privilege.READ)
-    @GetMapping(value = "/family/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getFamily(@PathVariable(Constants.ID) String id) throws RmesException {
-        String family = classificationsService.getFamily(id);
-        return ResponseEntity.status(HttpStatus.OK).body(family);
-    }
-
-    @HasAccess(module = RBAC.Module.CLASSIFICATION_FAMILY, privilege = RBAC.Privilege.READ)
-    @GetMapping(value = "/family/{id}/members", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getFamilyMembers(@PathVariable(Constants.ID) String id) throws RmesException {
-        String familyMembers = classificationsService.getFamilyMembers(id);
-        return ResponseEntity.status(HttpStatus.OK).body(familyMembers);
-    }
-
-    @HasAccess(module = RBAC.Module.CLASSIFICATION_SERIES, privilege = RBAC.Privilege.READ)
-    @GetMapping(
-            value = "/series",
-            produces = {MediaType.APPLICATION_JSON_VALUE, "application/hal+json"})
-    public ResponseEntity<List<PartialClassificationSeriesResponse>> getSeries() throws RmesException {
-        List<PartialClassificationSeries> series = classificationsService.getSeries();
-
-        List<PartialClassificationSeriesResponse> responses = series.stream()
-                .map(s -> {
-                    var response = PartialClassificationSeriesResponse.fromDomain(s);
-                    response.add(linkTo(ClassificationsResources.class)
-                            .slash("series")
-                            .slash(s.id())
-                            .withSelfRel());
-                    return response;
-                })
-                .toList();
-
-        return ResponseEntity.ok()
-                .contentType(org.springframework.hateoas.MediaTypes.HAL_JSON)
-                .body(responses);
-    }
-
-    @HasAccess(module = RBAC.Module.CLASSIFICATION_SERIES, privilege = RBAC.Privilege.READ)
-    @GetMapping(value = "/series/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getOneSeries(@PathVariable(Constants.ID) String id) throws RmesException {
-        String serie = classificationsService.getOneSeries(id);
-        return ResponseEntity.status(HttpStatus.OK).body(serie);
-    }
-
-    @HasAccess(module = RBAC.Module.CLASSIFICATION_SERIES, privilege = RBAC.Privilege.READ)
-    @GetMapping(value = "/series/{id}/members", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getSeriesMembers(@PathVariable(Constants.ID) String id) throws RmesException {
-        String seriesMembers = classificationsService.getSeriesMembers(id);
-        return ResponseEntity.status(HttpStatus.OK).body(seriesMembers);
+        this.classificationLevelsService = classificationLevelsService;
+        this.classificationItemsService = classificationItemsService;
     }
 
     @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.READ)
@@ -117,9 +62,7 @@ public class ClassificationsResources {
             value = "",
             produces = {MediaType.APPLICATION_JSON_VALUE, "application/hal+json"})
     public ResponseEntity<List<PartialClassificationResponse>> getClassifications() throws RmesException {
-        List<PartialClassification> classifications = classificationsService.getClassifications();
-
-        List<PartialClassificationResponse> responses = classifications.stream()
+        List<PartialClassificationResponse> responses = classificationsService.getClassifications().stream()
                 .map(classification -> {
                     var response = PartialClassificationResponse.fromDomain(classification);
                     response.add(linkTo(ClassificationsResources.class)
@@ -130,16 +73,14 @@ public class ClassificationsResources {
                 })
                 .toList();
 
-        return ResponseEntity.ok()
-                .contentType(org.springframework.hateoas.MediaTypes.HAL_JSON)
-                .body(responses);
+        return ResponseEntity.ok().contentType(MediaTypes.HAL_JSON).body(responses);
     }
 
     @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.READ)
     @GetMapping(value = "/classification/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getClassification(@PathVariable(Constants.ID) String id) throws RmesException {
-        String classification = classificationsService.getClassification(id);
-        return ResponseEntity.status(HttpStatus.OK).body(classification);
+    public ResponseEntity<ClassificationDetail> getClassification(@PathVariable(Constants.ID) String id)
+            throws RmesException {
+        return ResponseEntity.ok(classificationsService.getClassification(id));
     }
 
     @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.UPDATE)
@@ -147,57 +88,63 @@ public class ClassificationsResources {
     public ResponseEntity<Id> updateClassification(
             @PathVariable(Constants.ID) Id id, @Valid @RequestBody ClassificationRequest classification)
             throws RmesException {
-        classificationsService.updateClassification(id.identifier(), classification.toLegacyJson());
-        return ResponseEntity.status(HttpStatus.OK).body(id);
+        classificationsService.updateClassification(classification.toDomain(id.identifier()));
+        return ResponseEntity.ok(id);
     }
 
     @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.PUBLISH)
     @PutMapping(value = "/classification/{id}/validate")
     public ResponseEntity<Id> publishClassification(@PathVariable(Constants.ID) Id id) throws RmesException {
-        classificationsService.setClassificationValidation(id.identifier());
-        return ResponseEntity.status(HttpStatus.OK).body(id);
+        try {
+            classificationsService.publishClassification(id.identifier());
+        } catch (ClassificationNotFoundException e) {
+            throw new RmesNotFoundException(ErrorCodes.CLASSIFICATION_UNKNOWN_ID, "Classification not found", e.id());
+        } catch (ClassificationAlreadyPublishedException e) {
+            throw new RmesBadRequestException(
+                    ErrorCodes.ALREADY_PUBLISHED,
+                    "This classification is already published",
+                    "Classification: " + e.id());
+        }
+        return ResponseEntity.ok(id);
     }
 
     @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.READ)
     @GetMapping(value = "/classification/{id}/items", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getClassificationItems(@PathVariable(Constants.ID) String id) throws RmesException {
-        String items = classificationItemService.getClassificationItems(id);
-        return ResponseEntity.status(HttpStatus.OK).body(items);
+    public ResponseEntity<List<PartialClassificationItem>> getClassificationItems(@PathVariable(Constants.ID) String id)
+            throws RmesException {
+        return ResponseEntity.ok(classificationItemsService.getItems(id));
     }
 
     @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.READ)
     @GetMapping(value = "/classification/{id}/levels", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getClassificationLevels(@PathVariable(Constants.ID) String id) throws RmesException {
-        String classificationLevels = classificationsService.getClassificationLevels(id);
-        return ResponseEntity.status(HttpStatus.OK).body(classificationLevels);
+    public ResponseEntity<List<PartialClassificationLevel>> getClassificationLevels(
+            @PathVariable(Constants.ID) String id) throws RmesException {
+        return ResponseEntity.ok(classificationLevelsService.getLevels(id));
     }
 
     @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.READ)
     @GetMapping(value = "/classification/{id}/level/{levelId}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getClassificationLevel(
+    public ResponseEntity<ClassificationLevel> getClassificationLevel(
             @PathVariable(Constants.ID) String id, @PathVariable("levelId") String levelId) throws RmesException {
-        String classificationLevel = classificationsService.getClassificationLevel(id, levelId);
-        return ResponseEntity.status(HttpStatus.OK).body(classificationLevel);
+        return ResponseEntity.ok(classificationLevelsService.getLevel(id, levelId));
     }
 
     @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.READ)
     @GetMapping(
             value = "/classification/{classificationId}/level/{levelId}/members",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getClassificationLevelMembers(
+    public ResponseEntity<List<ClassificationLevelMember>> getClassificationLevelMembers(
             @PathVariable("classificationId") String classificationId, @PathVariable("levelId") String levelId)
             throws RmesException {
-        String levelMembers = classificationsService.getClassificationLevelMembers(classificationId, levelId);
-        return ResponseEntity.status(HttpStatus.OK).body(levelMembers);
+        return ResponseEntity.ok(classificationLevelsService.getLevelMembers(classificationId, levelId));
     }
 
     @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.READ)
     @GetMapping(value = "/classification/{classificationId}/item/{itemId}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getClassificationItem(
+    public ResponseEntity<ClassificationItemDetail> getClassificationItem(
             @PathVariable("classificationId") String classificationId, @PathVariable("itemId") String itemId)
             throws RmesException {
-        String classificationItem = classificationItemService.getClassificationItem(classificationId, itemId);
-        return ResponseEntity.status(HttpStatus.OK).body(classificationItem);
+        return ResponseEntity.ok(classificationItemsService.getItem(classificationId, itemId));
     }
 
     // Un poste hérite des contributeurs de sa nomenclature : l'identifiant contrôlé par @HasAccess
@@ -209,65 +156,29 @@ public class ClassificationsResources {
             @PathVariable("itemId") String itemId,
             @Valid @RequestBody ClassificationItemRequest item)
             throws RmesException {
-        classificationItemService.updateClassificationItem(id, itemId, item.toLegacyJson());
-        return ResponseEntity.status(HttpStatus.OK).body(itemId);
+        classificationItemsService.updateItem(id, item.toDomain(itemId));
+        return ResponseEntity.ok(itemId);
     }
 
     @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.READ)
     @GetMapping(
             value = "/classification/{classificationId}/item/{itemId}/notes/{conceptVersion}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getClassificationItemNotes(
+    public ResponseEntity<ClassificationItemNotes> getClassificationItemNotes(
             @PathVariable("classificationId") String classificationId,
             @PathVariable("itemId") String itemId,
             @PathVariable("conceptVersion") int conceptVersion)
             throws RmesException {
-        String notes = classificationItemService.getClassificationItemNotes(classificationId, itemId, conceptVersion);
-        return ResponseEntity.status(HttpStatus.OK).body(notes);
+        return ResponseEntity.ok(classificationItemsService.getItemNotes(classificationId, itemId, conceptVersion));
     }
 
     @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.READ)
     @GetMapping(
             value = "/classification/{classificationId}/item/{itemId}/narrowers",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getClassificationItemNarrowers(
+    public ResponseEntity<List<Narrower>> getClassificationItemNarrowers(
             @PathVariable("classificationId") String classificationId, @PathVariable("itemId") String itemId)
             throws RmesException {
-        String narrowers = classificationItemService.getClassificationItemNarrowers(classificationId, itemId);
-        return ResponseEntity.status(HttpStatus.OK).body(narrowers);
-    }
-
-    @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.READ)
-    @GetMapping(value = "/correspondences", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getCorrespondences() throws RmesException {
-        String correspondences = classificationsService.getCorrespondences();
-        return ResponseEntity.status(HttpStatus.OK).body(correspondences);
-    }
-
-    @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.READ)
-    @GetMapping(value = "/correspondence/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getCorrespondence(@PathVariable(Constants.ID) String id) throws RmesException {
-        String correspondence = classificationsService.getCorrespondence(id);
-        return ResponseEntity.status(HttpStatus.OK).body(correspondence);
-    }
-
-    @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.READ)
-    @GetMapping(value = "/correspondence/{id}/associations", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getCorrespondenceAssociations(@PathVariable(Constants.ID) String id)
-            throws RmesException {
-        String associations = classificationsService.getCorrespondenceAssociations(id);
-        return ResponseEntity.status(HttpStatus.OK).body(associations);
-    }
-
-    @HasAccess(module = RBAC.Module.CLASSIFICATION_CLASSIFICATION, privilege = RBAC.Privilege.READ)
-    @GetMapping(
-            value = "/correspondence/{correspondenceId}/association/{associationId}",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getCorrespondenceItem(
-            @PathVariable("correspondenceId") String correspondenceId,
-            @PathVariable("associationId") String associationId)
-            throws RmesException {
-        String association = classificationsService.getCorrespondenceAssociation(correspondenceId, associationId);
-        return ResponseEntity.status(HttpStatus.OK).body(association);
+        return ResponseEntity.ok(classificationItemsService.getItemNarrowers(classificationId, itemId));
     }
 }

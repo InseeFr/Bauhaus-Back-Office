@@ -4,3 +4,10 @@
 .claude
 .git
 hooks
+mise.local.toml
+*.local.*
+**/*.local.*
+Insomnia.yaml
+scripts
+dev-data
+**/*.md

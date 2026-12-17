@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import java.util.HashMap;
 import java.util.Map;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.springframework.hateoas.Link;
 import org.springframework.hateoas.Links;
 import org.springframework.hateoas.RepresentationModel;
@@ -43,7 +43,7 @@ public abstract class BaseResponse<T extends BaseResponse<T, D>, D> extends Repr
 
     @JsonProperty(value = "links", access = JsonProperty.Access.WRITE_ONLY)
     @Override
-    public @NotNull Links getLinks() {
+    public @NonNull Links getLinks() {
         return super.getLinks();
     }
 

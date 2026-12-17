@@ -4,8 +4,10 @@ import static fr.insee.rmes.modules.commons.webservice.ValidationMessages.INVALI
 import static fr.insee.rmes.modules.commons.webservice.ValidationMessages.REQUIRED;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import fr.insee.rmes.modules.classifications.nomenclatures.domain.model.Classification;
 import jakarta.validation.constraints.NotBlank;
 import org.hibernate.validator.constraints.URL;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -48,10 +50,14 @@ public record ClassificationRequest(
         String contributor,
         String validationState) {
 
-    private static final JsonMapper MAPPER = JsonMapper.builder().build();
+    private static final JsonMapper MAPPER = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
 
     /** Le corps attendu par le service legacy, qui le désérialise lui-même. */
-    String toLegacyJson() {
-        return MAPPER.writeValueAsString(this);
+    Classification toDomain(String id) {
+        Classification classification = MAPPER.convertValue(this, Classification.class);
+        classification.setId(id);
+        return classification;
     }
 }

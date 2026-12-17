@@ -7,10 +7,15 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Code;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CodeRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CogsDate;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Category;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CategoryGroup;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CategoryScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeList;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeListGroup;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeListScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4DataRelationship;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ManagedMissingValuesRepresentation;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4PhysicalInstance;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4ResourcePackage;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Response;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Variable;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.LangString;
@@ -222,6 +227,96 @@ class VersionDateReconcilerTest {
                 reconciled.managedMissingValuesRepresentation().getFirst().versionDate());
     }
 
+    @Test
+    void keepsResourcePackageItemsAndRefreshesOnlyTheChangedOnesAndTheirParents() {
+        CogsDate storedDate = date("2020-11-01T00:00:00Z");
+        Ddi4Response stored = resourcePackageResponse(storedDate, "Groupe de listes");
+        Ddi4Response incoming = resourcePackageResponse(FRONT_DATE, "Groupe renommé");
+
+        Ddi4Response reconciled = VersionDateReconciler.reconcile(stored, incoming, NOW);
+
+        assertEquals(NOW, reconciled.codeListGroup().getFirst().versionDate());
+        assertEquals(NOW, reconciled.codeListScheme().getFirst().versionDate());
+        assertEquals(NOW, reconciled.resourcePackage().getFirst().versionDate());
+        assertEquals(storedDate, reconciled.categoryScheme().getFirst().versionDate());
+        assertEquals(storedDate, reconciled.categoryGroup().getFirst().versionDate());
+    }
+
+    /** ResourcePackage → {CodeListScheme → CodeListGroup, CategoryScheme → CategoryGroup}. */
+    private static Ddi4Response resourcePackageResponse(CogsDate date, String codeListGroupLabel) {
+        return new Ddi4Response(
+                Ddi4Response.SCHEMA_ID,
+                List.of(ref("rp-1", Ddi4ResourcePackage.TYPE_NAME)),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                List.of(new Ddi4ResourcePackage(
+                        Ddi4ResourcePackage.TYPE_NAME,
+                        date,
+                        urn("rp-1"),
+                        AGENCY,
+                        "rp-1",
+                        "1",
+                        null,
+                        null,
+                        List.of(ref("cats-1", Ddi4CategoryScheme.TYPE_NAME)),
+                        List.of(ref("cls-1", Ddi4CodeListScheme.TYPE_NAME)),
+                        null)),
+                List.of(new Ddi4CodeListScheme(
+                        Ddi4CodeListScheme.TYPE_NAME,
+                        date,
+                        urn("cls-1"),
+                        AGENCY,
+                        "cls-1",
+                        "1",
+                        null,
+                        null,
+                        List.of(ref("clg-1", Ddi4CodeListGroup.TYPE_NAME)),
+                        null)),
+                List.of(new Ddi4CodeListGroup(
+                        Ddi4CodeListGroup.TYPE_NAME,
+                        date,
+                        urn("clg-1"),
+                        AGENCY,
+                        "clg-1",
+                        "1",
+                        null,
+                        null,
+                        List.of(new LangString("fr-FR", codeListGroupLabel)),
+                        null,
+                        null,
+                        null,
+                        null)),
+                List.of(new Ddi4CategoryScheme(
+                        Ddi4CategoryScheme.TYPE_NAME,
+                        date,
+                        urn("cats-1"),
+                        AGENCY,
+                        "cats-1",
+                        "1",
+                        null,
+                        null,
+                        List.of(ref("catg-1", Ddi4CategoryGroup.TYPE_NAME)),
+                        null)),
+                List.of(new Ddi4CategoryGroup(
+                        Ddi4CategoryGroup.TYPE_NAME,
+                        date,
+                        urn("catg-1"),
+                        AGENCY,
+                        "catg-1",
+                        "1",
+                        null,
+                        null,
+                        List.of(new LangString("fr-FR", "Groupe de catégories")),
+                        null,
+                        null,
+                        null,
+                        null)));
+    }
+
     private static Ddi4Response mmvrOnlyResponse(Ddi4ManagedMissingValuesRepresentation mmvr) {
         return new Ddi4Response(
                 Ddi4Response.SCHEMA_ID, null, null, null, null, null, null, mmvr == null ? null : List.of(mmvr));
@@ -236,8 +331,7 @@ class VersionDateReconcilerTest {
                 "mmvr-1",
                 "1",
                 List.of(new LangString("fr", "Valeurs sentinelles NSP/REF")),
-                List.of(new CodeRepresentation(
-                        CodeRepresentation.TYPE_NAME, false, ref("cl-sentinelles", Ddi4CodeList.TYPE_NAME))));
+                List.of(new CodeRepresentation(false, ref("cl-sentinelles", Ddi4CodeList.TYPE_NAME))));
     }
 
     // --- fixtures : PI -> DR -> {var-1 -> cl-1 -> cat-1, var-2 -> cl-2 -> cat-2} ---
@@ -313,7 +407,6 @@ class VersionDateReconcilerTest {
             CogsDate cat3Date,
             String cat3Label) {
         Code childCode = new Code(
-                Code.TYPE_NAME,
                 urn("cl-1-c1-1"),
                 AGENCY,
                 "cl-1-c1-1",
@@ -321,15 +414,8 @@ class VersionDateReconcilerTest {
                 ref("cat-3", Ddi4Category.TYPE_NAME),
                 ValueType.of("child-value"),
                 null);
-        Code rootCode = new Code(
-                Code.TYPE_NAME,
-                urn("cl-1-c1"),
-                AGENCY,
-                "cl-1-c1",
-                "1",
-                null,
-                ValueType.of("root-value"),
-                List.of(childCode));
+        Code rootCode =
+                new Code(urn("cl-1-c1"), AGENCY, "cl-1-c1", "1", null, ValueType.of("root-value"), List.of(childCode));
         Ddi4CodeList hierarchicalCodeList = new Ddi4CodeList(
                 Ddi4CodeList.TYPE_NAME,
                 cl1Date,
@@ -372,7 +458,6 @@ class VersionDateReconcilerTest {
                 null,
                 List.of(new LangString("fr", "Mon DR")),
                 List.of(new LogicalRecord(
-                        LogicalRecord.TYPE_NAME,
                         urn("lr-1"),
                         AGENCY,
                         "lr-1",
@@ -395,13 +480,7 @@ class VersionDateReconcilerTest {
                 null,
                 null,
                 new VariableRepresentation(
-                        null,
-                        new CodeRepresentation(
-                                CodeRepresentation.TYPE_NAME, null, ref(codeListId, Ddi4CodeList.TYPE_NAME)),
-                        null,
-                        null,
-                        null,
-                        null),
+                        null, new CodeRepresentation(null, ref(codeListId, Ddi4CodeList.TYPE_NAME)), null),
                 null);
     }
 
@@ -416,7 +495,6 @@ class VersionDateReconcilerTest {
                 List.of(new LangString("fr", id)),
                 null,
                 List.of(new Code(
-                        Code.TYPE_NAME,
                         urn(id + "-c1"),
                         AGENCY,
                         id + "-c1",
