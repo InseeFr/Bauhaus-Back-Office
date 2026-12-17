@@ -26,7 +26,7 @@ jobs:
       packages: write
     steps:
       # On a release event the checked out ref is already the tag.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.event.release.tag_name }}
       - uses: InseeFr/rmes-githubactions-commons/.github/actions/docker-publish@main

@@ -25,7 +25,7 @@ jobs:
       contents: read
     steps:
       # On a release event the checked out ref is already the tag.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.event.release.tag_name }}
       # A composite action receives no secret on its own: the Docker Hub
