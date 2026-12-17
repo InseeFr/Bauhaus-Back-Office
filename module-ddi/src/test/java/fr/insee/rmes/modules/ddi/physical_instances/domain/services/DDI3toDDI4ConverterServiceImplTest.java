@@ -14,12 +14,9 @@ import static fr.insee.rmes.modules.ddi.physical_instances.domain.services.Lifec
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.networknt.schema.JsonSchema;
-import com.networknt.schema.JsonSchemaFactory;
-import com.networknt.schema.SpecVersion;
-import com.networknt.schema.ValidationMessage;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.*;
 import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.schema.ClasspathDdi4SchemaRepository;
+import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.schema.NetworkntDdi4SchemaValidator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -294,14 +291,12 @@ class DDI3toDDI4ConverterServiceImplTest {
                         .map(item -> item.id() + "|"
                                 + item.getClass().getSimpleName().substring("Ddi4".length()))
                         .collect(Collectors.toSet()));
-        assertEquals(Set.of(), validateAgainstDdi4Schema(result));
+        assertEquals(List.of(), validateAgainstDdi4Schema(result));
     }
 
-    private static Set<ValidationMessage> validateAgainstDdi4Schema(Ddi4Response response) throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
-        JsonSchema schema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012)
-                .getSchema(new ClasspathDdi4SchemaRepository().schemaDocument());
-        return schema.validate(mapper.readTree(mapper.writeValueAsString(response)));
+    private static List<String> validateAgainstDdi4Schema(Ddi4Response response) throws Exception {
+        return new NetworkntDdi4SchemaValidator(new ClasspathDdi4SchemaRepository())
+                .validate(new ObjectMapper().writeValueAsString(response));
     }
 
     /**
