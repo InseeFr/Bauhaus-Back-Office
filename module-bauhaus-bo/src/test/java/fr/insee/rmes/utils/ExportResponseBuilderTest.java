@@ -7,7 +7,6 @@ import static org.mockito.Mockito.mockStatic;
 
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.operations.legacy.services.documentations.documents.DocumentsRepository;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -81,8 +80,8 @@ class ExportResponseBuilderTest {
     void shouldFailExportAsInputStreamWhenTempFileCannotBeCreated() {
         Map<String, String> xmlContent = new HashMap<>();
         xmlContent.put("red", "strawberry");
-        try (MockedStatic<File> file = mockStatic(File.class)) {
-            file.when(() -> File.createTempFile(any(), any())).thenThrow(new IOException("No space left on device"));
+        try (MockedStatic<PrivateTempFiles> file = mockStatic(PrivateTempFiles.class)) {
+            file.when(() -> PrivateTempFiles.file(any(), any())).thenThrow(new IOException("No space left on device"));
             RmesException exception = assertThrows(
                     RmesException.class, (ThrowingRunnable) () -> exportResponseBuilder.exportAsInputStream(
                             "fileName",

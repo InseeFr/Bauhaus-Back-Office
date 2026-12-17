@@ -116,7 +116,8 @@ public class ExportResponseBuilder {
 
         File output;
         try {
-            output = File.createTempFile(Constants.OUTPUT, FilesUtils.getExtension(Constants.XML));
+            output = PrivateTempFiles.file(Constants.OUTPUT, FilesUtils.getExtension(Constants.XML))
+                    .toFile();
         } catch (IOException e) {
             throw new RmesException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
@@ -134,7 +135,7 @@ public class ExportResponseBuilder {
                 OutputStream osOutputFile = FileUtils.openOutputStream(output);
                 PrintStream printStream = new PrintStream(osOutputFile)) {
 
-            Path tempDir = Files.createTempDirectory("forExport");
+            Path tempDir = PrivateTempFiles.directory("forExport");
             Path finalPath = Paths.get(tempDir.toString(), fileName + extension);
 
             // transform
@@ -158,7 +159,7 @@ public class ExportResponseBuilder {
         Path tempDir;
 
         try {
-            tempDir = Files.createTempDirectory("xmlFiles");
+            tempDir = PrivateTempFiles.directory("xmlFiles");
 
             // Add all files in a tempDirectory
             for (Map.Entry<String, String> entry : xmlContent.entrySet()) {
