@@ -67,7 +67,7 @@ class GroupResourcesTest {
 
     @Test
     void createOrUpdateGroup_shouldReturn201() {
-        Ddi4Group group = new Ddi4Group(
+        GroupWriteRequest group = new GroupWriteRequest(
                 Ddi4Group.TYPE_NAME,
                 CogsDate.ofDateTime("2026-04-03T12:00:00Z"),
                 "urn:ddi:fr.insee:group-id:1",
@@ -78,12 +78,13 @@ class GroupResourcesTest {
                 new Citation(LangStrings.of("fr-FR", "Test Group")),
                 List.of(Reference.of("fr.insee", "su-id", "1", "StudyUnit")),
                 List.of("http://id.insee.fr/operations/serie/s1001"),
-                "insee:StatisticalOperationSeries");
+                "insee:StatisticalOperationSeries",
+                null);
 
         ResponseEntity<Void> response = groupResources.createOrUpdateGroup(group);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        verify(groupService).createOrUpdate(group);
+        verify(groupService).createOrUpdate(group.toDomain());
     }
 
     // --- HATEOAS /ddi/group browse (stamp-aware) + /ddi/group/{agencyId}/{id} detail ---

@@ -4,7 +4,6 @@ import static fr.insee.rmes.domain.logging.LogSanitizer.forLog;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 
 import fr.insee.rmes.Constants;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Group;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4GroupResponse;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.PartialCodeListScheme;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.PartialCodesList;
@@ -19,6 +18,7 @@ import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.domain.model.User;
 import fr.insee.rmes.modules.users.domain.port.clientside.UserService;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
@@ -69,11 +69,11 @@ public class GroupResources {
 
     @PostMapping(value = "/groups", consumes = MediaType.APPLICATION_JSON_VALUE)
     @HasAccess(module = RBAC.Module.DDI_PHYSICALINSTANCE, privilege = RBAC.Privilege.CREATE)
-    public ResponseEntity<Void> createOrUpdateGroup(@RequestBody Ddi4Group group) {
+    public ResponseEntity<Void> createOrUpdateGroup(@Valid @RequestBody GroupWriteRequest group) {
         if (logger.isInfoEnabled()) {
             logger.info("POST /ddi/groups - Creating/updating group: id={}", forLog(group.id()));
         }
-        groupService.createOrUpdate(group);
+        groupService.createOrUpdate(group.toDomain());
         return ResponseEntity.status(201).build();
     }
 

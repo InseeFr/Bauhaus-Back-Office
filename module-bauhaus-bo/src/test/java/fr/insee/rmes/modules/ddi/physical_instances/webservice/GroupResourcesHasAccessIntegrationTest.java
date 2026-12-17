@@ -82,7 +82,7 @@ class GroupResourcesHasAccessIntegrationTest extends AbstractResourcesEnvProd {
         var request = post("/ddi/groups")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
-                .content("{\"$type\": \"Group\", \"ID\": \"group-1\", \"Agency\": \"fr.insee\"}");
+                .content("{\"$type\": \"Group\", \"ID\": \"group-1\", \"Agency\": \"fr.insee\", \"Version\": \"1\"}");
 
         assertStatusWhenGranted(request, "CREATE", code, hasAccessReturn);
     }

@@ -5,12 +5,12 @@ import static fr.insee.rmes.domain.logging.LogSanitizer.forLog;
 import fr.insee.rmes.modules.commons.configuration.ConditionalOnModule;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.CodeListVariableUsage;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Response;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4StudyUnit;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.PartialStudyUnit;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.StudyUnitService;
 import fr.insee.rmes.modules.users.domain.model.RBAC;
 import fr.insee.rmes.modules.users.webservice.HasAccess;
+import jakarta.validation.Valid;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,9 +51,9 @@ public class StudyUnitResources {
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @HasAccess(module = RBAC.Module.DDI_PHYSICALINSTANCE, privilege = RBAC.Privilege.CREATE)
-    public ResponseEntity<Void> createOrUpdateStudyUnit(@RequestBody Ddi4StudyUnit studyUnit) {
+    public ResponseEntity<Void> createOrUpdateStudyUnit(@Valid @RequestBody StudyUnitWriteRequest studyUnit) {
         logger.info("POST /ddi/study-units - Creating/updating study unit: id={}", studyUnit.id());
-        studyUnitService.createOrUpdate(studyUnit);
+        studyUnitService.createOrUpdate(studyUnit.toDomain());
         return ResponseEntity.status(201).build();
     }
 
