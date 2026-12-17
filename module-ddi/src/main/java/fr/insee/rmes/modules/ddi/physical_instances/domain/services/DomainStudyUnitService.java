@@ -16,13 +16,13 @@ import org.slf4j.LoggerFactory;
  * <p>
  * Inherits common {@code createOrUpdate} logic from {@link AbstractDdiItemService}.
  */
-public class StudyUnitServiceImpl extends AbstractDdiItemService<Ddi4StudyUnit> implements StudyUnitService {
+public class DomainStudyUnitService extends AbstractDdiItemService<Ddi4StudyUnit> implements StudyUnitService {
 
-    private static final Logger logger = LoggerFactory.getLogger(StudyUnitServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(DomainStudyUnitService.class);
 
     private final StudyUnitRepository studyUnitRepository;
 
-    public StudyUnitServiceImpl(StudyUnitRepository studyUnitRepository) {
+    public DomainStudyUnitService(StudyUnitRepository studyUnitRepository) {
         super(studyUnitRepository);
         this.studyUnitRepository = studyUnitRepository;
     }

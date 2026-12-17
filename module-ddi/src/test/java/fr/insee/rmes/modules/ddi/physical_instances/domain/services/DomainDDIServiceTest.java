@@ -81,7 +81,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-class DDIServiceImplTest {
+class DomainDDIServiceTest {
 
     private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-08-03T08:00:00Z"), ZoneOffset.ofHours(2));
 
@@ -94,11 +94,11 @@ class DDIServiceImplTest {
     @Mock
     private OperationIrisPort operationIrisPort;
 
-    private DDIServiceImpl ddiService;
+    private DomainDDIService ddiService;
 
     @BeforeEach
     void setUp() {
-        ddiService = new DDIServiceImpl(ddiRepository, seriesCreatorsPort, operationIrisPort, FIXED_CLOCK, Set.of());
+        ddiService = new DomainDDIService(ddiRepository, seriesCreatorsPort, operationIrisPort, FIXED_CLOCK, Set.of());
     }
 
     @Test
@@ -1018,7 +1018,7 @@ class DDIServiceImplTest {
 
     @Test
     void creating_a_physical_instance_ignores_the_description_when_it_is_hidden() {
-        ddiService = new DDIServiceImpl(
+        ddiService = new DomainDDIService(
                 ddiRepository, seriesCreatorsPort, operationIrisPort, FIXED_CLOCK, Set.of("description"));
         CreatePhysicalInstanceRequest request = new CreatePhysicalInstanceRequest(
                 "PI", "Structure : PI", "Enregistrement logique : PI", "su", "fr.insee", "g", "fr.insee", "Saisie");
@@ -1039,7 +1039,7 @@ class DDIServiceImplTest {
 
     @Test
     void updating_a_physical_instance_keeps_the_stored_description_when_it_is_hidden() {
-        ddiService = new DDIServiceImpl(
+        ddiService = new DomainDDIService(
                 ddiRepository, seriesCreatorsPort, operationIrisPort, FIXED_CLOCK, Set.of("description"));
         UpdatePhysicalInstanceRequest request = new UpdatePhysicalInstanceRequest(
                 "PI", "Structure : PI", "Enregistrement logique : PI", null, null, null, null, "Saisie");

@@ -3,6 +3,7 @@ package fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside;
 import fr.insee.rmes.modules.commons.hexagonal.ClientSidePort;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Group;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.PartialGroup;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DdiItemService;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;

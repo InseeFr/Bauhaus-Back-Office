@@ -12,8 +12,7 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi3Response;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Category;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4CodeList;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Response;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI3toDDI4ConverterService;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIItemConverter;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.converters.DDIItemConverter;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.services.converters.GroupDDIItemConverter;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.services.converters.StudyUnitDDIItemConverter;
 import java.nio.file.Path;
@@ -23,7 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 
-class DDIItemConvertServiceImplTest {
+class DomainDDIItemConvertServiceTest {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
@@ -84,7 +83,7 @@ class DDIItemConvertServiceImplTest {
         JsonNode expected = mock(JsonNode.class);
         when(groupConverter.convert(GROUP_FRAGMENT)).thenReturn(expected);
 
-        var service = new DDIItemConvertServiceImpl(
+        var service = new DomainDDIItemConvertService(
                 List.of(groupConverter), mock(DDI3toDDI4ConverterService.class), ITEM_TYPES, OBJECT_MAPPER);
         JsonNode result = service.convert(GROUP_FRAGMENT);
 
@@ -113,7 +112,7 @@ class DDIItemConvertServiceImplTest {
         when(schemaConverter.convertDdi3ToDdi4(any(Ddi3Response.class), eq("ddi:4.0")))
                 .thenReturn(ddi4);
 
-        var service = new DDIItemConvertServiceImpl(List.of(unsupported), schemaConverter, ITEM_TYPES, OBJECT_MAPPER);
+        var service = new DomainDDIItemConvertService(List.of(unsupported), schemaConverter, ITEM_TYPES, OBJECT_MAPPER);
         JsonNode result = service.convert(CODELIST_FRAGMENT);
 
         // The fragment is forwarded with the Colectica item type matching its local name.
@@ -137,7 +136,7 @@ class DDIItemConvertServiceImplTest {
         // envelope (items[] discriminés par $type), the same DDI4 shape as
         // GET /physical-instance, not a flat single object.
         var schemaConverter = new DDI3toDDI4ConverterServiceImpl(FULL_ITEM_TYPES);
-        var service = new DDIItemConvertServiceImpl(
+        var service = new DomainDDIItemConvertService(
                 List.of(new GroupDDIItemConverter(), new StudyUnitDDIItemConverter()),
                 schemaConverter,
                 FULL_ITEM_TYPES,
@@ -168,7 +167,7 @@ class DDIItemConvertServiceImplTest {
                 </Fragment>
                 """;
         var schemaConverter = new DDI3toDDI4ConverterServiceImpl(FULL_ITEM_TYPES);
-        var service = new DDIItemConvertServiceImpl(
+        var service = new DomainDDIItemConvertService(
                 List.of(new GroupDDIItemConverter(), new StudyUnitDDIItemConverter()),
                 schemaConverter,
                 FULL_ITEM_TYPES,
@@ -201,7 +200,7 @@ class DDIItemConvertServiceImplTest {
         JsonNode expected = mock(JsonNode.class);
         when(codeListConverter.convert(xxeFragment)).thenReturn(expected);
 
-        var service = new DDIItemConvertServiceImpl(
+        var service = new DomainDDIItemConvertService(
                 List.of(codeListConverter), mock(DDI3toDDI4ConverterService.class), ITEM_TYPES, OBJECT_MAPPER);
 
         assertSame(expected, service.convert(xxeFragment));
@@ -212,7 +211,7 @@ class DDIItemConvertServiceImplTest {
         DDIItemConverter converter = mock(DDIItemConverter.class);
         when(converter.supports(anyString())).thenReturn(false);
 
-        var service = new DDIItemConvertServiceImpl(
+        var service = new DomainDDIItemConvertService(
                 List.of(converter), mock(DDI3toDDI4ConverterService.class), Map.of(), OBJECT_MAPPER);
         assertThrows(IllegalArgumentException.class, () -> service.convert(GROUP_FRAGMENT));
     }

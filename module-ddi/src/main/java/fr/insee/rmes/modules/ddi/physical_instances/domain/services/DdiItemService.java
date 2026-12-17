@@ -1,6 +1,5 @@
-package fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside;
+package fr.insee.rmes.modules.ddi.physical_instances.domain.services;
 
-import fr.insee.rmes.modules.commons.hexagonal.ClientSidePort;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Item;
 
 /**
@@ -8,7 +7,6 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Item;
  *
  * @param <T> the DDI4 item type (e.g. Ddi4Group, Ddi4StudyUnit)
  */
-@ClientSidePort
 public interface DdiItemService<T extends Ddi4Item> {
 
     void createOrUpdate(T item);

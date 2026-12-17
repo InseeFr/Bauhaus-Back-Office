@@ -8,9 +8,9 @@ import java.util.Map;
  * hors classpath de ce module). Un stub de {@code itemTypes()} part de cette map et n'y surcharge
  * que les clés propres au test, comme le ferait la configuration réelle.
  */
-final class ColecticaTestItemTypes {
+public final class ColecticaTestItemTypes {
 
-    static final Map<String, String> CONFIGURED = Map.ofEntries(
+    public static final Map<String, String> CONFIGURED = Map.ofEntries(
             Map.entry("PhysicalInstance", "a51e85bb-6259-4488-8df2-f08cb43485f8"),
             Map.entry("LogicalProduct", "965c8d28-7d48-4950-bea7-04b27e52bb9b"),
             Map.entry("DataRelationship", "f39ff278-8500-45fe-a850-3906da2d242b"),
@@ -32,7 +32,7 @@ final class ColecticaTestItemTypes {
     private ColecticaTestItemTypes() {}
 
     /** La configuration réelle, dont {@code overrides} remplace ou complète des clés. */
-    static Map<String, String> configuredWith(Map<String, String> overrides) {
+    public static Map<String, String> configuredWith(Map<String, String> overrides) {
         Map<String, String> itemTypes = new HashMap<>(CONFIGURED);
         itemTypes.putAll(overrides);
         return itemTypes;

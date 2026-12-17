@@ -16,13 +16,13 @@ import org.slf4j.LoggerFactory;
  * Inherits common {@code createOrUpdate} logic from {@link AbstractDdiItemService}
  * and adds the Group-specific {@code deprecate(...)} and {@code getAll()} operations.
  */
-public class GroupServiceImpl extends AbstractDdiItemService<Ddi4Group> implements GroupService {
+public class DomainGroupService extends AbstractDdiItemService<Ddi4Group> implements GroupService {
 
-    private static final Logger logger = LoggerFactory.getLogger(GroupServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(DomainGroupService.class);
 
     private final GroupRepository groupRepository;
 
-    public GroupServiceImpl(GroupRepository groupRepository) {
+    public DomainGroupService(GroupRepository groupRepository) {
         super(groupRepository);
         this.groupRepository = groupRepository;
     }

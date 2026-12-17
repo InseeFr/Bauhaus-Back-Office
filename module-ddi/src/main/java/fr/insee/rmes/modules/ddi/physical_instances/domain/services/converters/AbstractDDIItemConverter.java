@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import fr.insee.ddi.lifecycle33.reusable.*;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIItemConverter;
 
 public abstract class AbstractDDIItemConverter implements DDIItemConverter {
 

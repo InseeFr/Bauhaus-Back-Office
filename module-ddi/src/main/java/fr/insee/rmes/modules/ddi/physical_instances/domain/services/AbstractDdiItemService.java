@@ -1,7 +1,6 @@
 package fr.insee.rmes.modules.ddi.physical_instances.domain.services;
 
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Item;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DdiItemService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.serverside.DdiItemRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

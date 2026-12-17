@@ -7,9 +7,9 @@ import static org.mockito.Mockito.mock;
 
 import fr.insee.rmes.colectica.client.ColecticaClient;
 import fr.insee.rmes.keycloak.TokenService;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI3toDDI4ConverterService;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.serverside.DDIRepository;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI3toDDI4ConverterService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI4toDDI3ConverterService;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;

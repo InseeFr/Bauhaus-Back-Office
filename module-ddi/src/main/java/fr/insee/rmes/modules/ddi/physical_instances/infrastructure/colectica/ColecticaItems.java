@@ -19,7 +19,7 @@ import java.util.function.Function;
  * {@link ColecticaItemResponse}, {@link ColecticaSetItem}) et les fragments DDI 3.3 manipulés par les
  * convertisseurs.
  */
-final class ColecticaItems {
+public final class ColecticaItems {
 
     private ColecticaItems() {}
 
@@ -79,7 +79,7 @@ final class ColecticaItems {
         return new ItemReference(item.agencyId(), item.identifier());
     }
 
-    static ColecticaItemResponse toColecticaItem(Ddi3Response.Ddi3Item ddi3Item) {
+    public static ColecticaItemResponse toColecticaItem(Ddi3Response.Ddi3Item ddi3Item) {
         return new ColecticaItemResponse(
                 ddi3Item.itemType(),
                 ddi3Item.agencyId(),

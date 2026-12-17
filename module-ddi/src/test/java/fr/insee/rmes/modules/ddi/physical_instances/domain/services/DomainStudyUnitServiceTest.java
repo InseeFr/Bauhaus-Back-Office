@@ -22,16 +22,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-class StudyUnitServiceImplTest {
+class DomainStudyUnitServiceTest {
 
     @Mock
     private StudyUnitRepository studyUnitRepository;
 
-    private StudyUnitServiceImpl studyUnitService;
+    private DomainStudyUnitService studyUnitService;
 
     @BeforeEach
     void setUp() {
-        studyUnitService = new StudyUnitServiceImpl(studyUnitRepository);
+        studyUnitService = new DomainStudyUnitService(studyUnitRepository);
     }
 
     @Test

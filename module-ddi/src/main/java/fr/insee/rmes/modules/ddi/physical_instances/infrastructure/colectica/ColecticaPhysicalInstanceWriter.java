@@ -33,7 +33,7 @@ import fr.insee.rmes.modules.ddi.physical_instances.domain.model.RolloverRequest
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.RolloverVariable;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.UpdatePhysicalInstanceRequest;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.VariablesInRecord;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI4toDDI3ConverterService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI4toDDI3ConverterService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;

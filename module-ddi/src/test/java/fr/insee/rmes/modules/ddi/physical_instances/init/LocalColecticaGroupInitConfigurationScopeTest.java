@@ -1,13 +1,16 @@
-package fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica;
+package fr.insee.rmes.modules.ddi.physical_instances.init;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import fr.insee.rmes.colectica.client.ColecticaClient;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI4toDDI3ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.GroupService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.StudyUnitService;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.DDI4toDDI3ConverterService;
+import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.ColecticaConfiguration;
+import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.MutualizedCodesProperties;
+import fr.insee.rmes.modules.ddi.physical_instances.infrastructure.colectica.RepositoryPublicationReader;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.CommandLineRunner;

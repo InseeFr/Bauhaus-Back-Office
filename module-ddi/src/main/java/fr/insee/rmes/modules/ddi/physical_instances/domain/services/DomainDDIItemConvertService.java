@@ -5,9 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.insee.rmes.domain.xml.SecureXml;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi3Response;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.model.Ddi4Response;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDI3toDDI4ConverterService;
 import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIItemConvertService;
-import fr.insee.rmes.modules.ddi.physical_instances.domain.port.clientside.DDIItemConverter;
+import fr.insee.rmes.modules.ddi.physical_instances.domain.services.converters.DDIItemConverter;
 import java.util.List;
 import java.util.Map;
 import org.w3c.dom.Document;
@@ -15,14 +14,14 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
-public class DDIItemConvertServiceImpl implements DDIItemConvertService {
+public class DomainDDIItemConvertService implements DDIItemConvertService {
 
     private final List<DDIItemConverter> converters;
     private final DDI3toDDI4ConverterService ddi3ToDdi4ConverterService;
     private final Map<String, String> itemTypes;
     private final ObjectMapper objectMapper;
 
-    public DDIItemConvertServiceImpl(
+    public DomainDDIItemConvertService(
             List<DDIItemConverter> converters,
             DDI3toDDI4ConverterService ddi3ToDdi4ConverterService,
             Map<String, String> itemTypes,

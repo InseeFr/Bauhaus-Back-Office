@@ -65,12 +65,12 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class DDIServiceImpl implements DDIService {
+public class DomainDDIService implements DDIService {
 
     /** Fuseau des dates métier saisies sans heure (#1176). */
     private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
 
-    static final Logger logger = LoggerFactory.getLogger(DDIServiceImpl.class);
+    static final Logger logger = LoggerFactory.getLogger(DomainDDIService.class);
 
     private final DDIRepository ddiRepository;
     private final SeriesCreatorsPort seriesCreatorsPort;
@@ -79,7 +79,7 @@ public class DDIServiceImpl implements DDIService {
 
     private final boolean descriptionHidden;
 
-    public DDIServiceImpl(
+    public DomainDDIService(
             DDIRepository ddiRepository,
             SeriesCreatorsPort seriesCreatorsPort,
             OperationIrisPort operationIrisPort,
@@ -302,7 +302,7 @@ public class DDIServiceImpl implements DDIService {
             return response;
         }
         List<Ddi4StudyUnit> sortedStudyUnits = response.studyUnit().stream()
-                .sorted(LabelComparators.byLabelDescending(DDIServiceImpl::studyUnitLabel))
+                .sorted(LabelComparators.byLabelDescending(DomainDDIService::studyUnitLabel))
                 .toList();
         return new Ddi4GroupResponse(
                 response.schema(), response.topLevelReference(), response.group(), sortedStudyUnits);
@@ -327,7 +327,7 @@ public class DDIServiceImpl implements DDIService {
         }
         // Tri par défaut des variables sur le nom (VariableName), ascendant.
         List<Ddi4Variable> sortedVariables = response.variable().stream()
-                .sorted(LabelComparators.byLabelAscending(DDIServiceImpl::variableName))
+                .sorted(LabelComparators.byLabelAscending(DomainDDIService::variableName))
                 .toList();
         return new Ddi4Response(
                 response.schema(),

@@ -24,16 +24,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-class GroupServiceImplTest {
+class DomainGroupServiceTest {
 
     @Mock
     private GroupRepository groupRepository;
 
-    private GroupServiceImpl groupService;
+    private DomainGroupService groupService;
 
     @BeforeEach
     void setUp() {
-        groupService = new GroupServiceImpl(groupRepository);
+        groupService = new DomainGroupService(groupRepository);
     }
 
     @Test
