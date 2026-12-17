@@ -6,6 +6,15 @@ name: Publish prerelease image
 on:
   release:
     types: [prereleased]
+  workflow_dispatch:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+concurrency:
+  group: publish-prerelease-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
 
 jobs:
   docker:
@@ -18,8 +27,11 @@ jobs:
     steps:
       # On a release event the checked out ref is already the tag.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.event.release.tag_name }}
       - uses: InseeFr/rmes-githubactions-commons/.github/actions/docker-publish@main
         with:
           image: inseefr/bauhaus-back-office
+          tag: ${{ inputs.tag }}
           registry: ghcr.io
           dockerfile: Dockerfile.bauhaus
