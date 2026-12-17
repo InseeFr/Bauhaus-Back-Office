@@ -1,11 +1,16 @@
 package fr.insee.rmes.modules.operations.legacy.services.documentations;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import fr.insee.rmes.BauhausLanguagesProperties;
 import fr.insee.rmes.Constants;
 import fr.insee.rmes.config.DocumentationsPropertiesStub;
@@ -46,6 +51,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.LoggerFactory;
 
 @ExtendWith(MockitoExtension.class)
 class DocumentationRubricsRepositoryTest {
@@ -412,6 +418,36 @@ class DocumentationRubricsRepositoryTest {
         assertTrue(
                 exception.getDetails().contains(unknownAttributeId),
                 "Le détail de l'exception devrait mentionner l'idAttribute introuvable : " + exception.getDetails());
+    }
+
+    @Test
+    void should_neutralize_line_breaks_of_an_unknown_id_attribute_in_the_warning_log() throws RmesException {
+        DocumentationRubric rubric = new DocumentationRubric();
+        rubric.setIdAttribute("UNKNOWN\r\nFORGED LOG LINE");
+        rubric.setRangeType(RangeType.STRING.getJsonType());
+        rubric.setLabelLg1("valeur");
+        when(metadataStructureDefRepository.getMetadataAttributesUri())
+                .thenReturn(Map.of("OTHER_ATTRIBUTE", "http://rdf.insee.fr/def/base/simsv2fr/attribut/other"));
+
+        Logger logger = (Logger) LoggerFactory.getLogger(DocumentationRubricsRepository.class);
+        ListAppender<ILoggingEvent> logs = new ListAppender<>();
+        logs.start();
+        logger.addAppender(logs);
+        try {
+            assertThrows(
+                    RmesBadRequestException.class,
+                    () -> documentationRubricsRepository.addRubricsToModel(
+                            model, "1000\nFORGED", graph, List.of(rubric)));
+
+            assertThat(logs.list)
+                    .filteredOn(event -> event.getLevel() == Level.WARN)
+                    .singleElement()
+                    .satisfies(event -> assertThat(event.getFormattedMessage())
+                            .doesNotContain("\r", "\n")
+                            .contains("UNKNOWN__FORGED LOG LINE", "1000_FORGED"));
+        } finally {
+            logger.detachAppender(logs);
+        }
     }
 
     @Test

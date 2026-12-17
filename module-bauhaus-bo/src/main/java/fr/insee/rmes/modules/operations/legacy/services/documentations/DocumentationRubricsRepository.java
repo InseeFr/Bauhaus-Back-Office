@@ -1,5 +1,7 @@
 package fr.insee.rmes.modules.operations.legacy.services.documentations;
 
+import static fr.insee.rmes.domain.logging.LogSanitizer.forLog;
+
 import fr.insee.rmes.BauhausLanguagesProperties;
 import fr.insee.rmes.Constants;
 import fr.insee.rmes.domain.exceptions.RmesException;
@@ -229,14 +231,14 @@ public class DocumentationRubricsRepository extends RdfService {
                     logger.warn(
                             "Rubrique fantôme '{}' ignorée pour le sims {} : arête structurelle metadataReport "
                                     + "remontée par la requête de lecture, ce n'est pas un attribut de la MSD",
-                            idAttribute,
-                            simsId);
+                            forLog(idAttribute),
+                            forLog(simsId));
                     continue;
                 }
                 logger.warn(
                         "idAttribute '{}' introuvable dans la MSD pour le sims {}. Attributs connus : {}",
-                        idAttribute,
-                        simsId,
+                        forLog(idAttribute),
+                        forLog(simsId),
                         attributesUriList.keySet());
                 throw new RmesBadRequestException("idAttribute not found", idAttribute);
             }
@@ -248,9 +250,9 @@ public class DocumentationRubricsRepository extends RdfService {
             } catch (RuntimeException e) {
                 logger.error(
                         "URI invalide pour l'idAttribute '{}' (predicate '{}') du sims {}",
-                        idAttribute,
+                        forLog(idAttribute),
                         predicate,
-                        simsId,
+                        forLog(simsId),
                         e);
                 throw new RmesException(
                         HttpStatus.SC_BAD_REQUEST,

@@ -1,5 +1,7 @@
 package fr.insee.rmes.modules.operations.series_groups.domain;
 
+import static fr.insee.rmes.domain.logging.LogSanitizer.forLog;
+
 import fr.insee.rmes.domain.exceptions.RmesException;
 import fr.insee.rmes.modules.operations.series_groups.domain.exceptions.SeriesGroupAlreadyExistsException;
 import fr.insee.rmes.modules.operations.series_groups.domain.exceptions.SeriesGroupAlreadyPublishedException;
@@ -45,7 +47,7 @@ public class DomainSeriesGroupService implements SeriesGroupService {
             throw new SeriesGroupAlreadyExistsException(command.id());
         }
         repository.save(SeriesGroup.create(command, now()));
-        logger.info("Create series group : {}", command.id());
+        logger.info("Create series group : {}", forLog(command.id()));
         return command.id();
     }
 
@@ -55,7 +57,7 @@ public class DomainSeriesGroupService implements SeriesGroupService {
             throw new SeriesGroupNotFoundException(command.id());
         }
         repository.save(SeriesGroup.update(command, nextValidationStatus(command.id()), now()));
-        logger.info("Update series group : {}", command.id());
+        logger.info("Update series group : {}", forLog(command.id()));
     }
 
     @Override
@@ -68,7 +70,7 @@ public class DomainSeriesGroupService implements SeriesGroupService {
             throw new SeriesGroupAlreadyPublishedException(id);
         }
         repository.publish(id);
-        logger.info("Validate series group : {}", id);
+        logger.info("Validate series group : {}", forLog(id));
     }
 
     @Override
