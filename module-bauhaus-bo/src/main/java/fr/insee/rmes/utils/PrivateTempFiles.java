@@ -1,5 +1,6 @@
 package fr.insee.rmes.utils;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
@@ -20,28 +21,25 @@ public final class PrivateTempFiles {
         if (POSIX) {
             return Files.createTempFile(prefix, suffix, ownerOnly("rw-------"));
         }
-        Path file = Files.createTempFile(prefix, suffix);
-        restrictToOwner(file, false);
-        return file;
+        File file = Files.createTempFile(prefix, suffix).toFile();
+        file.setReadable(true, true);
+        file.setWritable(true, true);
+        file.setExecutable(false, true);
+        return file.toPath();
     }
 
     public static Path directory(String prefix) throws IOException {
         if (POSIX) {
             return Files.createTempDirectory(prefix, ownerOnly("rwx------"));
         }
-        Path directory = Files.createTempDirectory(prefix);
-        restrictToOwner(directory, true);
-        return directory;
+        File directory = Files.createTempDirectory(prefix).toFile();
+        directory.setReadable(true, true);
+        directory.setWritable(true, true);
+        directory.setExecutable(true, true);
+        return directory.toPath();
     }
 
     private static FileAttribute<Set<PosixFilePermission>> ownerOnly(String permissions) {
         return PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(permissions));
-    }
-
-    private static void restrictToOwner(Path path, boolean executable) {
-        var file = path.toFile();
-        file.setReadable(true, true);
-        file.setWritable(true, true);
-        file.setExecutable(executable, true);
     }
 }
